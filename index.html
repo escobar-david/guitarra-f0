@@ -1,0 +1,1581 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Sesión de práctica F0</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  /* Layout: app de una columna que se lee a 1 m; la sesión muestra un bloque a la vez y, en pantallas anchas, su herramienta al lado */
+  --bg:#F4F6F8; --surface:#FFFFFF; --surface-2:#EEF2F5; --ink:#14202B; --muted:#56636F;
+  --line:#DCE2E8; --line-strong:#C2CBD4;
+  --accent:#1C5D8A; --accent-soft:#E1ECF5; --on-accent:#FFFFFF;
+  --ok:#2B7A4B; --on-ok:#FFFFFF; --ok-soft:#E3F1E8;
+  --no:#B03E2C; --on-no:#FFFFFF; --no-soft:#F7E4E0;
+  --warn:#955700; --warn-soft:#F7EBD8;
+  --root:#E5B13B;
+  --b-warm:#6E7B88; --b-new:#1C5D8A; --b-rev:#2A7F79; --b-ear:#7052A5; --b-mus:#A86C0A; --b-end:#BCC4CC; --seg-ink:#FFFFFF;
+  --font-display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1217; --surface:#141B22; --surface-2:#1A232C; --ink:#E4E9EE; --muted:#9BA8B4;
+    --line:#25303A; --line-strong:#34424E;
+    --accent:#6AAEDD; --accent-soft:#15283A; --on-accent:#0A1620;
+    --ok:#5DC088; --on-ok:#06140C; --ok-soft:#132A1D;
+    --no:#E67A66; --on-no:#1E0905; --no-soft:#33160F;
+    --warn:#E2A54B; --warn-soft:#2D2212;
+    --root:#E5B13B;
+    --b-warm:#7D8A97; --b-new:#5B9FD2; --b-rev:#43A69F; --b-ear:#9479CC; --b-mus:#D99B36; --b-end:#3C4853; --seg-ink:#0B1116;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1217; --surface:#141B22; --surface-2:#1A232C; --ink:#E4E9EE; --muted:#9BA8B4;
+  --line:#25303A; --line-strong:#34424E;
+  --accent:#6AAEDD; --accent-soft:#15283A; --on-accent:#0A1620;
+  --ok:#5DC088; --on-ok:#06140C; --ok-soft:#132A1D;
+  --no:#E67A66; --on-no:#1E0905; --no-soft:#33160F;
+  --warn:#E2A54B; --warn-soft:#2D2212;
+  --root:#E5B13B;
+  --b-warm:#7D8A97; --b-new:#5B9FD2; --b-rev:#43A69F; --b-ear:#9479CC; --b-mus:#D99B36; --b-end:#3C4853; --seg-ink:#0B1116;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;color:var(--ink)}
+h1{font-size:clamp(1.75rem,1.3rem + 1.8vw,2.5rem);font-weight:760;font-stretch:112%;letter-spacing:-.012em;line-height:1.1}
+h2{font-size:clamp(1.35rem,1.15rem + .9vw,1.8rem);font-weight:720;font-stretch:110%;line-height:1.15}
+h3{font-size:1.0625rem;font-weight:680;font-stretch:106%;line-height:1.3}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+.app{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px 0;display:grid;gap:8px}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand strong{font-family:var(--font-display);font-size:1.25rem;font-weight:740;font-stretch:112%}
+.mode{font-size:.8125rem;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:2px 10px}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+main{padding-top:20px}
+.view{display:grid;gap:16px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.card > * + *{margin-top:12px}
+.grid2{display:grid;gap:16px}
+@media (min-width:900px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stack{display:grid;gap:8px}
+
+.btn{font:inherit;font-weight:600;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.good{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.btn.bad{background:var(--no);border-color:var(--no);color:var(--on-no)}
+.btn.ghost{background:transparent}
+.btn.xl{font-size:1.125rem;min-height:56px;padding:12px 24px}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:.875rem}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-weight:600;border:0;background:transparent;color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg.big button{min-width:64px;min-height:52px;font-size:1.125rem;font-family:var(--font-mono)}
+
+label.f{display:grid;gap:4px;font-size:.875rem;color:var(--muted);min-width:0}
+input[type=text],input[type=number],select,textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;min-height:40px;width:100%;min-width:0}
+textarea{min-height:72px;resize:vertical}
+input[type=range]{width:100%}
+.check{display:flex;gap:8px;align-items:center;font-size:.9375rem;cursor:pointer}
+.check input{width:20px;height:20px}
+
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:650;border-radius:999px;padding:3px 10px;color:var(--seg-ink);background:var(--b-warm);white-space:nowrap}
+.chip[data-k="new"]{background:var(--b-new)} .chip[data-k="rev"]{background:var(--b-rev)} .chip[data-k="ear"]{background:var(--b-ear)} .chip[data-k="mus"]{background:var(--b-mus)} .chip[data-k="end"]{background:var(--b-end);color:var(--ink)}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;border:1px solid var(--line-strong);border-radius:999px;padding:1px 8px;color:var(--muted)}
+.tag.ok{border-color:var(--ok);color:var(--ok)} .tag.no{border-color:var(--no);color:var(--no)} .tag.warn{border-color:var(--warn);color:var(--warn)}
+
+/* Plan de hoy */
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:120px 56px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.plan li:first-child{border-top:0}
+.plan .pmin{font-family:var(--font-mono);color:var(--muted)}
+.plan .pitems{display:grid;gap:2px}
+@media (max-width:560px){.plan li{grid-template-columns:1fr auto}.plan .pitems{grid-column:1 / -1}}
+
+/* Sesión en curso */
+.runbar{display:flex;gap:3px;height:12px}
+.runbar span{border-radius:3px;background:var(--b-warm);opacity:.35}
+.runbar span[data-k="new"]{background:var(--b-new)} .runbar span[data-k="rev"]{background:var(--b-rev)} .runbar span[data-k="ear"]{background:var(--b-ear)} .runbar span[data-k="mus"]{background:var(--b-mus)} .runbar span[data-k="end"]{background:var(--b-end)}
+.runbar span.done{opacity:.6} .runbar span.cur{opacity:1;outline:2px solid var(--ink);outline-offset:1px}
+.run-grid{display:grid;gap:16px}
+@media (min-width:980px){.run-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}.run-main{position:sticky;top:120px}}
+.run-item{font-size:clamp(1.6rem,1.2rem + 2vw,2.5rem);font-weight:760;font-stretch:108%;line-height:1.12}
+.run-detail{font-size:1.0625rem}
+.run-crit{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.run-crit b{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.timer{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:2.4rem;font-weight:600;line-height:1}
+.timer .of{font-size:1.1rem;color:var(--muted);font-weight:500}
+.timer.up{color:var(--ok)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ctl .btn.primary{flex:1 1 180px}
+.keys{font-size:.8125rem;color:var(--muted)}
+.tool-slot{display:grid;gap:16px;min-width:0}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;min-width:0}
+.tool-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Metrónomo y escalera */
+.bpm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bpm{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:3.4rem;font-weight:600;line-height:1;min-width:3ch;text-align:center}
+.bpm-unit{color:var(--muted);font-family:var(--font-mono)}
+.beats{display:flex;gap:8px}
+.beats i{width:18px;height:18px;border-radius:50%;background:var(--line-strong);display:block}
+.beats i.on{background:var(--accent)} .beats i.acc.on{background:var(--root)}
+.ladder{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ladder .btn{min-height:84px;font-size:1.375rem}
+.pips{display:flex;gap:6px;align-items:center}
+.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ok);display:block}
+.pips i.on{background:var(--ok)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9375rem}
+.stats b{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.hint{border-radius:10px;padding:10px 12px;background:var(--warn-soft);color:var(--ink);font-size:.9375rem}
+.hint.ok{background:var(--ok-soft)}
+
+/* Afinador */
+.tn-note{font-family:var(--font-display);font-size:4rem;font-weight:780;line-height:1;text-align:center}
+.tn-note small{font-size:1.4rem;color:var(--muted);font-weight:600}
+.tn-bar{position:relative;height:36px;border-radius:8px;background:var(--surface-2);overflow:hidden}
+.tn-bar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);transform:translateX(-1px)}
+.tn-zone{position:absolute;top:0;bottom:0;left:47%;width:6%;background:var(--ok-soft)}
+.tn-needle{position:absolute;top:4px;bottom:4px;width:6px;border-radius:3px;background:var(--muted);left:50%;transform:translateX(-3px);transition:left .08s linear}
+.tn-needle.ok{background:var(--ok)}
+.tn-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:.9375rem;color:var(--muted)}
+
+/* Acordes */
+.chords{display:flex;flex-wrap:wrap;gap:12px}
+.cd{width:118px;height:150px;flex:0 0 auto}
+.cd .gl{stroke:var(--muted);stroke-width:1}
+.cd .nut{stroke:var(--ink);stroke-width:4}
+.cd .dot{fill:var(--ink)}
+.cd .bar{fill:var(--ink)}
+.cd .opn{fill:none;stroke:var(--ink);stroke-width:1.5}
+.cd text{fill:var(--ink);font-family:var(--font-mono);font-size:11px}
+.cd .nm{font-family:var(--font-display);font-size:15px;font-weight:700}
+.cd .mx{fill:var(--muted)}
+
+/* Toca la nota y oído */
+.prompt{font-family:var(--font-display);font-size:clamp(2.4rem,1.8rem + 3vw,3.6rem);font-weight:780;line-height:1.05;text-align:center}
+.prompt small{display:block;font-family:var(--font-body);font-size:1.125rem;font-weight:600;color:var(--muted);margin-top:6px}
+.answer{text-align:center;font-family:var(--font-mono);font-size:1.0625rem;min-height:1.6em}
+
+/* Ruta */
+.items{display:grid;gap:12px}
+.it{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;background:var(--surface)}
+.it-h{display:grid;grid-template-columns:36px minmax(0,1fr) 170px;gap:8px;align-items:center}
+.it-n{font-family:var(--font-mono);color:var(--muted);text-align:center}
+.it-g{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.it-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+@media (max-width:560px){.it-h{grid-template-columns:28px minmax(0,1fr)}.it-h select{grid-column:2}}
+
+/* Registro */
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:4px;background:var(--surface)}
+.kpi .v{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:1.75rem;font-weight:600;line-height:1.1}
+.kpi .l{font-size:.875rem;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8125rem;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.crit{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.crit li{display:flex;gap:10px;align-items:baseline}
+
+.guide{max-width:820px}
+.guide ul,.guide ol{margin:0;padding-left:1.25rem;display:grid;gap:8px}
+.guide dl{margin:0;display:grid;gap:4px 0}
+.guide dt{font-weight:650;margin-top:8px}
+.guide dd{margin:0;color:var(--ink)}
+code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);z-index:20}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand"><span class="eyebrow">Prototipo F0</span><strong>Sesión de práctica</strong></div>
+      <div class="row">
+        <span class="mode" id="mode">Cargando…</span>
+        <div class="seg" id="notation" role="group" aria-label="Nombres de las notas">
+          <button type="button" data-n="es" aria-pressed="true">Do Re Mi</button>
+          <button type="button" data-n="en" aria-pressed="false">C D E</button>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <a href="#hoy" data-v="hoy">Hoy</a>
+      <a href="#ruta" data-v="ruta">Ruta</a>
+      <a href="#herramientas" data-v="herramientas">Herramientas</a>
+      <a href="#registro" data-v="registro">Registro</a>
+      <a href="#guia" data-v="guia">Guía</a>
+    </nav>
+  </header>
+  <main>
+    <p class="hint" id="multi" hidden style="margin-bottom:16px">El prototipo está abierto en otra pestaña o ventana. Usa solo una y cierra las demás: si no, una puede volver a guardar lo que borraste en la otra.</p>
+    <section class="view" id="v-hoy"><div class="card"><h1>Sesión de hoy</h1><p class="muted">Cargando tu ruta y tu registro…</p></div></section>
+    <section class="view" id="v-ruta" hidden></section>
+    <section class="view" id="v-herramientas" hidden></section>
+    <section class="view" id="v-registro" hidden></section>
+    <section class="view" id="v-guia" hidden>
+      <div class="card guide">
+        <h1>Guía</h1>
+        <p class="muted">Cómo usar el prototipo durante las 2 semanas de la F0. Lo que hagas en una sesión se anota solo en el Registro.</p>
+        <h2>En 4 pasos</h2>
+        <ol>
+          <li><strong>Anota tu línea base</strong> en Hoy: cuántos días practicaste en las últimas 2 semanas y cómo eliges qué practicar. Se hace una sola vez. Después queda visible en Hoy, junto a los días que llevas en la F0, y puedes editarla.</li>
+          <li><strong>Revisa la Ruta.</strong> Trae el ejemplo del blues en La. Si tu objetivo es otro, cambia los ítems.</li>
+          <li><strong>Cada día</strong>, en Hoy, elige los minutos que tienes, pulsa Empezar y sigue los bloques.</li>
+          <li><strong>Los días 7 y 14</strong>, haz la revisión semanal en Registro.</li>
+        </ol>
+      </div>
+      <div class="card guide">
+        <h2>Durante la sesión</h2>
+        <ul>
+          <li>Ves un bloque a la vez. La barra de colores de arriba muestra en cuál vas.</li>
+          <li>Cada ítem dice qué tocar, el <strong>criterio</strong> (qué cuenta como logrado hoy), por qué está ahí y cuánto tiempo le toca.</li>
+          <li>El tiempo es una guía: al cumplirse suena un aviso, pero tú decides cuándo terminar.</li>
+          <li><strong>Terminar</strong> pasa al siguiente. <strong>Otra opción</strong> cambia el ítem por otro equivalente de tu ruta. <strong>Saltar</strong> lo deja sin hacer. Lo que cambias o saltas queda anotado: así se ve qué parte de la sesión no te sirve.</li>
+          <li><strong>Cumplí el criterio hoy</strong> se marca solo con el metrónomo y con Toca la nota, y puedes cambiarlo. Si cumples el criterio en 2 días distintos, el ítem pasa a dominado.</li>
+          <li><strong>También</strong> abre otra herramienta sin salir del bloque, por ejemplo los acordes mientras usas el metrónomo.</li>
+          <li>Al final eliges cómo te fue, con un toque, y si quieres escribes una nota.</li>
+        </ul>
+      </div>
+      <div class="card guide">
+        <h2>La escalera de tempo</h2>
+        <ul>
+          <li>Toca el fragmento una vez con el clic y marca <strong>✓ Limpia</strong> o <strong>✗ Fallo</strong>.</li>
+          <li>Limpia es sin notas falsas, sin cortes y a tempo. Lo juzgas tú.</li>
+          <li>Con 3 limpias seguidas, el tempo sube 4 %. Con cada fallo, baja 4 %. Si fallas 2 veces seguidas, aísla las 2 a 4 notas donde fallas y tócalas solas.</li>
+          <li>El primer tempo es el 85 % de tu último BPM limpio, o el 70 % del BPM meta si el ítem es nuevo.</li>
+          <li><strong>BPM limpio del día</strong> es el tempo más alto con al menos 2 limpias. Es el número que muestra tu avance.</li>
+          <li>Con esta regla terminas tocando limpio cerca de 8 de cada 10 veces: exigente, pero sin frustrarte.</li>
+        </ul>
+      </div>
+      <div class="card guide">
+        <h2>Las herramientas</h2>
+        <dl>
+          <dt>Metrónomo</dt>
+          <dd>Acento en el 1. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno.</dd>
+          <dt>Afinador</dt>
+          <dd>Necesita el micrófono, así que funciona en la versión web y en la local, no en la página de Claude. Toca una cuerda al aire: en verde está afinada (±3 cents).</dd>
+          <dt>Acordes</dt>
+          <dd>Muestra los acordes del ítem. Puedes agregar otros por nombre: La7, Am, F…</dd>
+          <dt>Toca la nota</dt>
+          <dd>Aparece una nota y una cuerda: búscala y tócala. Mide cuánto tardas, y la meta es menos de 2 segundos.</dd>
+          <dt>Oído</dt>
+          <dd>Pulsa Nueva y escucha. Responde tocando en la guitarra, pulsa Mostrar y marca si acertaste. Hay dos ejercicios: el grado de una nota, o si el acorde es el I, el IV o el V.</dd>
+          <dt>Audio y retos</dt>
+          <dd>Carga una grabación tuya o una base (mp3 u otro audio). Marca A y B para repetir un tramo, y baja la velocidad si hace falta. El <strong>reto para improvisar</strong> es una regla que limita lo que tocas, como "usa solo 3 notas" o "deja 2 compases de silencio entre frases". Te saca de los patrones de siempre y te obliga a buscar ideas. Si un reto no te sirve, pide otro.</dd>
+        </dl>
+      </div>
+      <div class="card guide">
+        <h2>La ruta</h2>
+        <ul>
+          <li>Es la lista de pasos de tu objetivo, en orden. Cambia el orden con ↑ y ↓.</li>
+          <li>Cada ítem pasa por cuatro estados: <strong>Pendiente</strong> → <strong>Aprendiendo</strong> (al practicarlo) → <strong>Consolidando</strong> (criterio cumplido un día) → <strong>Dominado</strong> (cumplido en 2 días distintos).</li>
+          <li>El bloque Nuevo toma el primer ítem en Aprendiendo o, si no hay, en Pendiente. El Repaso toma los que están en Consolidando o Dominado cuando les toca. Lo dominado vuelve a los 3, 7, 14 y 30 días.</li>
+          <li><strong>Herramienta</strong> es lo que se abre en el bloque. <strong>BPM meta</strong> fija el criterio con el metrónomo. <strong>Cuerdas</strong> es para Toca la nota.</li>
+        </ul>
+      </div>
+      <div class="card guide">
+        <h2>El registro y tus datos</h2>
+        <ul>
+          <li>Se llena solo y muestra si se cumplen los criterios de la F0.</li>
+          <li>En la página de Claude, tus datos se guardan en la página: los ves desde el teléfono y el computador, y Claude puede leerlos para analizar la F0.</li>
+          <li>En la versión web y en la local, se guardan en ese navegador y ese dispositivo. Para juntarlos, descarga el registro en esa versión (Registro → Tus datos) e impórtalo en la página de Claude.</li>
+        </ul>
+      </div>
+      <div class="card guide">
+        <h2>Reiniciar y borrar</h2>
+        <ul>
+          <li><strong>Reiniciar la sesión en curso:</strong> pulsa <em>Reiniciar sesión</em>, debajo de los controles del bloque. Se borra la sesión y se deshace lo que avanzó en la ruta (estados, BPM limpio y días con el criterio cumplido). Vuelves a Hoy para empezar de nuevo.</li>
+          <li><strong>Descartar al terminar:</strong> en la pantalla final, <em>Descartar esta sesión</em> hace lo mismo.</li>
+          <li><strong>Borrar una sesión pasada:</strong> en Registro → Sesiones, pulsa <em>Borrar</em> en su fila. La ruta no cambia, porque las sesiones de después ya se apoyaron en ese avance.</li>
+          <li><strong>Empezar la F0 de cero:</strong> en Registro → Tus datos. Borra todas las sesiones y revisiones y devuelve la ruta a como estaba antes de la primera sesión. La línea base se mantiene, salvo que marques borrarla.</li>
+          <li>Todo esto pide un segundo toque para confirmar y no se puede deshacer. En cada versión (página de Claude, web y local) se hace por separado, porque cada una guarda sus propios datos.</li>
+        </ul>
+      </div>
+      <div class="card guide">
+        <h2>Versión web con micrófono (teléfono)</h2>
+        <ol>
+          <li>En el navegador del teléfono abre <code>escobar-david.github.io/guitarra-f0</code>. Conviene guardarla en la pantalla de inicio para abrirla de un toque.</li>
+          <li>Pulsa <strong>Activar micrófono</strong> y acepta el permiso.</li>
+          <li>Para la prueba de detección, deja el teléfono a ~1 m de la acústica, como dice el plan, y usa Toca la nota con el micrófono encendido. Cuando se equivoque, avísale con los botones.</li>
+          <li>Tus datos quedan en el teléfono. La página es pública, pero no contiene nada tuyo.</li>
+          <li>En iPhone, si el clic no suena, revisa que el interruptor de silencio esté apagado.</li>
+        </ol>
+      </div>
+      <div class="card guide">
+        <h2>Versión local con micrófono (computador)</h2>
+        <ol>
+          <li>En la carpeta del proyecto, abre <code>prototipo</code> y haz doble clic en <code>abrir-local.cmd</code>. El navegador se abre en <code>127.0.0.1:8765</code>.</li>
+          <li>Pulsa <strong>Activar micrófono</strong> y acepta el permiso.</li>
+          <li>En Toca la nota y en Oído, la nota se marca sola al sonar. Si se equivoca, avísale con los botones: eso es lo que mide la prueba de detección.</li>
+          <li>Para apagarlo, cierra la ventana "Servidor del prototipo".</li>
+        </ol>
+      </div>
+      <div class="card guide">
+        <h2>Teclado y pedal</h2>
+        <ul>
+          <li><kbd>Espacio</kbd> enciende o apaga el clic.</li>
+          <li><kbd>→</kbd> o <kbd>AvPág</kbd> marca una limpia (en Toca la nota, "Listo").</li>
+          <li><kbd>←</kbd> o <kbd>RePág</kbd> marca un fallo.</li>
+          <li><kbd>N</kbd> termina el ítem.</li>
+          <li>Los pedales Bluetooth para pasar páginas suelen enviar AvPág y RePág, así que funcionan sin configurar nada.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Entorno ---------- */
+var IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
+var IS_LOCAL = !IN_CLAUDE; /* fuera de Claude: la versión local del computador o la versión web */
+var IS_WEB = /\.github\.io$/.test(location.hostname);
+var MIC_OK = IS_LOCAL && !!window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+var WEB_URL = 'https://escobar-david.github.io/guitarra-f0/';
+var WHERE = IN_CLAUDE ? 'claude' : (IS_WEB ? 'web' : 'local');
+var PAGE_OPENED = Date.now();
+var MINS = [5,10,15,20,30,45];
+var INTERVALS = [3,7,14,30];
+var TEMPLATE = [
+  {k:'warm', n:'Calentamiento', m:[1,1,2,2,3,4], why:'Prepara las manos y afina: practicar desafinado entrena mal el oído.'},
+  {k:'new',  n:'Nuevo',         m:[0,4,5,6,9,12], why:'Lo nuevo va temprano, cuando tienes más atención. Se repite en bloque para adquirirlo.'},
+  {k:'rev',  n:'Repaso',        m:[2,2,3,4,7,10], why:'Mezclar áreas distintas cuesta más y se retiene más (P3).'},
+  {k:'ear',  n:'Oído',          m:[0,0,1,2,3,4], why:'Escuchar y responder tocando conecta el sonido con el diapasón (P8).'},
+  {k:'mus',  n:'Música',        m:[2,3,4,5,7,12], why:'Lo nuevo se usa en música real. Este bloque está en todas las sesiones (D1).'},
+  {k:'end',  n:'Cierre',        m:[0,0,0,1,1,3], why:'Una pregunta al final ayuda a ajustar la próxima sesión.'}
+];
+var BLOCK = {}; TEMPLATE.forEach(function(b){ BLOCK[b.k] = b; });
+var AREAS = ['Diapasón','Escalas','Acordes','Ritmo','Canciones','Improvisación','Oído','Técnica'];
+var STATES = ['Pendiente','Aprendiendo','Consolidando','Dominado'];
+var TOOLS = {metro:'Metrónomo', acordes:'Acordes', diapason:'Toca la nota', oido:'Oído', audio:'Audio y retos', afinador:'Afinador', ninguna:'Ninguna'};
+var CONSIGNAS = [
+  'Deja 2 compases de silencio entre frases.',
+  'Usa solo 3 notas.',
+  'Termina cada frase en una nota del acorde que suena.',
+  'Repite una frase y cambia solo el final.',
+  'Toca solo en las cuerdas 1 y 2.',
+  'Empieza cada frase en el tiempo 2.',
+  'Frases cortas: 4 notas como máximo.'
+];
+var PREGUNTAS_TOMA = [
+  '¿Dejaste espacio entre frases?',
+  '¿Alguna frase terminó en una nota del acorde?',
+  '¿Repetiste alguna idea a propósito?',
+  '¿Qué frase te gustaría volver a tocar?'
+];
+var NOTES_ES = ['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+var NOTES_EN = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+var ROOT_ES = {C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
+var OPEN_MIDI = {6:40,5:45,4:50,3:55,2:59,1:64};
+var CHORDS = {
+  'C':'x32010','A':'x02220','G':'320003','E':'022100','D':'xx0232','F':'133211','Bb':'x13331',
+  'Am':'x02210','Em':'022000','Dm':'xx0231','Bm':'x24432','F#m':'244222',
+  'A7':'x02020','D7':'xx0212','E7':'020100','B7':'x21202','C7':'x32310','G7':'320001',
+  'Amaj7':'x02120','Cmaj7':'x32000','Dmaj7':'xx0222','Fmaj7':'xx3210',
+  'Am7':'x02010','Em7':'020000','Dm7':'xx0211',
+  'A5':'x022xx','E5':'022xxx','D5':'xx023x','G5':'355xxx','C5':'x355xx'
+};
+var CHORDS_BARRE = {'A7':'575655','D7':'x57575','E7':'x79797'};
+
+/* ---------- Utilidades ---------- */
+function $(s, r){ return (r || document).querySelector(s); }
+function el(tag, attrs){
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function(k){
+    var v = attrs[k];
+    if (v == null || v === false) return;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.slice(0,2) === 'on' && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  });
+  for (var i = 2; i < arguments.length; i++) add(e, arguments[i]);
+  return e;
+}
+function add(e, k){
+  if (k == null || k === false) return;
+  if (Array.isArray(k)) { k.forEach(function(x){ add(e, x); }); return; }
+  e.append(k.nodeType ? k : document.createTextNode(String(k)));
+}
+function put(node){ for (var i = 1; i < arguments.length; i++) add(node, arguments[i]); }
+function sel(options, value, onchange, attrs){
+  var s = el('select', attrs || null);
+  options.forEach(function(o){ var v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o; s.append(el('option', {value:String(v)}, l)); });
+  s.value = value == null ? '' : String(value);
+  if (onchange) s.addEventListener('change', function(){ onchange(s.value); });
+  return s;
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function uid(p){ return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function today(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function daysBetween(a, b){
+  var x = a.split('-').map(Number), y = b.split('-').map(Number);
+  return Math.round((Date.UTC(y[0],y[1]-1,y[2]) - Date.UTC(x[0],x[1]-1,x[2])) / 86400000);
+}
+function addDays(s, n){ var x = s.split('-').map(Number); var d = new Date(Date.UTC(x[0],x[1]-1,x[2]+n)); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+function fmtDate(s){ if (!s) return '—'; var p = s.split('-'); return p[2] + '/' + p[1]; }
+function mmss(sec){ sec = Math.max(0, Math.round(sec)); return pad(Math.floor(sec/60)) + ':' + pad(sec % 60); }
+function median(a){ if (!a.length) return null; var s = a.slice().sort(function(x,y){return x-y;}); var m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; }
+function pct(x){ return x == null ? '—' : Math.round(x * 100) + ' %'; }
+function rnd(a){ return a[Math.floor(Math.random() * a.length)]; }
+var toastT = null;
+function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+
+/* ---------- Nombres de notas y acordes ---------- */
+var State = {route:null, settings:{notation:'es'}, sessions:[], reviews:[], loaded:false};
+function noteName(pc){ return (State.settings.notation === 'en' ? NOTES_EN : NOTES_ES)[((pc % 12) + 12) % 12]; }
+function chordDisplay(key){
+  if (State.settings.notation === 'en') return key;
+  var m = /^([A-G])([#b]?)(.*)$/.exec(key); if (!m) return key;
+  return ROOT_ES[m[1]] + (m[2] === 'b' ? '♭' : m[2]) + m[3];
+}
+function parseChord(txt){
+  txt = String(txt || '').trim(); if (!txt) return null;
+  var m = /^(do|re|mi|fa|sol|la|si)([#b♭]?)(.*)$/i.exec(txt);
+  var key = null;
+  if (m) {
+    var map = {do:'C',re:'D',mi:'E',fa:'F',sol:'G',la:'A',si:'B'};
+    key = map[m[1].toLowerCase()] + (m[2] === '♭' ? 'b' : m[2]) + m[3];
+  } else {
+    m = /^([A-Ga-g])([#b]?)(.*)$/.exec(txt);
+    if (m) key = m[1].toUpperCase() + m[2] + m[3];
+  }
+  return key && CHORDS[key] ? key : null;
+}
+function chordList(txt){ return String(txt || '').split(/[\s,;]+/).map(parseChord).filter(Boolean); }
+
+/* ---------- Almacenamiento ---------- */
+var Store = {
+  mode:'local', db:null,
+  init: function(){
+    var self = this;
+    if (IS_LOCAL || !window.claude || typeof window.claude.use !== 'function') return Promise.resolve();
+    return window.claude.use('db').then(function(db){ if (db) { self.db = db; self.mode = 'db'; } }).catch(function(){});
+  },
+  lsGet: function(k, def){ try { var v = localStorage.getItem('f0.' + k); return v ? JSON.parse(v) : def; } catch(e){ return def; } },
+  lsSet: function(k, v){ try { localStorage.setItem('f0.' + k, JSON.stringify(v)); } catch(e){} },
+  getDoc: function(name){
+    if (this.mode === 'db') return this.db.doc('f0/' + name).get().then(function(s){ return s.exists ? clone(s.data()) : null; });
+    return Promise.resolve(this.lsGet(name, null));
+  },
+  setDoc: function(name, data){
+    if (this.mode === 'db') return this.db.doc('f0/' + name).set(clone(data));
+    this.lsSet(name, data); return Promise.resolve();
+  },
+  list: function(col){
+    if (this.mode === 'db') return this.db.collection(col).get().then(function(q){ return q.docs.map(function(d){ return clone(d.data()); }); });
+    return Promise.resolve(this.lsGet(col, []));
+  },
+  put: function(col, obj){
+    if (col === 'sesiones' && Tomb.has(obj.id)) return Promise.resolve();
+    if (this.mode === 'db') return this.db.collection(col).doc(obj.id).set(clone(obj));
+    var all = this.lsGet(col, []); var i = all.findIndex(function(x){ return x.id === obj.id; });
+    if (i >= 0) all[i] = clone(obj); else all.push(clone(obj));
+    this.lsSet(col, all); return Promise.resolve();
+  },
+  remove: function(col, id){
+    if (this.mode === 'db') return this.db.collection(col).doc(id).delete();
+    this.lsSet(col, this.lsGet(col, []).filter(function(x){ return x.id !== id; })); return Promise.resolve();
+  }
+};
+var chains = {};
+function serial(key, fn){
+  chains[key] = (chains[key] || Promise.resolve()).then(fn).catch(function(err){
+    console.error(err);
+    toast(err && err.code === 'quota_exceeded' ? 'No hay espacio para guardar más datos.' : 'No se pudo guardar. Revisa la conexión y sigue: se guarda al terminar el próximo ítem.');
+  });
+  return chains[key];
+}
+function saveRoute(){ var r = clone(State.route); r.updatedAt = new Date().toISOString(); return serial('ruta', function(){ return Store.setDoc('ruta', r); }); }
+function saveSettings(){ var s = clone(State.settings); return serial('ajustes', function(){ return Store.setDoc('ajustes', s); }); }
+function saveSession(s){ var c = clone(s); c.updatedAt = new Date().toISOString(); return serial('ses-' + s.id, function(){ return Store.put('sesiones', c); }); }
+function saveReview(r){ var c = clone(r); return serial('rev-' + r.id, function(){ return Store.put('revisiones', c); }); }
+/* Sesiones borradas: quedan marcadas para que ninguna pestaña abierta las vuelva a guardar. */
+var Tomb = {
+  ids:{},
+  set: function(arr){ var o = {}; (arr || []).forEach(function(id){ o[id] = 1; }); this.ids = o; },
+  has: function(id){ return !!this.ids[id]; },
+  add: function(id){ this.ids[id] = 1; var arr = Object.keys(this.ids); return serial('borradas', function(){ return Store.setDoc('borradas', {ids:arr}); }); }
+};
+function deleteSession(s){ Tomb.add(s.id); State.sessions = State.sessions.filter(function(x){ return x.id !== s.id; }); return serial('ses-' + s.id, function(){ return Store.remove('sesiones', s.id); }); }
+function deleteReview(r){ State.reviews = State.reviews.filter(function(x){ return x.id !== r.id; }); return serial('rev-' + r.id, function(){ return Store.remove('revisiones', r.id); }); }
+var PROG = ['state','last','lastClean','metDays','reviews'];
+function restoreProgress(snap){
+  var by = {}; (snap || []).forEach(function(i){ by[i.id] = i; });
+  State.route.items.forEach(function(it){
+    var o = by[it.id]; if (!o) return;
+    PROG.forEach(function(k){ it[k] = o[k] == null ? (k === 'metDays' ? [] : (k === 'reviews' ? 0 : (k === 'state' ? it.state : null))) : clone(o[k]); });
+  });
+}
+function confirmBtn(label, sure, onConfirm, cls){
+  var b = el('button', {class:'btn ' + (cls || 'ghost'), type:'button'}, label);
+  b.addEventListener('click', function(){
+    if (b.dataset.c) { onConfirm(); return; }
+    b.dataset.c = '1'; b.textContent = sure; b.classList.add('bad');
+    setTimeout(function(){ if (b.isConnected && b.dataset.c) { delete b.dataset.c; b.textContent = label; b.classList.remove('bad'); } }, 5000);
+  });
+  return b;
+}
+var routeTimer = null;
+function saveRouteSoon(){ clearTimeout(routeTimer); routeTimer = setTimeout(saveRoute, 700); }
+
+/* ---------- Ruta de ejemplo (6.8) ---------- */
+function mk(id, name, area, state, tool, meta, chords, strings, notes){
+  return {id:id, name:name, area:area, state:state, tool:tool, meta:meta, chords:chords, strings:strings, notes:notes, last:null, lastClean:null, metDays:[], reviews:0};
+}
+function exampleRoute(){
+  return {
+    goal:'Improvisar sobre un blues en La con frases con sentido (ejemplo de 6.8)', tonic:9, mode:'mayor', earMode:'acorde',
+    items:[
+      mk('r1','Shuffle','Ritmo','Pendiente','metro',80,'A7 D7 E7','','Con clic en 2 y 4.'),
+      mk('r2','Forma del blues de 12 compases (oído y rasgueo)','Oído','Pendiente','acordes',null,'A7 D7 E7','','Reconocer de oído si estás en el I, el IV o el V.'),
+      mk('r3','Pentatónica posición 2 y conexión 1↔2','Escalas','Pendiente','metro',84,'','','En la sesión de ejemplo de 6.8, la escalera va de 72 a 84 BPM.'),
+      mk('r4','Escala de blues (con la b5)','Escalas','Pendiente','metro',null,'','',''),
+      mk('r5','Bending de 1 tono afinado','Técnica','Pendiente','afinador',null,'','','Contrólalo con el afinador.'),
+      mk('r6','4 licks de blues en 2 posiciones','Improvisación','Pendiente','metro',null,'','',''),
+      mk('r7','Imitar frases de la grabación','Improvisación','Pendiente','audio',null,'','','Ocupa el lugar de pregunta y respuesta hasta F2: haces loop de una frase y la imitas.'),
+      mk('r8','Notas destino','Improvisación','Pendiente','audio',null,'A7 D7 E7','','Do# sobre La7, Fa# sobre Re7, Sol# sobre Mi7.'),
+      mk('r9','Toma de improvisación de 3 vueltas','Improvisación','Pendiente','audio',null,'A7 D7 E7','','Grábala y escúchala con las preguntas guía.'),
+      mk('r10','Pentatónica posición 1','Escalas','Dominado','metro',null,'','','Ejemplo de algo que ya sabes: no es un paso nuevo, entra en el repaso.'),
+      mk('r11','Notas del diapasón: cuerdas 6 y 5','Diapasón','Consolidando','diapason',null,'','6 5','Toca la nota que aparece, en la cuerda pedida.')
+    ]
+  };
+}
+function emptyRoute(){ return {goal:'', tonic:9, mode:'mayor', earMode:'grado', items:[]}; }
+
+/* ---------- Planificador simple (reglas de 6.3) ---------- */
+function startBpm(it){ if (it && it.lastClean) return Math.round(it.lastClean * 0.85); if (it && it.meta) return Math.round(it.meta * 0.7); return 60; }
+function earName(route){ return 'Oído en ' + noteName(route.tonic) + ' ' + (route.mode === 'menor' ? 'menor' : 'mayor'); }
+function earDetail(route){ return route.earMode === 'acorde' ? 'Suena el acorde de tónica y después otro: ¿es el I, el IV o el V?' : 'Suena una cadencia y después una nota: búscala en la guitarra y di qué grado es.'; }
+function entryFor(it, m, alts){
+  return {ref:it.id, kind:'item', name:it.name, area:it.area, tool:it.tool || 'ninguna', plannedMin:m, alts:(alts || []).slice(), chords:it.chords || '', strings:it.strings || '', meta:it.meta || null, notes:it.notes || '', detail:'', result:null};
+}
+function pseudo(name, tool, m, detail){ return {ref:null, kind:'pseudo', name:name, tool:tool, plannedMin:m, detail:detail, alts:[], result:null}; }
+function planSession(mins, route, day){
+  var mi = MINS.indexOf(mins); var items = route.items || [];
+  var ds = function(it){ return it.last ? daysBetween(it.last, day) : Infinity; };
+  var score = function(it){
+    var d = ds(it); if (d === Infinity) return 1; if (d < 1) return 0;
+    if (it.state === 'Dominado') return d / INTERVALS[Math.min(it.reviews || 0, INTERVALS.length - 1)];
+    return d;
+  };
+  var newC = items.filter(function(i){ return i.state === 'Aprendiendo'; }).concat(items.filter(function(i){ return i.state === 'Pendiente'; }));
+  var nuevo = newC[0] || null;
+  var pool = items.filter(function(i){ return (!nuevo || i.id !== nuevo.id) && (i.state === 'Consolidando' || i.state === 'Dominado' || (i.state === 'Aprendiendo' && i.last)); });
+  var sorted = pool.slice().sort(function(a, b){ return score(b) - score(a); });
+  var due = sorted.filter(function(i){ return score(i) >= 1; });
+  var blocks = [];
+  TEMPLATE.forEach(function(b){
+    var m = b.m[mi]; if (!m) return;
+    var blk = {k:b.k, plannedMin:m, items:[]};
+    if (b.k === 'warm') blk.items.push(pseudo('Técnica suave y afinación', 'afinador', m, 'Púa alternada suave en una escala que ya sabes, a tempo cómodo. Después, afina las 6 cuerdas.'));
+    else if (b.k === 'new') {
+      if (nuevo) blk.items.push(entryFor(nuevo, m, newC.slice(1, 3).map(function(i){ return i.id; })));
+      else blk.items.push(pseudo('No hay nada nuevo en la ruta', 'ninguna', m, 'Agrega un ítem pendiente en la Ruta, o usa este tiempo para repasar.'));
+    } else if (b.k === 'rev') {
+      var k = m <= 2 ? 1 : (m <= 4 ? 2 : 3); var chosen = []; var areas = {};
+      due.forEach(function(it){ if (chosen.length < k && !areas[it.area]) { chosen.push(it); areas[it.area] = 1; } });
+      due.forEach(function(it){ if (chosen.length < k && chosen.indexOf(it) < 0) chosen.push(it); });
+      if (!chosen.length) {
+        var base = nuevo || sorted[0];
+        if (base) { var e = entryFor(base, m, []); e.variation = true; e.detail = 'No hay nada vencido: haz una variación de lo que estás afianzando (otra posición, tonalidad o ritmo).'; blk.items.push(e); }
+        else blk.items.push(pseudo('Repaso libre', 'metro', m, 'Todavía no hay ítems para repasar: toca algo que ya sabes, a tempo cómodo.'));
+      } else {
+        var per = Math.max(1, Math.round(m / chosen.length));
+        var rest = sorted.filter(function(i){ return chosen.indexOf(i) < 0; }).map(function(i){ return i.id; });
+        chosen.forEach(function(it){ blk.items.push(entryFor(it, per, rest)); });
+      }
+    } else if (b.k === 'ear') blk.items.push(pseudo(earName(route), 'oido', m, earDetail(route)));
+    else if (b.k === 'mus') {
+      var songs = items.filter(function(i){ return i.area === 'Canciones' && (i.state === 'Aprendiendo' || i.state === 'Consolidando'); }).sort(function(a, c){ return score(c) - score(a); });
+      var alts = items.filter(function(i){ return (i.area === 'Improvisación' || i.area === 'Canciones') && i.state !== 'Pendiente' && (!songs[0] || i.id !== songs[0].id); }).map(function(i){ return i.id; });
+      if (songs[0]) blk.items.push(entryFor(songs[0], m, alts));
+      else {
+        var p = pseudo(nuevo ? 'Improvisa o toca usando lo nuevo: ' + nuevo.name : 'Canción o improvisación libre', 'audio', m, 'Carga tu grabación o una base, elige un reto para improvisar y toca.');
+        var withChords = items.filter(function(i){ return i.chords; })[0];
+        p.chords = (nuevo && nuevo.chords) || (withChords ? withChords.chords : '');
+        p.alts = alts; blk.items.push(p);
+      }
+    } else if (b.k === 'end') blk.items.push(pseudo('¿Cómo te fue?', 'cierre', m, 'Toma grabada opcional con tu teléfono y una nota corta.'));
+    blocks.push(blk);
+  });
+  return blocks;
+}
+
+/* ---------- Escalera de tempo (6.4) ---------- */
+function newLadder(bpm){ return {bpm:bpm, streak:0, failStreak:0, reps:[], ups:0}; }
+function ladderStep(L, ok){
+  L.reps.push({bpm:L.bpm, ok:ok});
+  if (ok) {
+    L.streak++; L.failStreak = 0;
+    if (L.streak >= 3) { L.bpm = Math.min(300, Math.round(L.bpm * 1.04)); L.streak = 0; L.ups++; return 'up'; }
+    return 'ok';
+  }
+  L.streak = 0; L.failStreak++;
+  L.bpm = Math.max(20, Math.round(L.bpm * 0.96));
+  return L.failStreak >= 2 ? 'isolate' : 'down';
+}
+function ladderStats(L){
+  var clean = 0, by = {}, best = null;
+  L.reps.forEach(function(r){ if (r.ok) { clean++; by[r.bpm] = (by[r.bpm] || 0) + 1; } });
+  Object.keys(by).forEach(function(b){ if (by[b] >= 2 && (best == null || +b > best)) best = +b; });
+  return {clean:clean, fails:L.reps.length - clean, total:L.reps.length, rate:L.reps.length ? clean / L.reps.length : null, bpmClean:best};
+}
+
+/* ---------- Audio compartido ---------- */
+var AX = {ctx:null, get:function(){
+  if (!this.ctx) { var C = window.AudioContext || window.webkitAudioContext; this.ctx = new C(); }
+  if (this.ctx.state === 'suspended') this.ctx.resume();
+  return this.ctx;
+}};
+function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function tone(m, t, dur, gain, type){
+  var ctx = AX.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || 'triangle'; o.frequency.value = midiHz(m);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain || 0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function chime(){ try { var ctx = AX.get(), t = ctx.currentTime + 0.02; tone(76, t, 0.35, 0.12, 'sine'); tone(83, t + 0.18, 0.5, 0.12, 'sine'); } catch(e){} }
+
+/* ---------- Metrónomo ---------- */
+var Metro = {
+  bpm:80, beats:4, accent:true, backbeat:false, silent:false, running:false, nextTime:0, beat:0, bar:0, iv:null,
+  L:null, scratch:newLadder(80), entry:null, msg:null, node:null,
+  bind: function(entry){
+    this.entry = entry || null;
+    this.L = entry && entry.ladder ? entry.ladder : this.scratch;
+    this.bpm = this.L.bpm; this.msg = null; this.render();
+  },
+  setBpm: function(v){ v = Math.max(20, Math.min(300, Math.round(v))); this.bpm = v; if (this.L) this.L.bpm = v; this.render(); },
+  toggle: function(){ this.running ? this.stop() : this.start(); },
+  start: function(){
+    var ctx = AX.get(), self = this; this.running = true; this.beat = 0; this.bar = 0; this.nextTime = ctx.currentTime + 0.08;
+    this.tick(); clearInterval(this.iv); this.iv = setInterval(function(){ self.tick(); }, 25); this.render();
+  },
+  stop: function(){ this.running = false; clearInterval(this.iv); this.iv = null; this.lightBeat(-1); this.render(); },
+  tick: function(){
+    var ctx = AX.ctx;
+    while (this.nextTime < ctx.currentTime + 0.12) {
+      this.schedule(this.beat, this.bar, this.nextTime);
+      this.nextTime += 60 / this.bpm; this.beat++;
+      if (this.beat >= this.beats) { this.beat = 0; this.bar++; }
+    }
+  },
+  schedule: function(beat, bar, t){
+    var self = this, silentBar = this.silent && (bar % 4 >= 2);
+    if (!silentBar) {
+      var play = true, acc = this.accent && beat === 0;
+      if (this.backbeat) { play = this.beats === 4 ? (beat === 1 || beat === 3) : beat !== 0; acc = false; }
+      if (play) {
+        var ctx = AX.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'square'; o.frequency.value = acc ? 1760 : 1100;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(acc ? 0.35 : 0.22, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+      }
+      var delay = Math.max(0, (t - AX.ctx.currentTime) * 1000);
+      setTimeout(function(){ if (self.running) self.lightBeat(beat); }, delay);
+    } else {
+      setTimeout(function(){ if (self.running) self.lightBeat(-2); }, Math.max(0, (t - AX.ctx.currentTime) * 1000));
+    }
+  },
+  lightBeat: function(b){
+    if (!this.node) return;
+    var dots = this.node.querySelectorAll('.beats i');
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i === b);
+    var s = this.node.querySelector('.silent-lbl'); if (s) s.hidden = b !== -2;
+  },
+  step: function(ok){
+    if (!this.L) this.L = this.scratch;
+    var r = ladderStep(this.L, ok); this.bpm = this.L.bpm;
+    if (r === 'up') this.msg = {ok:true, t:'3 limpias seguidas: subes a ' + this.bpm + ' BPM.'};
+    else if (r === 'isolate') this.msg = {ok:false, t:'2 fallos seguidos: aísla el fragmento de 2 a 4 notas donde fallas y tócalo solo. Bajas a ' + this.bpm + ' BPM.'};
+    else if (r === 'down') this.msg = {ok:false, t:'Fallo: bajas a ' + this.bpm + ' BPM.'};
+    else this.msg = null;
+    if (this.entry) Runner.onLadder(this.entry);
+    this.render();
+  },
+  build: function(){
+    var self = this;
+    this.node = el('div', {class:'tool', 'data-tool':'metro'});
+    this.render = function(){
+      var n = self.node; n.textContent = '';
+      var st = ladderStats(self.L || self.scratch);
+      var pips = el('div', {class:'pips', 'aria-label':'Limpias seguidas: ' + (self.L ? self.L.streak : 0) + ' de 3'});
+      for (var i = 0; i < 3; i++) pips.append(el('i', {class: self.L && i < self.L.streak ? 'on' : ''}));
+      var beats = el('div', {class:'beats', 'aria-hidden':'true'});
+      for (var j = 0; j < self.beats; j++) beats.append(el('i', {class: j === 0 && self.accent && !self.backbeat ? 'acc' : ''}));
+      var slider = el('input', {type:'range', min:'30', max:'240', value:String(self.bpm), 'aria-label':'Tempo en BPM'});
+      slider.addEventListener('input', function(){ self.setBpm(+slider.value); });
+      put(n,
+        el('div', {class:'tool-h'}, el('h3', null, 'Metrónomo'), el('span', {class:'muted small'}, self.entry ? 'Escalera de este ítem' : 'Práctica libre')),
+        el('div', {class:'bpm-row'},
+          el('button', {class:'btn', type:'button', onclick:function(){ self.setBpm(self.bpm - 1); }, 'aria-label':'Bajar 1 BPM'}, '−'),
+          el('span', {class:'bpm', 'aria-live':'polite'}, self.bpm),
+          el('button', {class:'btn', type:'button', onclick:function(){ self.setBpm(self.bpm + 1); }, 'aria-label':'Subir 1 BPM'}, '+'),
+          el('span', {class:'bpm-unit'}, 'BPM'),
+          el('button', {class:'btn ' + (self.running ? '' : 'primary'), type:'button', onclick:function(){ self.toggle(); }}, self.running ? '■ Parar' : '▶ Clic'),
+          beats, el('span', {class:'small muted silent-lbl', hidden:true}, 'compás en silencio')),
+        slider,
+        el('div', {class:'row'},
+          el('label', {class:'check'}, chk(self.accent, function(v){ self.accent = v; self.render(); }), 'Acento en el 1'),
+          el('label', {class:'check'}, chk(self.backbeat, function(v){ self.backbeat = v; self.render(); }), 'Clic en 2 y 4'),
+          el('label', {class:'check'}, chk(self.silent, function(v){ self.silent = v; }), '2 compases en silencio cada 4'),
+          sel([[3,'3/4'],[4,'4/4']], self.beats, function(v){ self.beats = +v; self.render(); }, {'aria-label':'Compás', style:'width:auto'})),
+        el('div', {class:'ladder'},
+          el('button', {class:'btn good', type:'button', onclick:function(){ self.step(true); }}, '✓ Limpia'),
+          el('button', {class:'btn bad', type:'button', onclick:function(){ self.step(false); }}, '✗ Fallo')),
+        el('div', {class:'row'}, el('span', {class:'small muted'}, 'Limpias seguidas'), pips, el('span', {class:'small muted'}, '3 para subir 4 %; cada fallo baja 4 %')),
+        el('div', {class:'stats'},
+          el('span', null, 'Limpias ', el('b', null, st.clean)),
+          el('span', null, 'Fallos ', el('b', null, st.fails)),
+          el('span', null, 'Limpio ', el('b', null, pct(st.rate))),
+          el('span', null, 'BPM limpio hoy ', el('b', null, st.bpmClean == null ? '—' : st.bpmClean))),
+        self.msg ? el('p', {class:'hint' + (self.msg.ok ? ' ok' : '')}, self.msg.t) : null
+      );
+    };
+    this.render();
+    return this.node;
+  },
+  render: function(){}
+};
+function chk(v, on){ var c = el('input', {type:'checkbox'}); c.checked = !!v; c.addEventListener('change', function(){ on(c.checked); }); return c; }
+
+/* ---------- Detección de altura (YIN) ---------- */
+var YBUF = null;
+function detectPitch(buf, sr){
+  var N = buf.length, rms = 0, i;
+  for (i = 0; i < N; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / N); if (rms < 0.008) return null;
+  var W = N >> 1, tauMin = Math.max(2, Math.floor(sr / 1200)), tauMax = Math.min(W - 2, Math.floor(sr / 65));
+  if (!YBUF || YBUF.length !== tauMax + 2) YBUF = new Float32Array(tauMax + 2);
+  var d = YBUF, run = 0; d[0] = 1;
+  for (var tau = 1; tau <= tauMax + 1; tau++) {
+    var s = 0;
+    for (i = 0; i < W; i++) { var x = buf[i] - buf[i + tau]; s += x * x; }
+    run += s; d[tau] = run > 0 ? s * tau / run : 1;
+  }
+  var best = -1;
+  for (var t = tauMin; t <= tauMax; t++) {
+    if (d[t] < 0.15) { while (t + 1 <= tauMax && d[t + 1] < d[t]) t++; best = t; break; }
+  }
+  if (best < 0) return null;
+  var x0 = d[best - 1], x1 = d[best], x2 = d[best + 1], den = x0 + x2 - 2 * x1;
+  var shift = den !== 0 ? 0.5 * (x0 - x2) / den : 0;
+  var period = best + (Math.abs(shift) < 1 ? shift : 0);
+  return {freq: sr / period, clarity: 1 - x1, rms: rms};
+}
+function hzMidi(f){ return 69 + 12 * Math.log(f / 440) / Math.LN2; }
+
+var Mic = {
+  on:false, stream:null, analyser:null, buf:null, t:null, listeners:[], err:null,
+  start: function(){
+    var self = this;
+    if (!MIC_OK) { this.err = 'Este navegador no permite el micrófono en esta dirección. Usa la versión web (' + WEB_URL + ') o abrir-local.cmd.'; Tools.refreshMic(); return Promise.reject(new Error('no-mic')); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { this.err = 'Este navegador no da acceso al micrófono aquí. Ábrelo con abrir-local.cmd (http://127.0.0.1).'; Tools.refreshMic(); return Promise.reject(new Error('no-api')); }
+    var ctx = AX.get();
+    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}).then(function(stream){
+      self.stream = stream; var src = ctx.createMediaStreamSource(stream);
+      self.analyser = ctx.createAnalyser(); self.analyser.fftSize = 4096; src.connect(self.analyser);
+      self.buf = new Float32Array(self.analyser.fftSize); self.on = true; self.err = null; self.loop(); Tools.refreshMic();
+    }).catch(function(e){ self.err = 'El navegador no dio acceso al micrófono (' + (e && e.name || 'error') + '). Revisa el permiso del sitio o ábrelo con abrir-local.cmd.'; Tools.refreshMic(); throw e; });
+  },
+  stop: function(){ this.on = false; clearTimeout(this.t); if (this.stream) this.stream.getTracks().forEach(function(t){ t.stop(); }); this.stream = null; Tools.refreshMic(); },
+  loop: function(){
+    var self = this; if (!this.on) return;
+    this.analyser.getFloatTimeDomainData(this.buf);
+    var r = detectPitch(this.buf, AX.ctx.sampleRate);
+    this.listeners.forEach(function(fn){ try { fn(r); } catch(e){ console.error(e); } });
+    this.t = setTimeout(function(){ self.loop(); }, 45);
+  },
+  listen: function(fn){ this.listeners.push(fn); }
+};
+
+/* ---------- Afinador ---------- */
+var Tuner = {
+  node:null, hist:[], view:null,
+  build: function(){
+    var self = this; this.node = el('div', {class:'tool', 'data-tool':'afinador'});
+    if (!MIC_OK) {
+      this.node.append(el('div', {class:'tool-h'}, el('h3', null, 'Afinador')),
+        el('p', null, IN_CLAUDE ? 'El afinador necesita el sonido del micrófono, y las páginas de Claude no se lo entregan a la página. Úsalo en la versión web con micrófono, que también funciona en el teléfono:' : 'Este navegador no permite el micrófono en esta dirección. Ábrelo desde la versión web:'),
+        el('p', null, el('a', {href:WEB_URL, target:'_blank', rel:'noopener'}, WEB_URL)),
+        el('p', {class:'small muted'}, 'En el computador también sirve prototipo\\abrir-local.cmd.'));
+      return this.node;
+    }
+    var noteEl = el('div', {class:'tn-note', 'aria-live':'polite'}, '—');
+    var needle = el('div', {class:'tn-needle'});
+    var meta = el('div', {class:'tn-meta'}, el('span', null, '— Hz'), el('span', null, '— cents'), el('span', null, ''));
+    this.view = {note:noteEl, needle:needle, meta:meta};
+    this.node.append(el('div', {class:'tool-h'}, el('h3', null, 'Afinador'), Tools.micButton()), noteEl,
+      el('div', {class:'tn-bar'}, el('div', {class:'tn-zone'}), needle), meta,
+      el('p', {class:'small muted'}, 'Afinación estándar. Toca una cuerda al aire; verde es ±3 cents.'));
+    Mic.listen(function(r){ self.onPitch(r); });
+    return this.node;
+  },
+  onPitch: function(r){
+    if (!this.view || !this.node.isConnected) return;
+    if (!r || r.clarity < 0.85 || r.freq < 60 || r.freq > 1400) return;
+    var h = this.hist; if (h.length && Math.abs(hzMidi(r.freq) - hzMidi(median(h))) > 1) h.length = 0;
+    h.push(r.freq); if (h.length > 5) h.shift();
+    var f = median(h), m = hzMidi(f), near = Math.round(m), cents = (m - near) * 100;
+    var strings = [6,5,4,3,2,1], target = null, bestD = 99;
+    strings.forEach(function(s){ var d = Math.abs(m - OPEN_MIDI[s]); if (d < bestD) { bestD = d; target = s; } });
+    var label = '';
+    if (bestD <= 2.5) { cents = (m - OPEN_MIDI[target]) * 100; near = OPEN_MIDI[target]; label = 'Cuerda ' + target + ' · ' + noteName(OPEN_MIDI[target] % 12); }
+    var v = this.view; v.note.textContent = noteName(near % 12); v.note.append(el('small', null, String(Math.floor(near / 12) - 1)));
+    var c = Math.max(-50, Math.min(50, cents)); v.needle.style.left = (50 + c) + '%';
+    v.needle.classList.toggle('ok', Math.abs(cents) <= 3);
+    v.meta.textContent = ''; v.meta.append(el('span', null, f.toFixed(1) + ' Hz'), el('span', null, (cents > 0 ? '+' : '') + cents.toFixed(0) + ' cents'), el('span', null, label));
+  }
+};
+
+/* ---------- Acordes ---------- */
+function chordSVG(key, shape){
+  var NS = 'http://www.w3.org/2000/svg';
+  function s(tag, a){ var e = document.createElementNS(NS, tag); Object.keys(a || {}).forEach(function(k){ e.setAttribute(k, a[k]); }); return e; }
+  var fr = shape.split('').map(function(c){ return c === 'x' ? -1 : parseInt(c, 10); });
+  var fretted = fr.filter(function(f){ return f > 0; });
+  var minF = fretted.length ? Math.min.apply(null, fretted) : 0, maxF = fretted.length ? Math.max.apply(null, fretted) : 0;
+  var base = maxF <= 4 ? 1 : minF;
+  var svg = s('svg', {viewBox:'0 0 118 150', class:'cd', role:'img', 'aria-label':'Acorde ' + chordDisplay(key) + ': ' + shape});
+  var x0 = 22, dx = 16, y0 = 40, dy = 20, nF = 5;
+  var nm = s('text', {x:'59', y:'14', 'text-anchor':'middle', class:'nm'}); nm.textContent = chordDisplay(key); svg.append(nm);
+  for (var i = 0; i < 6; i++) svg.append(s('line', {x1:x0 + i*dx, y1:y0, x2:x0 + i*dx, y2:y0 + nF*dy, class:'gl'}));
+  for (var j = 0; j <= nF; j++) svg.append(s('line', {x1:x0, y1:y0 + j*dy, x2:x0 + 5*dx, y2:y0 + j*dy, class: j === 0 && base === 1 ? 'nut' : 'gl'}));
+  if (base > 1) { var bl = s('text', {x:'4', y:String(y0 + dy*0.5 + 4)}); bl.textContent = base + 'fr'; svg.append(bl); }
+  if (minF > 0) {
+    var idx = []; fr.forEach(function(f, k){ if (f === minF) idx.push(k); });
+    if (idx.length >= 2 && idx[idx.length-1] - idx[0] >= 2) {
+      var okBar = true; for (var q = idx[0]; q <= idx[idx.length-1]; q++) if (fr[q] < minF) okBar = false;
+      if (okBar) { var yb = y0 + (minF - base + 0.5) * dy; svg.append(s('rect', {x:x0 + idx[0]*dx - 6, y:yb - 6, width:(idx[idx.length-1]-idx[0])*dx + 12, height:12, rx:6, class:'bar'})); }
+    }
+  }
+  fr.forEach(function(f, k){
+    var x = x0 + k*dx;
+    if (f < 0) { var t = s('text', {x:String(x), y:String(y0 - 8), 'text-anchor':'middle', class:'mx'}); t.textContent = '×'; svg.append(t); }
+    else if (f === 0) svg.append(s('circle', {cx:x, cy:y0 - 12, r:4, class:'opn'}));
+    else svg.append(s('circle', {cx:x, cy:y0 + (f - base + 0.5)*dy, r:6, class:'dot'}));
+  });
+  return svg;
+}
+var Chords = {
+  node:null, list:[], wrap:null,
+  set: function(keys){ this.list = keys.slice(); this.render(); },
+  build: function(){
+    var self = this; this.node = el('div', {class:'tool', 'data-tool':'acordes'});
+    var inp = el('input', {type:'text', placeholder:'Agregar acorde: La7, Am, F…', 'aria-label':'Agregar acorde'});
+    var addIt = function(){ var k = parseChord(inp.value); if (!k) { toast('No tengo ese acorde en el prototipo.'); return; } if (self.list.indexOf(k) < 0) self.list.push(k); inp.value = ''; self.render(); };
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addIt(); } });
+    this.wrap = el('div', {class:'chords'});
+    this.barre = chk(false, function(){ self.render(); });
+    this.node.append(el('div', {class:'tool-h'}, el('h3', null, 'Acordes'), el('label', {class:'check small'}, this.barre, 'Con cejilla (A7, D7, E7)')),
+      this.wrap, el('div', {class:'row'}, el('div', {style:'flex:1 1 200px;min-width:0'}, inp), el('button', {class:'btn', type:'button', onclick:addIt}, 'Agregar')),
+      el('p', {class:'small muted'}, 'Familias del prototipo: abiertos, séptimas, maj7, m7, cejillas F y Bm, y power chords.'));
+    this.render(); return this.node;
+  },
+  render: function(){
+    if (!this.wrap) return; var self = this; this.wrap.textContent = '';
+    if (!this.list.length) { this.wrap.append(el('p', {class:'muted'}, 'Sin acordes para este ítem. Agrega los que quieras ver.')); return; }
+    this.list.forEach(function(k){ var shape = self.barre.checked && CHORDS_BARRE[k] ? CHORDS_BARRE[k] : CHORDS[k]; self.wrap.append(chordSVG(k, shape)); });
+  }
+};
+
+/* ---------- Toca la nota ---------- */
+var Fret = {
+  node:null, strings:[6,5], naturals:true, target:null, t0:0, active:false, log:null, last:null, hit:0, nextT:null, scratch:{times:[], auto:0, wrong:0, missed:0},
+  configure: function(strings, log){ this.strings = strings && strings.length ? strings : [6,5]; this.log = log || this.scratch; this.active = false; this.target = null; this.render(); },
+  next: function(){
+    var pcs = this.naturals ? [0,2,4,5,7,9,11] : [0,1,2,3,4,5,6,7,8,9,10,11], prev = this.target, t;
+    do { t = {s: rnd(this.strings), pc: rnd(pcs)}; } while (prev && t.s === prev.s && t.pc === prev.pc && pcs.length > 1);
+    this.target = t; this.t0 = performance.now(); this.answered = false; this.hit = 0; this.active = true; this.render();
+  },
+  done: function(how){
+    if (!this.active || this.answered) return;
+    var ms = Math.round(performance.now() - this.t0); this.answered = true; this.log.times.push(ms);
+    if (how === 'auto') this.log.auto++; else if (how === 'missed') this.log.missed++;
+    var fret = ((this.target.pc - OPEN_MIDI[this.target.s] % 12) + 12) % 12;
+    this.last = {ms:ms, how:how, fret:fret}; this.render();
+    if (Runner.cur() && Runner.cur().fret === this.log) Runner.onDrill();
+    var self = this; clearTimeout(this.nextT); this.nextT = setTimeout(function(){ if (self.active) self.next(); }, 1300);
+  },
+  wrong: function(){ if (this.last && this.last.how === 'auto' && !this.last.flagged) { this.log.wrong++; this.last.flagged = true; this.render(); } },
+  stop: function(){ this.active = false; clearTimeout(this.nextT); this.render(); },
+  onPitch: function(r){
+    if (!this.active || this.answered || !this.target || !r || r.clarity < 0.85) return;
+    var m = Math.round(hzMidi(r.freq)), open = OPEN_MIDI[this.target.s];
+    if (m % 12 === this.target.pc && m >= open && m <= open + 15) { this.hit++; if (this.hit >= 2) this.done('auto'); } else this.hit = 0;
+  },
+  build: function(){ var self = this; this.node = el('div', {class:'tool', 'data-tool':'diapason'}); Mic.listen(function(r){ self.onPitch(r); }); this.render(); return this.node; },
+  render: function(){
+    if (!this.node) return; var self = this, n = this.node, L = this.log || this.scratch; n.textContent = '';
+    var times = L.times, med = median(times), fast = times.filter(function(t){ return t < 2000; }).length;
+    var strSel = el('div', {class:'row'}, el('span', {class:'small muted'}, 'Cuerdas'));
+    [6,5,4,3,2,1].forEach(function(s){ strSel.append(el('label', {class:'check small'}, chk(self.strings.indexOf(s) >= 0, function(v){ if (v) self.strings.push(s); else self.strings = self.strings.filter(function(x){ return x !== s; }); if (!self.strings.length) self.strings = [s]; }), String(s))); });
+    var prompt = this.target && this.active ? el('div', {class:'prompt'}, noteName(this.target.pc), el('small', null, 'cuerda ' + this.target.s)) : el('div', {class:'prompt muted'}, '—', el('small', null, 'Pulsa Empezar'));
+    var ans = el('p', {class:'answer'}, this.last ? ((this.last.how === 'auto' ? 'Detectado ✓ ' : '') + (this.last.ms / 1000).toFixed(1).replace('.', ',') + ' s · traste ' + this.last.fret + (this.last.fret === 0 ? ' (al aire)' : '')) : '');
+    var ctl = el('div', {class:'ctl'});
+    if (!this.active) ctl.append(el('button', {class:'btn primary', type:'button', onclick:function(){ self.next(); }}, 'Empezar'));
+    else {
+      if (Mic.on) ctl.append(el('button', {class:'btn', type:'button', onclick:function(){ self.done('missed'); }}, 'La toqué y no la detectó'),
+        el('button', {class:'btn', type:'button', disabled: !(this.last && this.last.how === 'auto' && !this.last.flagged), onclick:function(){ self.wrong(); }}, 'Se equivocó'));
+      else ctl.append(el('button', {class:'btn primary', type:'button', onclick:function(){ self.done('manual'); }}, 'Listo →'));
+      ctl.append(el('button', {class:'btn ghost', type:'button', onclick:function(){ self.stop(); }}, 'Pausa'));
+    }
+    n.append(el('div', {class:'tool-h'}, el('h3', null, 'Toca la nota'), MIC_OK ? Tools.micButton() : null), strSel,
+      el('label', {class:'check small'}, chk(this.naturals, function(v){ self.naturals = v; }), 'Solo notas naturales'),
+      prompt, ans, ctl,
+      el('div', {class:'stats'}, el('span', null, 'Notas ', el('b', null, times.length)), el('span', null, 'Mediana ', el('b', null, med == null ? '—' : (med/1000).toFixed(1).replace('.', ',') + ' s')), el('span', null, 'Bajo 2 s ', el('b', null, times.length ? Math.round(fast / times.length * 100) + ' %' : '—')),
+        MIC_OK ? el('span', null, 'Detectadas ', el('b', null, L.auto), ' · corregidas ', el('b', null, L.wrong + L.missed)) : null),
+      el('p', {class:'small muted'}, Mic.on ? 'Con el micrófono encendido, la nota se marca sola al sonar. Si se equivoca, avísale.' : 'Toca la nota y pulsa Listo (o la flecha derecha). El tiempo cuenta desde que aparece.'));
+  }
+};
+
+/* ---------- Oído ---------- */
+var Ear = {
+  node:null, target:null, revealed:false, playing:false, listenFrom:0, log:null, scratch:{ok:0, total:0}, heard:false,
+  route: function(){ return State.route || emptyRoute(); },
+  configure: function(log){ this.log = log || this.scratch; this.target = null; this.revealed = false; this.render(); },
+  scale: function(){ return this.route().mode === 'menor' ? [0,2,3,5,7,8,10] : [0,2,4,5,7,9,11]; },
+  play: function(fresh){
+    var self = this, ctx = AX.get(), r = this.route(), tonic = 48 + (r.tonic % 12), minor = r.mode === 'menor', t = ctx.currentTime + 0.05;
+    if (fresh || !this.target) {
+      if (r.earMode === 'acorde') { var opts = [['I',0],['IV',5],['V',7]]; var o = rnd(opts); this.target = {kind:'acorde', label:o[0], off:o[1]}; }
+      else { var deg = Math.floor(Math.random() * 7); this.target = {kind:'grado', deg:deg + 1, pc:(r.tonic + this.scale()[deg]) % 12, midi: tonic + 12 + this.scale()[deg]}; }
+      this.revealed = false; this.heard = false;
+    }
+    var tri = function(root, isMinor, dom){ var a = [root, root + (isMinor ? 3 : 4), root + 7]; if (dom) a.push(root + 10); return a; };
+    var ch = function(notes, at, d){ notes.forEach(function(m){ tone(m, at, d, 0.1); }); };
+    if (this.target.kind === 'acorde') {
+      ch(tri(tonic, minor, false), t, 1.0);
+      var root = tonic + this.target.off; var isMin = minor && this.target.off !== 7;
+      ch(tri(root, isMin, !minor), t + 1.4, 1.5);
+      this.listenFrom = Infinity; t += 3.0;
+    } else {
+      ch(tri(tonic, minor, false), t, 0.6); ch(tri(tonic + 5, minor, false), t + 0.65, 0.6); ch(tri(tonic + 7, false, false), t + 1.3, 0.6); ch(tri(tonic, minor, false), t + 1.95, 0.8);
+      tone(this.target.midi, t + 3.0, 1.2, 0.2);
+      t += 4.3; this.listenFrom = performance.now() + (t - ctx.currentTime) * 1000 + 300;
+    }
+    this.playing = true; this.render();
+    setTimeout(function(){ self.playing = false; self.render(); }, Math.max(0, (t - ctx.currentTime) * 1000));
+  },
+  answerText: function(){
+    var r = this.route(), x = this.target; if (!x) return '';
+    if (x.kind === 'acorde') { var pc = (r.tonic + x.off) % 12; return x.label + ' · ' + noteName(pc) + (r.mode === 'menor' && x.off !== 7 ? 'm' : '7'); }
+    return 'Grado ' + x.deg + ' · ' + noteName(x.pc);
+  },
+  mark: function(ok){ if (!this.target || this.target.scored) return; this.target.scored = true; this.log.total++; if (ok) this.log.ok++; this.revealed = true; this.render(); if (Runner.cur() && Runner.cur().ear === this.log) Runner.onDrill(); },
+  onPitch: function(r){
+    if (!this.target || this.target.kind !== 'grado' || this.target.scored || this.playing || performance.now() < this.listenFrom) return;
+    if (r && r.clarity > 0.85 && Math.round(hzMidi(r.freq)) % 12 === this.target.pc) { this.heard = true; this.mark(true); }
+  },
+  build: function(){ var self = this; this.node = el('div', {class:'tool', 'data-tool':'oido'}); Mic.listen(function(r){ self.onPitch(r); }); this.render(); return this.node; },
+  render: function(){
+    if (!this.node) return; var self = this, n = this.node, r = this.route(), L = this.log || this.scratch; n.textContent = '';
+    var modeSel = sel([['grado','Grado de una nota'],['acorde','Acorde: I, IV o V']], r.earMode || 'grado', function(v){ r.earMode = v; self.target = null; if (State.route) saveRouteSoon(); self.render(); }, {'aria-label':'Tipo de ejercicio', style:'width:auto'});
+    var ctl = el('div', {class:'ctl'},
+      el('button', {class:'btn primary', type:'button', disabled:this.playing, onclick:function(){ self.play(true); }}, '▶ Nueva'),
+      el('button', {class:'btn', type:'button', disabled:this.playing || !this.target, onclick:function(){ self.play(false); }}, '↺ Repetir'),
+      el('button', {class:'btn', type:'button', disabled:!this.target || this.revealed, onclick:function(){ self.revealed = true; self.render(); }}, 'Mostrar'));
+    var res = el('div', {class:'ctl'});
+    if (this.target && this.revealed && !this.target.scored) res.append(el('button', {class:'btn good', type:'button', onclick:function(){ self.mark(true); }}, 'Acerté'), el('button', {class:'btn bad', type:'button', onclick:function(){ self.mark(false); }}, 'Fallé'));
+    n.append(el('div', {class:'tool-h'}, el('h3', null, earName(r)), modeSel),
+      el('p', {class:'muted'}, earDetail(r)), ctl,
+      el('p', {class:'answer'}, this.revealed ? (this.heard ? 'Lo tocaste ✓ ' : '') + this.answerText() : (this.playing ? 'Escucha…' : (this.target ? 'Responde tocando y pulsa Mostrar.' : ''))),
+      res,
+      el('div', {class:'stats'}, el('span', null, 'Aciertos ', el('b', null, L.ok + ' de ' + L.total))),
+      el('p', {class:'small muted'}, 'La tonalidad se cambia en la Ruta.' + (MIC_OK ? ' Con el micrófono encendido, en "grado" la nota se marca sola cuando la tocas.' : '')));
+  }
+};
+
+/* ---------- Audio y retos para improvisar ---------- */
+var Player = {
+  node:null, audio:null, A:null, B:null, loop:true, raf:null, fileName:'', consigna:CONSIGNAS[0], showQ:false,
+  build: function(){
+    var self = this; this.audio = new Audio(); this.audio.preservesPitch = true;
+    this.node = el('div', {class:'tool', 'data-tool':'audio'});
+    this.audio.addEventListener('timeupdate', function(){ self.updatePos(); });
+    this.audio.addEventListener('play', function(){ self.watch(); self.render(); });
+    this.audio.addEventListener('pause', function(){ self.render(); });
+    this.audio.addEventListener('loadedmetadata', function(){ self.render(); });
+    this.render(); return this.node;
+  },
+  watch: function(){
+    var self = this; cancelAnimationFrame(this.raf);
+    var f = function(){ if (self.audio.paused) return; if (self.loop && self.A != null && self.B != null && self.B > self.A && self.audio.currentTime >= self.B) self.audio.currentTime = self.A; self.raf = requestAnimationFrame(f); };
+    this.raf = requestAnimationFrame(f);
+  },
+  updatePos: function(){ if (!this.pos) return; var d = this.audio.duration || 0; this.pos.max = String(d || 0); this.pos.value = String(this.audio.currentTime || 0); this.tm.textContent = mmss(this.audio.currentTime || 0) + ' / ' + mmss(d); },
+  render: function(){
+    if (!this.node) return; var self = this, a = this.audio, n = this.node; n.textContent = '';
+    var file = el('input', {type:'file', accept:'audio/*', 'aria-label':'Cargar grabación'});
+    file.addEventListener('change', function(){ var f = file.files && file.files[0]; if (!f) return; if (a.src) URL.revokeObjectURL(a.src); a.src = URL.createObjectURL(f); self.fileName = f.name; self.A = null; self.B = null; self.render(); });
+    this.pos = el('input', {type:'range', min:'0', max:'0', step:'0.05', value:'0', 'aria-label':'Posición'});
+    this.pos.addEventListener('input', function(){ a.currentTime = +self.pos.value; });
+    this.tm = el('span', {class:'mono small'}, '00:00 / 00:00');
+    var has = !!a.src;
+    var speed = sel([[0.5,'50 %'],[0.6,'60 %'],[0.7,'70 %'],[0.75,'75 %'],[0.8,'80 %'],[0.9,'90 %'],[1,'100 %']], a.playbackRate || 1, function(v){ a.playbackRate = +v; }, {'aria-label':'Velocidad', style:'width:auto'});
+    put(n,
+      el('div', {class:'tool-h'}, el('h3', null, 'Audio y retos'), el('span', {class:'small muted'}, this.fileName || 'Sin grabación')),
+      file,
+      el('div', {class:'row'},
+        el('button', {class:'btn primary', type:'button', disabled:!has, onclick:function(){ a.paused ? a.play() : a.pause(); }}, a.paused ? '▶ Reproducir' : '⏸ Pausa'),
+        el('button', {class:'btn', type:'button', disabled:!has, onclick:function(){ a.currentTime = Math.max(0, a.currentTime - 5); }}, '⟲ 5 s'),
+        el('button', {class:'btn', type:'button', disabled:!has, onclick:function(){ self.A = a.currentTime; if (self.B != null && self.B <= self.A) self.B = null; self.render(); }}, 'A ' + (this.A == null ? '' : mmss(this.A))),
+        el('button', {class:'btn', type:'button', disabled:!has, onclick:function(){ if (self.A != null && a.currentTime > self.A) { self.B = a.currentTime; self.render(); } else toast('Marca primero el inicio (A).'); }}, 'B ' + (this.B == null ? '' : mmss(this.B))),
+        el('label', {class:'check small'}, chk(this.loop, function(v){ self.loop = v; }), 'Loop A–B'),
+        speed),
+      this.pos, this.tm,
+      el('div', {class:'hint'}, el('b', null, 'Reto para improvisar: '), this.consigna),
+      el('p', {class:'small muted'}, 'Un reto es una regla que limita lo que tocas mientras improvisas. Te saca de los patrones de siempre y te obliga a buscar ideas.'),
+      el('div', {class:'row'},
+        el('button', {class:'btn sm', type:'button', onclick:function(){ var c; do { c = rnd(CONSIGNAS); } while (c === self.consigna); self.consigna = c; self.render(); }}, 'Otro reto'),
+        el('button', {class:'btn sm ghost', type:'button', onclick:function(){ self.showQ = !self.showQ; self.render(); }}, this.showQ ? 'Ocultar preguntas' : 'Preguntas para escuchar tu toma')),
+      this.showQ ? el('ul', {class:'small'}, PREGUNTAS_TOMA.map(function(q){ return el('li', null, q); })) : null,
+      el('p', {class:'small muted'}, 'La grabación se carga en cada sesión y no sale de tu dispositivo.'));
+    this.updatePos();
+  }
+};
+
+/* ---------- Herramientas compartidas ---------- */
+var Tools = {
+  nodes:{}, micBtns:[],
+  init: function(){ this.nodes.metro = Metro.build(); this.nodes.afinador = Tuner.build(); this.nodes.acordes = Chords.build(); this.nodes.diapason = Fret.build(); this.nodes.oido = Ear.build(); this.nodes.audio = Player.build(); Metro.bind(null); Fret.configure(null, null); Ear.configure(null); },
+  micButton: function(){
+    var b = el('button', {class:'btn sm', type:'button', onclick:function(){ Mic.on ? Mic.stop() : Mic.start().catch(function(){}); }});
+    this.micBtns.push(b); this.paintMic(b); return b;
+  },
+  paintMic: function(b){ b.textContent = Mic.on ? '● Micrófono encendido' : 'Activar micrófono'; b.className = 'btn sm' + (Mic.on ? ' good' : ''); },
+  refreshMic: function(){
+    var self = this, roots = Object.keys(this.nodes).map(function(k){ return self.nodes[k]; });
+    this.micBtns = this.micBtns.filter(function(b){ return roots.some(function(n){ return n && n.contains(b); }); });
+    this.micBtns.forEach(function(b){ self.paintMic(b); }); if (Mic.err) toast(Mic.err); Fret.render(); Ear.render();
+  },
+  mount: function(name, slot){ if (this.nodes[name]) slot.append(this.nodes[name]); }
+};
+
+/* ---------- Sesión en curso ---------- */
+var Runner = {
+  s:null, bi:0, ii:0, t0:0, timeUp:false, iv:null, extras:[], wake:null, confirmDiscard:false,
+  cur: function(){ if (!this.s) return null; var b = this.s.blocks[this.bi]; return b ? b.items[this.ii] : null; },
+  done: function(){ return this.s && this.bi >= this.s.blocks.length; },
+  start: function(mins){
+    var d = today();
+    this.s = {id:uid('s'), date:d, minutes:mins, mode: WHERE, openedAt:new Date(PAGE_OPENED).toISOString(), startedAt:new Date().toISOString(),
+      timeToPlaySec: Math.round((Date.now() - PAGE_OPENED) / 1000), blocks: planSession(mins, State.route, d), finished:false, howItWent:null, note:'',
+      routeBefore: State.route.items.map(function(i){ var o = {id:i.id}; PROG.forEach(function(k){ o[k] = i[k] == null ? null : clone(i[k]); }); return o; })};
+    State.sessions.push(this.s); this.bi = 0; this.ii = 0; this.begin(); saveSession(this.s); this.keepAwake(); renderHoy();
+  },
+  resume: function(s){
+    this.s = s; this.bi = s.blocks.length; this.ii = 0;
+    for (var b = 0; b < s.blocks.length; b++) { var it = s.blocks[b].items; var k = it.findIndex(function(e){ return !e.result; }); if (k >= 0) { this.bi = b; this.ii = k; break; } }
+    if (!this.done()) this.begin();
+  },
+  begin: function(){
+    var e = this.cur(); if (!e) return;
+    this.t0 = Date.now() - (e.realSec || 0) * 1000; this.timeUp = false; this.extras = [];
+    var item = e.ref ? findItem(e.ref) : null;
+    if (e.tool === 'metro') { if (!e.ladder) { e.ladder = newLadder(startBpm(item)); e.bpmStart = e.ladder.bpm; } Metro.bind(e); } else Metro.bind(null);
+    if (e.tool === 'diapason') { if (!e.fret) e.fret = {times:[], auto:0, wrong:0, missed:0}; var ss = String(e.strings || '').split(/[\s,]+/).map(Number).filter(function(x){ return x >= 1 && x <= 6; }); Fret.configure(ss, e.fret); } else Fret.configure(null, null);
+    if (e.tool === 'oido') { if (!e.ear) e.ear = {ok:0, total:0}; Ear.configure(e.ear); } else Ear.configure(null);
+    Chords.set(chordList(e.chords || ''));
+    var self = this; clearInterval(this.iv); this.iv = setInterval(function(){ self.tick(); }, 500);
+  },
+  elapsed: function(){ return (Date.now() - this.t0) / 1000; },
+  tick: function(){
+    var e = this.cur(); if (!e) return; var sec = this.elapsed(), t = document.getElementById('run-timer');
+    if (t) t.firstChild.textContent = mmss(sec);
+    if (!this.timeUp && sec >= e.plannedMin * 60) { this.timeUp = true; chime(); if (t) t.classList.add('up'); toast('Tiempo del ítem cumplido. Termina cuando quieras.'); }
+  },
+  autoCrit: function(e){
+    if (e.critManual) return;
+    if (e.ladder) { var st = ladderStats(e.ladder); e.criterionMet = e.meta ? (st.bpmClean != null && st.bpmClean >= e.meta) : e.ladder.ups > 0; }
+    else if (e.fret) { var m = median(e.fret.times); e.criterionMet = e.fret.times.length >= 8 && m != null && m < 2000; }
+  },
+  onLadder: function(e){ this.autoCrit(e); var c = document.getElementById('crit-box'); if (c) c.checked = !!e.criterionMet; },
+  onDrill: function(){ var e = this.cur(); if (!e) return; this.autoCrit(e); var c = document.getElementById('crit-box'); if (c) c.checked = !!e.criterionMet; },
+  finish: function(skip){
+    var e = this.cur(); if (!e || e.result) return;
+    e.realSec = Math.round(this.elapsed());
+    e.result = skip ? 'Saltado' : (e.changed ? 'Cambiado' : 'Hecho');
+    if (e.ladder) { var st = ladderStats(e.ladder); e.clean = st.clean; e.fails = st.fails; e.bpmClean = st.bpmClean; }
+    if (!skip && e.ref) applyToRoute(e);
+    if (Fret.active) Fret.stop();
+    var b = this.s.blocks[this.bi];
+    if (this.ii < b.items.length - 1) this.ii++; else { this.bi++; this.ii = 0; }
+    Metro.stop();
+    if (this.done()) { clearInterval(this.iv); } else this.begin();
+    saveSession(this.s); if (e.ref && !skip) saveRoute(); renderHoy(); window.scrollTo(0, 0);
+  },
+  swap: function(){
+    var e = this.cur(); if (!e) return; var s = this.s;
+    var used = {}; s.blocks.forEach(function(b){ b.items.forEach(function(x){ if (x.ref) used[x.ref] = 1; }); });
+    var nextId = (e.alts || []).filter(function(id){ return !used[id] && findItem(id); })[0];
+    if (!nextId) { toast('No hay otra opción equivalente en tu ruta para este bloque.'); return; }
+    var it = findItem(nextId), from = e.name, keepMin = e.plannedMin, alts = e.alts.filter(function(id){ return id !== nextId; });
+    var n = entryFor(it, keepMin, alts); n.changed = true; n.changedFrom = from;
+    s.blocks[this.bi].items[this.ii] = n; this.begin(); renderHoy();
+  },
+  keepAwake: function(){ var self = this; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ self.wake = w; }).catch(function(){}); } catch(e){} },
+  teardown: function(){
+    this.s = null; clearInterval(this.iv); Metro.stop(); Metro.bind(null);
+    if (Fret.active) Fret.stop(); Fret.configure(null, null); Ear.configure(null);
+    if (this.wake) { try { this.wake.release(); } catch(e){} this.wake = null; }
+  },
+  close: function(){ this.s.finished = true; this.s.finishedAt = new Date().toISOString(); saveSession(this.s); this.teardown(); renderHoy(); },
+  restart: function(){
+    var s = this.s; if (!s) return;
+    if (s.routeBefore) { restoreProgress(s.routeBefore); saveRoute(); }
+    this.teardown(); deleteSession(s); renderAll(); window.scrollTo(0, 0);
+    toast('Sesión borrada y avance en la ruta deshecho. Puedes empezar de nuevo.');
+  }
+};
+function findItem(id){ return (State.route && State.route.items || []).find(function(i){ return i.id === id; }) || null; }
+function applyToRoute(e){
+  var it = findItem(e.ref); if (!it) return; var d = today();
+  it.last = d; if (e.bpmClean) it.lastClean = e.bpmClean;
+  if (it.state === 'Pendiente') it.state = 'Aprendiendo';
+  if (e.criterionMet) {
+    var days = (it.metDays || []).slice(); if (days.indexOf(d) < 0) days.push(d); days.sort(); it.metDays = days;
+    if (it.state === 'Dominado') it.reviews = (it.reviews || 0) + 1;
+    else if (days.length >= 2) { it.state = 'Dominado'; it.reviews = 0; }
+    else it.state = 'Consolidando';
+  } else if (it.state === 'Dominado') it.reviews = 0;
+}
+function critText(e){
+  if (e.tool === 'metro') return e.meta ? 'BPM limpio ≥ ' + e.meta : 'Subir al menos una vez la escalera (3 limpias seguidas)';
+  if (e.tool === 'diapason') return 'Mediana bajo 2 s, con al menos 8 notas';
+  return 'Tú decides si hoy salió limpio';
+}
+
+/* ---------- Vista: Hoy ---------- */
+function minsChoice(){ var m = State.settings.lastMinutes; return MINS.indexOf(m) >= 0 ? m : 20; }
+function renderHoy(){
+  var v = $('#v-hoy'); v.textContent = '';
+  if (!State.loaded) { v.append(el('div', {class:'card'}, el('h1', null, 'Sesión de hoy'), el('p', {class:'muted'}, 'Cargando tu ruta y tu registro…'))); return; }
+  if (Runner.s && Runner.done()) return renderEnd(v);
+  if (Runner.s) return renderRun(v);
+  var route = State.route;
+  if (!route.items.length) {
+    v.append(el('div', {class:'card'}, el('h1', null, 'Sesión de hoy'),
+      el('p', null, 'La sesión se arma con los ítems de tu ruta. Todavía no hay ninguno.'),
+      el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ State.route = exampleRoute(); saveRoute(); renderAll(); }}, 'Cargar el ejemplo del blues (6.8)'), el('a', {class:'btn', href:'#ruta'}, 'Escribir mi ruta'), el('a', {class:'btn ghost', href:'#guia'}, 'Ver la guía'))));
+    return;
+  }
+  var mins = minsChoice(), plan = planSession(mins, route, today());
+  var seg = el('div', {class:'seg big', role:'group', 'aria-label':'Minutos disponibles'});
+  MINS.forEach(function(m){ seg.append(el('button', {type:'button', 'aria-pressed': m === mins ? 'true' : 'false', onclick:function(){ State.settings.lastMinutes = m; saveSettings(); renderHoy(); }}, m)); });
+  var list = el('ol', {class:'plan'});
+  plan.forEach(function(b){
+    list.append(el('li', null, el('span', null, el('span', {class:'chip', 'data-k':b.k}, BLOCK[b.k].n)), el('span', {class:'pmin'}, b.plannedMin + ' min'),
+      el('div', {class:'pitems'}, b.items.map(function(e){ var tl = TOOLS[e.tool] && e.tool !== 'ninguna' ? TOOLS[e.tool] : ''; var extra = [tl, e.variation ? 'variación' : ''].filter(Boolean).join(' · '); return el('div', null, el('strong', null, e.name), extra ? el('span', {class:'muted small'}, ' · ' + extra) : null); }))));
+  });
+  var todays = State.sessions.filter(function(s){ return s.date === today() && s.finished && !s.discarded; }).length;
+  v.append(el('div', {class:'card'},
+    el('div', {class:'row', style:'justify-content:space-between'}, el('h1', null, 'Sesión de hoy'), el('span', {class:'muted'}, dayLabel())),
+    el('p', {class:'muted'}, '¿Cuántos minutos tienes?'), seg, list,
+    el('button', {class:'btn primary xl', type:'button', onclick:function(){ Runner.start(mins); }}, todays ? 'Empezar otra sesión' : 'Empezar'),
+    el('p', {class:'small muted'}, 'Siempre hay música. Como mucho un ítem nuevo. El repaso mezcla áreas y elige lo que vence primero.'),
+    el('p', {class:'small'}, el('a', {href:'#guia'}, '¿Primera vez? Lee la guía'), ': qué hace cada botón, cómo funciona la escalera de tempo y qué es un reto para improvisar.')));
+  v.append(State.settings.baseline && !editingBase ? baselineSummary() : baselineCard());
+}
+var editingBase = false;
+function baselineSummary(){
+  var b = State.settings.baseline, F = computeF0();
+  return el('div', {class:'card'},
+    el('div', {class:'row', style:'justify-content:space-between'}, el('h2', null, 'Tu línea base'), el('button', {class:'btn sm ghost', type:'button', onclick:function(){ editingBase = true; renderHoy(); }}, 'Editar')),
+    el('p', null, 'Antes de la F0 practicaste ', el('strong', null, b.days + ' de 14 días'), ' en 2 semanas.'),
+    b.how ? el('p', null, el('span', {class:'muted'}, 'Cómo elegías qué practicar: '), b.how) : null,
+    F.start ? el('p', null, 'En la F0 llevas ', el('strong', null, F.days + (F.days === 1 ? ' día' : ' días') + ' practicados'), ' de ' + Math.min(F.dayN, 14) + (Math.min(F.dayN, 14) === 1 ? ' día' : ' días') + ' transcurridos.') : null,
+    el('p', {class:'small muted'}, 'Anotada el ' + fmtDate(b.at) + '. Al terminar la F0 se compara con tus días practicados.'));
+}
+function dayLabel(){
+  var f = f0Start(); if (!f) return 'F0: aún sin sesiones';
+  var n = daysBetween(f, today()) + 1; return n <= 14 ? 'F0 · día ' + n + ' de 14' : 'F0 terminada (día ' + n + ')';
+}
+function baselineCard(){
+  var days = el('input', {type:'number', min:'0', max:'14', inputmode:'numeric', 'aria-label':'Días practicados en las últimas 2 semanas'});
+  var how = el('textarea', {'aria-label':'Cómo eliges qué practicar'});
+  var prev = State.settings.baseline;
+  if (prev) { days.value = prev.days; how.value = prev.how || ''; }
+  return el('div', {class:'card'}, el('h2', null, prev ? 'Editar tu línea base' : 'Antes de empezar la F0'), el('p', {class:'muted'}, 'La línea base permite comparar al final. Se anota una sola vez, antes de la primera sesión.'),
+    el('label', {class:'f'}, '¿Cuántos días practicaste en las últimas 2 semanas?', days),
+    el('label', {class:'f'}, '¿Cómo eliges hoy qué practicar?', how),
+    el('div', {class:'row'},
+      el('button', {class:'btn primary', type:'button', onclick:function(){
+        var n = Number(days.value);
+        if (days.value === '' || !(n >= 0 && n <= 14)) { toast('Anota un número de días entre 0 y 14.'); return; }
+        State.settings.baseline = {days:Math.round(n), how:how.value.trim(), at: prev ? prev.at : today()}; editingBase = false; saveSettings(); toast('Línea base guardada.'); renderHoy();
+      }}, 'Guardar línea base'),
+      prev ? el('button', {class:'btn ghost', type:'button', onclick:function(){ editingBase = false; renderHoy(); }}, 'Cancelar') : null));
+}
+function renderRun(v){
+  var R = Runner, s = R.s, e = R.cur(), b = s.blocks[R.bi], def = BLOCK[b.k], item = e.ref ? findItem(e.ref) : null;
+  var bar = el('div', {class:'runbar', 'aria-label':'Bloque ' + (R.bi + 1) + ' de ' + s.blocks.length});
+  s.blocks.forEach(function(x, i){ bar.append(el('span', {'data-k':x.k, class: i < R.bi ? 'done' : (i === R.bi ? 'cur' : ''), style:'flex:' + x.plannedMin + ' 1 0'})); });
+  var timer = el('div', {class:'timer' + (R.timeUp ? ' up' : ''), id:'run-timer'}, mmss(R.elapsed()), el('span', {class:'of'}, ' / ' + mmss(e.plannedMin * 60)));
+  var crit = null;
+  if (e.kind === 'item') {
+    var box = el('input', {type:'checkbox', id:'crit-box'}); box.checked = !!e.criterionMet;
+    box.addEventListener('change', function(){ e.criterionMet = box.checked; e.critManual = true; });
+    crit = el('label', {class:'check'}, box, 'Cumplí el criterio hoy');
+  }
+  var also = el('div', {class:'row'}, el('span', {class:'small muted'}, 'También:'));
+  ['metro','acordes','audio','afinador','diapason','oido'].forEach(function(t){
+    if (t === e.tool) return;
+    var on = R.extras.indexOf(t) >= 0;
+    also.append(el('button', {class:'btn sm' + (on ? ' primary' : ''), type:'button', 'aria-pressed': on ? 'true' : 'false', onclick:function(){ if (on) R.extras = R.extras.filter(function(x){ return x !== t; }); else R.extras.push(t); renderHoy(); }}, TOOLS[t]));
+  });
+  var main = el('div', {class:'card run-main'},
+    el('div', {class:'row', style:'justify-content:space-between'}, el('span', {class:'chip', 'data-k':b.k}, def.n), el('span', {class:'small muted'}, 'Bloque ' + (R.bi + 1) + ' de ' + s.blocks.length + (b.items.length > 1 ? ' · ítem ' + (R.ii + 1) + ' de ' + b.items.length : ''))),
+    el('h2', {class:'run-item'}, e.name),
+    e.changedFrom ? el('p', {class:'small muted'}, 'Cambiado desde: ' + e.changedFrom) : null,
+    e.detail ? el('p', {class:'run-detail'}, e.detail) : null,
+    item && item.notes ? el('p', {class:'run-detail muted'}, item.notes) : null,
+    e.kind === 'item' ? el('p', {class:'run-crit'}, el('b', null, 'Criterio'), critText(e)) : null,
+    el('p', {class:'small muted'}, def.why),
+    timer, crit,
+    el('div', {class:'ctl'},
+      el('button', {class:'btn primary xl', type:'button', onclick:function(){ R.finish(false); }}, 'Terminar ▸'),
+      (e.alts && e.alts.length) ? el('button', {class:'btn', type:'button', onclick:function(){ R.swap(); }}, 'Otra opción') : null,
+      el('button', {class:'btn ghost', type:'button', onclick:function(){ R.finish(true); }}, 'Saltar')),
+    also,
+    el('p', {class:'keys'}, 'Teclado o pedal: espacio = clic · → o AvPág = limpia · ← o RePág = fallo · N = terminar'),
+    el('div', {class:'row'}, confirmBtn('Reiniciar sesión', '¿Reiniciar? Se borra esta sesión', function(){ R.restart(); }, 'sm ghost')));
+  var slot = el('div', {class:'tool-slot'});
+  if (e.tool === 'cierre') slot.append(cierreCard());
+  else if (e.tool !== 'ninguna') Tools.mount(e.tool, slot);
+  R.extras.forEach(function(t){ Tools.mount(t, slot); });
+  if (!slot.childNodes.length) slot.append(el('div', {class:'tool'}, el('p', {class:'muted'}, 'Este ítem no tiene herramienta. Puedes abrir una con "También".')));
+  v.append(bar, el('div', {class:'run-grid'}, main, slot));
+}
+function feelButtons(onPick){
+  var cur = Runner.s && Runner.s.howItWent;
+  var seg = el('div', {class:'seg big', role:'group', 'aria-label':'Cómo te fue'});
+  ['Mal','Regular','Bien','Muy bien'].forEach(function(x){ seg.append(el('button', {type:'button', style:'font-family:var(--font-body)', 'aria-pressed': cur === x ? 'true' : 'false', onclick:function(){ Runner.s.howItWent = x; onPick(); }}, x)); });
+  return seg;
+}
+function cierreCard(){
+  var note = el('textarea', {'aria-label':'Nota de la sesión', placeholder:'Qué sobró, qué faltó, qué te frustró…'}); note.value = Runner.s.note || '';
+  note.addEventListener('input', function(){ Runner.s.note = note.value; });
+  return el('div', {class:'tool'}, el('h3', null, '¿Cómo te fue?'), feelButtons(function(){ renderHoy(); }), el('label', {class:'f'}, 'Nota (opcional)', note),
+    el('p', {class:'small muted'}, 'Si grabaste una toma con el teléfono, escúchala con estas preguntas:'), el('ul', {class:'small'}, PREGUNTAS_TOMA.map(function(q){ return el('li', null, q); })));
+}
+function renderEnd(v){
+  var s = Runner.s, rows = [];
+  s.blocks.forEach(function(b){ b.items.forEach(function(e){
+    rows.push(el('tr', null, el('td', null, el('span', {class:'chip', 'data-k':b.k}, BLOCK[b.k].n)), el('td', null, e.name),
+      el('td', null, el('span', {class:'tag ' + (e.result === 'Hecho' ? 'ok' : (e.result === 'Saltado' ? 'no' : 'warn'))}, e.result || '—')),
+      el('td', {class:'n'}, mmss(e.realSec || 0)), el('td', {class:'n'}, e.bpmClean || '—'), el('td', {class:'n'}, e.ladder ? (e.clean + '/' + (e.clean + e.fails)) : '—')));
+  }); });
+  var note = el('textarea', {'aria-label':'Nota de la sesión', placeholder:'Qué sobró, qué faltó…'}); note.value = s.note || '';
+  note.addEventListener('input', function(){ s.note = note.value; });
+  v.append(el('div', {class:'card'}, el('h1', null, 'Sesión terminada'),
+    el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Bloque'), el('th', null, 'Ítem'), el('th', null, 'Qué pasó'), el('th', {class:'n'}, 'Tiempo'), el('th', {class:'n'}, 'BPM limpio'), el('th', {class:'n'}, 'Limpias'))), el('tbody', null, rows))),
+    el('h3', null, '¿Cómo te fue?'), feelButtons(function(){ renderHoy(); }), el('label', {class:'f'}, 'Nota (opcional)', note),
+    el('div', {class:'ctl'},
+      el('button', {class:'btn primary xl', type:'button', onclick:function(){ if (!s.howItWent) { toast('Elige cómo te fue: es un toque.'); return; } Runner.close(); toast('Sesión guardada.'); }}, 'Guardar sesión'),
+      confirmBtn('Descartar esta sesión', '¿Descartar? Se borra y se deshace su avance', function(){ Runner.restart(); }))));
+}
+
+/* ---------- Vista: Ruta ---------- */
+var confirmExample = false;
+function renderRuta(){
+  var v = $('#v-ruta'); v.textContent = ''; if (!State.loaded) return;
+  var r = State.route;
+  var goal = el('input', {type:'text', 'aria-label':'Objetivo'}); goal.value = r.goal || '';
+  goal.addEventListener('input', function(){ r.goal = goal.value; saveRouteSoon(); });
+  var list = el('div', {class:'items'});
+  r.items.forEach(function(it, i){ list.append(itemCard(it, i)); });
+  var exBtn = el('button', {class:'btn', type:'button', onclick:function(){
+    if (r.items.length && !confirmExample) { confirmExample = true; exBtn.textContent = 'Reemplaza tu ruta actual. ¿Seguro?'; exBtn.classList.add('bad'); setTimeout(function(){ confirmExample = false; renderRuta(); }, 5000); return; }
+    confirmExample = false; State.route = exampleRoute(); saveRoute(); renderAll(); toast('Ruta de ejemplo cargada.');
+  }}, 'Cargar el ejemplo del blues (6.8)');
+  v.append(el('div', {class:'card'}, el('h1', null, 'Ruta'),
+    el('p', {class:'muted'}, 'Los pasos de tu objetivo, en orden. El planificador toma el primero en "Aprendiendo" o "Pendiente" como nuevo, y repasa lo que está en "Consolidando" o "Dominado" cuando vence (a 3, 7, 14 y 30 días).'),
+    el('label', {class:'f'}, 'Objetivo', goal),
+    el('div', {class:'it-g'},
+      el('label', {class:'f'}, 'Tonalidad para el oído', sel(NOTES_ES.map(function(x, k){ return [k, noteName(k)]; }), r.tonic, function(x){ r.tonic = +x; saveRouteSoon(); Ear.render(); })),
+      el('label', {class:'f'}, 'Modo', sel([['mayor','Mayor'],['menor','Menor']], r.mode, function(x){ r.mode = x; saveRouteSoon(); Ear.render(); })),
+      el('label', {class:'f'}, 'Ejercicio de oído', sel([['grado','Grado de una nota'],['acorde','Acorde: I, IV o V']], r.earMode || 'grado', function(x){ r.earMode = x; saveRouteSoon(); Ear.render(); })))),
+    list,
+    el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ r.items.push(mk(uid('i'), 'Nuevo ítem', 'Escalas', 'Pendiente', 'metro', null, '', '', '')); saveRoute(); renderRuta(); }}, 'Agregar ítem'), exBtn));
+}
+function itemCard(it, i){
+  var r = State.route, name = el('input', {type:'text', 'aria-label':'Nombre del ítem'}); name.value = it.name;
+  name.addEventListener('input', function(){ it.name = name.value; saveRouteSoon(); });
+  var num = function(val, on){ var x = el('input', {type:'number', min:'20', max:'300', inputmode:'numeric'}); x.value = val == null ? '' : val; x.addEventListener('input', function(){ on(x.value === '' ? null : +x.value); saveRouteSoon(); }); return x; };
+  var txt = function(val, ph, on){ var x = el('input', {type:'text', placeholder:ph}); x.value = val || ''; x.addEventListener('input', function(){ on(x.value); saveRouteSoon(); }); return x; };
+  var notes = el('textarea', {'aria-label':'Notas', style:'min-height:56px'}); notes.value = it.notes || ''; notes.addEventListener('input', function(){ it.notes = notes.value; saveRouteSoon(); });
+  var del = el('button', {class:'btn sm ghost', type:'button'}, 'Borrar');
+  del.addEventListener('click', function(){ if (del.dataset.c) { r.items.splice(r.items.indexOf(it), 1); saveRoute(); renderRuta(); return; } del.dataset.c = '1'; del.textContent = '¿Borrar? Sí'; del.classList.add('bad'); setTimeout(function(){ if (del.isConnected) { delete del.dataset.c; del.textContent = 'Borrar'; del.classList.remove('bad'); } }, 4000); });
+  var mv = function(dir){ var k = r.items.indexOf(it), j = k + dir; if (j < 0 || j >= r.items.length) return; r.items.splice(k, 1); r.items.splice(j, 0, it); saveRoute(); renderRuta(); };
+  var info = [];
+  if (it.last) info.push('Última vez ' + fmtDate(it.last));
+  if (it.lastClean) info.push('BPM limpio ' + it.lastClean);
+  if (it.metDays && it.metDays.length) info.push('Criterio en ' + it.metDays.length + (it.metDays.length === 1 ? ' día' : ' días'));
+  if (it.state === 'Dominado') info.push('Próximo repaso a ' + INTERVALS[Math.min(it.reviews || 0, 3)] + ' días');
+  return el('article', {class:'it'},
+    el('div', {class:'it-h'}, el('span', {class:'it-n'}, i + 1), name, sel(STATES, it.state, function(x){ it.state = x; saveRouteSoon(); }, {'aria-label':'Estado'})),
+    el('div', {class:'it-g'},
+      el('label', {class:'f'}, 'Área', sel(AREAS, it.area, function(x){ it.area = x; saveRouteSoon(); })),
+      el('label', {class:'f'}, 'Herramienta', sel(Object.keys(TOOLS).filter(function(k){ return k !== 'cierre'; }).map(function(k){ return [k, TOOLS[k]]; }), it.tool, function(x){ it.tool = x; saveRouteSoon(); })),
+      el('label', {class:'f'}, 'BPM meta', num(it.meta, function(x){ it.meta = x; })),
+      el('label', {class:'f'}, 'Acordes', txt(it.chords, 'A7 D7 E7', function(x){ it.chords = x; })),
+      el('label', {class:'f'}, 'Cuerdas (Toca la nota)', txt(it.strings, '6 5', function(x){ it.strings = x; }))),
+    el('label', {class:'f'}, 'Notas', notes),
+    el('div', {class:'it-f'}, el('span', {class:'small muted'}, info.join(' · ') || 'Sin práctica todavía'),
+      el('div', {class:'row'}, el('button', {class:'btn sm', type:'button', 'aria-label':'Subir', onclick:function(){ mv(-1); }}, '↑'), el('button', {class:'btn sm', type:'button', 'aria-label':'Bajar', onclick:function(){ mv(1); }}, '↓'), del)));
+}
+
+/* ---------- Vista: Herramientas ---------- */
+function renderHerr(){
+  var v = $('#v-herramientas'); v.textContent = '';
+  if (!Runner.s) { Metro.bind(null); Fret.configure(Fret.strings, null); Ear.configure(null); var all = []; (State.route && State.route.items || []).forEach(function(i){ chordList(i.chords).forEach(function(k){ if (all.indexOf(k) < 0) all.push(k); }); }); if (!Chords.list.length) Chords.set(all); }
+  var g = el('div', {class:'grid2'});
+  ['metro','afinador','acordes','diapason','oido','audio'].forEach(function(t){ Tools.mount(t, g); });
+  v.append(el('p', {class:'muted'}, Runner.s ? 'Tienes una sesión en curso: lo que hagas aquí con el metrónomo cuenta para el ítem actual.' : 'Las herramientas sueltas. Lo que hagas aquí no entra al registro de la F0.'), g);
+}
+
+/* ---------- Vista: Registro ---------- */
+function f0Start(){ var ds = State.sessions.filter(function(s){ return !s.discarded; }).map(function(s){ return s.date; }).sort(); return ds[0] || null; }
+function allEntries(filter){ var out = []; State.sessions.forEach(function(s){ if (s.discarded) return; (s.blocks || []).forEach(function(b){ b.items.forEach(function(e){ if (!filter || filter(b, e, s)) out.push({b:b, e:e, s:s}); }); }); }); return out; }
+function computeF0(){
+  var start = f0Start(), end = start ? addDays(start, 13) : null;
+  var practiced = {}; allEntries(function(b, e){ return e.result === 'Hecho' || e.result === 'Cambiado'; }).forEach(function(x){ practiced[x.s.date] = 1; });
+  var days = Object.keys(practiced).filter(function(d){ return start && d >= start && d <= end; }).length;
+  var done = allEntries(function(b, e){ return !!e.result; });
+  var items = done.filter(function(x){ return x.e.kind === 'item' || (x.e.alts && x.e.alts.length); });
+  var changed = items.filter(function(x){ return x.e.result === 'Cambiado'; }).length;
+  var reps = []; allEntries(function(b, e){ return b.k === 'new' && e.ladder; }).forEach(function(x){ reps = reps.concat(x.e.ladder.reps); });
+  var clean = reps.filter(function(r){ return r.ok; }).length;
+  var ft = [], auto = 0, wrong = 0, missed = 0; allEntries(function(b, e){ return !!e.fret; }).forEach(function(x){ ft = ft.concat(x.e.fret.times); auto += x.e.fret.auto; wrong += x.e.fret.wrong; missed += x.e.fret.missed; });
+  var eo = 0, et = 0; allEntries(function(b, e){ return !!e.ear; }).forEach(function(x){ eo += x.e.ear.ok; et += x.e.ear.total; });
+  var ttp = State.sessions.filter(function(s){ return !s.discarded && s.timeToPlaySec != null; }).map(function(s){ return s.timeToPlaySec; });
+  var perBlock = TEMPLATE.map(function(t){
+    var xs = done.filter(function(x){ return x.b.k === t.k; });
+    return {k:t.k, hecho:xs.filter(function(x){ return x.e.result === 'Hecho'; }).length, cambiado:xs.filter(function(x){ return x.e.result === 'Cambiado'; }).length, saltado:xs.filter(function(x){ return x.e.result === 'Saltado'; }).length,
+      plan:xs.reduce(function(a, x){ return a + x.e.plannedMin; }, 0), real:xs.reduce(function(a, x){ return a + (x.e.realSec || 0) / 60; }, 0)};
+  });
+  return {start:start, days:days, dayN: start ? daysBetween(start, today()) + 1 : 0, changeRate: items.length ? changed / items.length : null, nItems:items.length,
+    cleanRate: reps.length ? clean / reps.length : null, nReps:reps.length, fretMed: median(ft), fretFast: ft.length ? ft.filter(function(t){ return t < 2000; }).length / ft.length : null, nFret:ft.length,
+    detTotal: auto + missed, detOk: auto - wrong, earRate: et ? eo / et : null, nEar:et, ttp: median(ttp), perBlock:perBlock};
+}
+function bpmProgress(){
+  var by = {};
+  allEntries(function(b, e){ return e.ref && e.bpmClean; }).forEach(function(x){ (by[x.e.ref] = by[x.e.ref] || []).push({d:x.s.date, b:x.e.bpmClean}); });
+  return Object.keys(by).map(function(id){ var a = by[id].sort(function(p, q){ return p.d < q.d ? -1 : 1; }); var it = findItem(id); return {name: it ? it.name : id, first:a[0].b, last:a[a.length-1].b, n:a.length}; });
+}
+function renderRegistro(){
+  var v = $('#v-registro'); v.textContent = ''; if (!State.loaded) return;
+  var F = computeF0(), base = State.settings.baseline;
+  var kpi = function(val, label){ return el('div', {class:'kpi'}, el('span', {class:'v'}, val), el('span', {class:'l'}, label)); };
+  var crit = function(ok, text, pending){ return el('li', null, el('span', {class:'tag ' + (pending ? '' : (ok ? 'ok' : 'no'))}, pending ? 'pendiente' : (ok ? 'cumple' : 'no aún')), el('span', null, text)); };
+  var blockRows = F.perBlock.map(function(p){ var n = p.hecho + p.cambiado + p.saltado; return el('tr', null, el('td', null, el('span', {class:'chip', 'data-k':p.k}, BLOCK[p.k].n)), el('td', {class:'n'}, p.hecho), el('td', {class:'n'}, p.cambiado), el('td', {class:'n'}, p.saltado), el('td', {class:'n'}, n ? Math.round((p.cambiado + p.saltado) / n * 100) + ' %' : '—'), el('td', {class:'n'}, Math.round(p.plan)), el('td', {class:'n'}, Math.round(p.real))); });
+  var prog = bpmProgress();
+  var sess = State.sessions.filter(function(s){ return !s.discarded; }).sort(function(a, b){ return a.startedAt < b.startedAt ? 1 : -1; });
+  put(v,
+    el('div', {class:'card'}, el('h1', null, 'Registro de la F0'),
+      el('p', {class:'muted'}, F.start ? 'Desde el ' + fmtDate(F.start) + ' · ' + (F.dayN <= 14 ? 'día ' + F.dayN + ' de 14' : 'ventana de 14 días terminada') : 'Todavía no hay sesiones. El registro se llena solo al practicar.'),
+      base ? el('p', {class:'small'}, 'Línea base: ' + base.days + ' de 14 días en las 2 semanas previas.' + (base.how ? ' Cómo elegías: ' + base.how : '')) : el('p', {class:'small muted'}, 'Sin línea base: anótala en Hoy.'),
+      el('div', {class:'kpis'},
+        kpi(F.days + ' / 14', 'Días practicados'),
+        kpi(pct(F.changeRate), '"Otra opción" (' + F.nItems + ' ítems)'),
+        kpi(pct(F.cleanRate), 'Limpias en Nuevo (' + F.nReps + ' rep.)'),
+        kpi(F.ttp == null ? '—' : Math.round(F.ttp) + ' s', 'De abrir a tocar (mediana)'),
+        kpi(F.fretMed == null ? '—' : (F.fretMed / 1000).toFixed(1).replace('.', ',') + ' s', 'Toca la nota: mediana (' + F.nFret + ')'),
+        kpi(pct(F.earRate), 'Oído: aciertos (' + F.nEar + ')'),
+        kpi(F.detTotal ? Math.round(Math.max(0, F.detOk) / F.detTotal * 100) + ' %' : '—', 'Detección bien (' + F.detTotal + ' notas con micrófono)'))),
+    el('div', {class:'card'}, el('h2', null, 'Criterio para pasar al stack'),
+      el('ul', {class:'crit'},
+        crit(F.days >= 8, 'Al menos 8 de 14 días con el prototipo', !F.start),
+        crit(F.changeRate != null && F.changeRate < 1/3, 'Menos de 1 de cada 3 bloques con "otra opción"', F.changeRate == null),
+        crit(F.cleanRate != null && F.cleanRate >= 0.7 && F.cleanRate <= 0.85, 'En Nuevo, entre 70 y 85 % de repeticiones limpias', F.cleanRate == null),
+        crit(F.detTotal >= 20, 'Resultado de la detección en la acústica (20 notas o más, en la versión web o local)', F.detTotal === 0)),
+      el('p', {class:'small muted'}, 'Son valores iniciales. Si algo no se cumple, la tabla de bloques y las notas dicen si falló la sesión, las reglas o las herramientas.')),
+    el('div', {class:'card'}, el('h2', null, 'Bloques: plan contra realidad'),
+      el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Bloque'), el('th', {class:'n'}, 'Hechos'), el('th', {class:'n'}, 'Cambiados'), el('th', {class:'n'}, 'Saltados'), el('th', {class:'n'}, '% fuera'), el('th', {class:'n'}, 'Min plan'), el('th', {class:'n'}, 'Min reales'))), el('tbody', null, blockRows)))),
+    prog.length ? el('div', {class:'card'}, el('h2', null, 'BPM limpio por ítem'),
+      el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Ítem'), el('th', {class:'n'}, 'Primero'), el('th', {class:'n'}, 'Último'), el('th', {class:'n'}, 'Días'))), el('tbody', null, prog.map(function(p){ return el('tr', null, el('td', null, p.name), el('td', {class:'n'}, p.first), el('td', {class:'n'}, p.last), el('td', {class:'n'}, p.n)); }))))) : null,
+    reviewCard(F),
+    el('div', {class:'card'}, el('h2', null, 'Sesiones'),
+      sess.length ? el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Fecha'), el('th', {class:'n'}, 'Min'), el('th', {class:'n'}, 'Ítems hechos'), el('th', null, 'Cómo te fue'), el('th', null, 'Nota'), el('th', null, ''))),
+        el('tbody', null, sess.map(function(s){ var all = [], ok = 0; s.blocks.forEach(function(b){ b.items.forEach(function(e){ all.push(e); if (e.result === 'Hecho' || e.result === 'Cambiado') ok++; }); }); return el('tr', null, el('td', null, fmtDate(s.date) + (s.finished ? '' : ' (abierta)')), el('td', {class:'n'}, s.minutes), el('td', {class:'n'}, ok + '/' + all.length), el('td', null, s.howItWent || '—'), el('td', null, s.note || ''),
+          el('td', null, confirmBtn('Borrar', '¿Borrar?', function(){ if (Runner.s && Runner.s.id === s.id) { Runner.restart(); return; } deleteSession(s); toast('Sesión borrada. La ruta no cambia.'); renderRegistro(); }, 'sm ghost'))); })))) : el('p', {class:'muted'}, 'Sin sesiones todavía.')),
+    dataCard());
+}
+function reviewCard(F){
+  if (!F.start) return null;
+  var week = F.dayN >= 14 ? 2 : (F.dayN >= 7 ? 1 : 0);
+  var done = State.reviews.slice().sort(function(a, b){ return a.week - b.week; });
+  var box = el('div', {class:'card'}, el('h2', null, 'Revisión semanal'));
+  done.forEach(function(r){ box.append(el('div', {class:'stack'}, el('h3', null, 'Semana ' + r.week + ' · ' + fmtDate(r.date)), el('p', {class:'small'}, r.data.mejoro + ' · ' + r.data.atras + ' · ' + r.data.meta),
+    el('p', {class:'small'}, 'Funcionó: ' + (r.answers.funciono || '—')), el('p', {class:'small'}, 'Frustró: ' + (r.answers.frustro || '—')), el('p', {class:'small'}, 'Más o menos de: ' + (r.answers.masmenos || '—')))); });
+  if (!week || done.some(function(r){ return r.week === week; })) { if (!done.length) box.append(el('p', {class:'muted'}, 'Se abre el día 7 y el día 14 de la F0.')); return box; }
+  var ws = addDays(F.start, (week - 1) * 7), we = addDays(ws, 6);
+  var prog = {}; allEntries(function(b, e, s){ return e.ref && e.bpmClean && s.date >= ws && s.date <= we; }).forEach(function(x){ var p = prog[x.e.ref] = prog[x.e.ref] || {min:1e9, max:0}; p.min = Math.min(p.min, x.e.bpmClean); p.max = Math.max(p.max, x.e.bpmClean); });
+  var bestId = null, bestG = 0; Object.keys(prog).forEach(function(id){ var g = prog[id].max - prog[id].min; if (g > bestG) { bestG = g; bestId = id; } });
+  var skips = {}; allEntries(function(b, e, s){ return e.ref && (e.result === 'Saltado' || e.result === 'Cambiado') && s.date >= ws && s.date <= we; }).forEach(function(x){ skips[x.e.ref] = (skips[x.e.ref] || 0) + 1; });
+  var worstId = Object.keys(skips).sort(function(a, b){ return skips[b] - skips[a]; })[0];
+  var pd = {}; allEntries(function(b, e, s){ return (e.result === 'Hecho' || e.result === 'Cambiado') && s.date >= ws && s.date <= we; }).forEach(function(x){ pd[x.s.date] = 1; });
+  var nd = Object.keys(pd).length;
+  var data = {mejoro: bestId ? 'Más mejoró: ' + (findItem(bestId) || {name:bestId}).name + ' (+' + bestG + ' BPM)' : 'Más mejoró: sin datos de BPM', atras: worstId ? 'Se quedó atrás: ' + (findItem(worstId) || {name:worstId}).name + ' (' + skips[worstId] + ' cambios o saltos)' : 'Se quedó atrás: nada saltado', meta: 'Meta semanal: ' + nd + ' de 5 días' + (nd >= 5 ? ' ✓' : '')};
+  var q1 = el('textarea'), q2 = el('textarea'), q3 = el('textarea');
+  box.append(el('h3', null, 'Semana ' + week), el('ul', null, el('li', null, data.mejoro), el('li', null, data.atras), el('li', null, data.meta)),
+    el('label', {class:'f'}, '¿Qué funcionó?', q1), el('label', {class:'f'}, '¿Qué te frustró?', q2), el('label', {class:'f'}, '¿Quieres más o menos de algo?', q3),
+    el('button', {class:'btn primary', type:'button', onclick:function(){ var r = {id:'w' + week, week:week, date:today(), data:data, answers:{funciono:q1.value.trim(), frustro:q2.value.trim(), masmenos:q3.value.trim()}}; State.reviews.push(r); saveReview(r); toast('Revisión guardada.'); renderRegistro(); }}, 'Guardar revisión'));
+  return box;
+}
+function exportData(){ return {version:1, exportedAt:new Date().toISOString(), from: WHERE, route:State.route, settings:State.settings, sessions:State.sessions, reviews:State.reviews}; }
+function dataCard(){
+  var file = el('input', {type:'file', accept:'application/json,.json', 'aria-label':'Importar registro'});
+  var repl = chk(false, function(){});
+  var resetBase = chk(false, function(){});
+  var out = el('textarea', {hidden:true, readonly:true, 'aria-label':'Registro en JSON'});
+  file.addEventListener('change', function(){
+    var f = file.files && file.files[0]; if (!f) return; var rd = new FileReader();
+    rd.onload = function(){
+      try {
+        var d = JSON.parse(rd.result); if (!d || d.version !== 1 || !Array.isArray(d.sessions)) throw new Error('formato');
+        var n = 0;
+        d.sessions.forEach(function(s){ if (!s || !s.id || Tomb.has(s.id)) return; var i = State.sessions.findIndex(function(x){ return x.id === s.id; }); if (i < 0) { State.sessions.push(s); saveSession(s); n++; } else if ((s.updatedAt || '') > (State.sessions[i].updatedAt || '')) { State.sessions[i] = s; saveSession(s); n++; } });
+        (d.reviews || []).forEach(function(r){ if (r && r.id && !State.reviews.some(function(x){ return x.id === r.id; })) { State.reviews.push(r); saveReview(r); } });
+        if (repl.checked && d.route && Array.isArray(d.route.items)) { State.route = d.route; saveRoute(); }
+        toast('Importado: ' + n + ' sesiones nuevas o más recientes.'); renderAll();
+      } catch(e){ toast('El archivo no es un registro de este prototipo.'); }
+    };
+    rd.readAsText(f);
+  });
+  var exp = el('button', {class:'btn', type:'button', onclick:function(){
+    var json = JSON.stringify(exportData(), null, 1);
+    if (IS_LOCAL) { var a = el('a', {href:URL.createObjectURL(new Blob([json], {type:'application/json'})), download:'registro-f0-' + today() + '.json'}); document.body.append(a); a.click(); a.remove(); toast('Registro descargado.'); return; }
+    out.value = json; out.hidden = false;
+    try { navigator.clipboard.writeText(json).then(function(){ toast('Registro copiado.'); }, function(){ out.select(); toast('Selecciona y copia el texto.'); }); } catch(e){ out.select(); }
+  }}, IS_LOCAL ? 'Descargar registro (JSON)' : 'Copiar registro (JSON)');
+  return el('div', {class:'card'}, el('h2', null, 'Tus datos'),
+    el('p', {class:'small muted'}, Store.mode === 'db' ? 'Se guardan en esta página de Claude: los ves desde el teléfono y el computador, y Claude puede leerlos para analizar la F0.' : 'Se guardan en este navegador. Descarga el registro e impórtalo en la página de Claude para tener todo junto.'),
+    el('div', {class:'row'}, exp), out,
+    el('label', {class:'f'}, 'Importar un registro de la otra versión', file), el('label', {class:'check small'}, repl, 'Reemplazar también la ruta con la del archivo'),
+    el('h3', null, 'Empezar la F0 de cero'),
+    el('p', {class:'small muted'}, 'Borra todas las sesiones y revisiones, y devuelve la ruta a como estaba antes de la primera sesión. Los ítems y sus nombres se mantienen. No se puede deshacer.'),
+    el('label', {class:'check small'}, resetBase, 'Borrar también la línea base'),
+    el('div', {class:'row'}, confirmBtn('Empezar de cero', '¿Seguro? Se borra todo el registro', function(){ resetAll(resetBase.checked); }, 'sm')));
+}
+function resetAll(alsoBaseline){
+  var first = State.sessions.filter(function(s){ return s.routeBefore; }).sort(function(a, b){ return a.startedAt < b.startedAt ? -1 : 1; })[0];
+  var hadOld = State.sessions.some(function(s){ return !s.routeBefore; });
+  if (Runner.s) Runner.teardown();
+  if (first) restoreProgress(first.routeBefore);
+  if (!first) State.route.items.forEach(function(it){ it.last = null; it.lastClean = null; it.metDays = []; it.reviews = 0; });
+  saveRoute();
+  State.sessions.slice().forEach(deleteSession); State.reviews.slice().forEach(deleteReview);
+  if (alsoBaseline && State.settings.baseline) { delete State.settings.baseline; saveSettings(); }
+  toast(first && !hadOld ? 'Registro borrado. La ruta volvió a como estaba al empezar.' : 'Registro borrado. Revisa los estados en la Ruta: algunas sesiones eran de antes de poder deshacer su avance.');
+  renderAll();
+}
+
+/* ---------- Navegación y arranque ---------- */
+var VIEWS = ['hoy','ruta','herramientas','registro','guia'];
+function currentView(){ var h = location.hash.replace('#', ''); return VIEWS.indexOf(h) >= 0 ? h : 'hoy'; }
+function renderAll(){
+  var cv = currentView();
+  VIEWS.forEach(function(x){ $('#v-' + x).hidden = x !== cv; });
+  document.querySelectorAll('#tabs a').forEach(function(a){ if (a.dataset.v === cv) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (cv === 'hoy') renderHoy(); else if (cv === 'ruta') renderRuta(); else if (cv === 'herramientas') renderHerr(); else if (cv === 'registro') renderRegistro();
+}
+function paintNotation(){ document.querySelectorAll('#notation button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.n === State.settings.notation ? 'true' : 'false'); }); }
+document.querySelectorAll('#notation button').forEach(function(b){ b.addEventListener('click', function(){ State.settings.notation = b.dataset.n; paintNotation(); saveSettings(); Chords.render(); Fret.render(); Ear.render(); renderAll(); }); });
+window.addEventListener('hashchange', renderAll);
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
+document.addEventListener('keydown', function(e){
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+  if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  var e0 = Runner.cur(), drill = Fret.active && Fret.node && Fret.node.isConnected && (!e0 || e0.tool === 'diapason' || !Metro.node.isConnected);
+  if (e.key === ' ') { e.preventDefault(); Metro.toggle(); }
+  else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); if (drill && !Mic.on) Fret.done('manual'); else if (Metro.node.isConnected) Metro.step(true); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); if (Metro.node.isConnected) Metro.step(false); }
+  else if ((e.key === 'n' || e.key === 'N') && Runner.s && !Runner.done()) { e.preventDefault(); Runner.finish(false); }
+});
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'hidden' && Runner.s && !Runner.s.finished) { var e = Runner.cur(); if (e) e.realSec = Math.round(Runner.elapsed()); saveSession(Runner.s); }
+  if (document.visibilityState === 'visible' && Runner.s && !Runner.s.finished) Runner.keepAwake();
+});
+
+/* Varias pestañas: aviso, y en la versión local se sincronizan cuando otra pestaña cambia algo. */
+function watchOtherTabs(){
+  try {
+    var bc = new BroadcastChannel('prototipo-f0');
+    bc.onmessage = function(m){ if (m.data === 'hola') bc.postMessage('aqui'); if (m.data === 'hola' || m.data === 'aqui') $('#multi').hidden = false; };
+    bc.postMessage('hola');
+  } catch(e){}
+  if (Store.mode === 'db') return;
+  window.addEventListener('storage', function(ev){
+    if (!ev.key || ev.key.indexOf('f0.') !== 0) return;
+    var t = Store.lsGet('borradas', null); Tomb.set(t && t.ids);
+    State.sessions = Store.lsGet('sesiones', []).filter(function(s){ return s && !Tomb.has(s.id); });
+    State.reviews = Store.lsGet('revisiones', []);
+    if (Runner.s && Tomb.has(Runner.s.id)) { Runner.teardown(); toast('Esta sesión se borró en otra pestaña.'); }
+    if (Runner.s) { var i = State.sessions.findIndex(function(x){ return x.id === Runner.s.id; }); if (i >= 0) State.sessions[i] = Runner.s; else State.sessions.push(Runner.s); }
+    else { var r = Store.lsGet('ruta', null); if (r && Array.isArray(r.items)) State.route = r; var st = Store.lsGet('ajustes', null); if (st) State.settings = st; }
+    if (!Runner.s || currentView() !== 'hoy') renderAll();
+  });
+}
+
+Tools.init();
+Store.init().then(function(){
+  return Promise.all([Store.getDoc('ruta'), Store.getDoc('ajustes'), Store.list('sesiones'), Store.list('revisiones'), Store.getDoc('borradas')]);
+}).then(function(res){
+  Tomb.set(res[4] && res[4].ids);
+  (res[2] || []).forEach(function(s){ if (s && Tomb.has(s.id)) serial('ses-' + s.id, function(){ return Store.remove('sesiones', s.id); }); });
+  res[2] = (res[2] || []).filter(function(s){ return s && !Tomb.has(s.id); });
+  var route = res[0], settings = res[1];
+  if (!route && IS_LOCAL) { route = exampleRoute(); State.route = route; saveRoute(); }
+  State.route = route || emptyRoute();
+  if (!Array.isArray(State.route.items)) State.route.items = [];
+  State.settings = settings || {notation:'es'}; if (!State.settings.notation) State.settings.notation = 'es';
+  State.sessions = (res[2] || []).filter(Boolean); State.reviews = (res[3] || []).filter(Boolean);
+  var open = State.sessions.filter(function(s){ return !s.finished && !s.discarded && s.date === today(); }).sort(function(a, b){ return a.startedAt < b.startedAt ? 1 : -1; })[0];
+  if (open) { Runner.resume(open); if (!Runner.done()) toast('Retomando la sesión de hoy.'); }
+  State.loaded = true;
+  $('#mode').textContent = IN_CLAUDE ? (Store.mode === 'db' ? 'Página de Claude · sin micrófono' : 'Sin conexión a la página · datos en este navegador') : ((IS_WEB ? 'Versión web' : 'Versión local') + (MIC_OK ? ' · con micrófono' : ' · sin micrófono'));
+  paintNotation(); renderAll(); watchOtherTabs();
+}).catch(function(err){
+  console.error(err); State.route = State.route || emptyRoute(); State.loaded = true;
+  $('#mode').textContent = 'No se pudieron leer tus datos'; toast('No se pudieron leer tus datos guardados.'); renderAll();
+});
+renderAll();
+})();
+</script>
+
+</body></html>
