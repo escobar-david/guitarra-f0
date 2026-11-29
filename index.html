@@ -116,6 +116,9 @@ main{padding-top:20px}
 .btn.good{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
 .btn.bad{background:var(--no);border-color:var(--no);color:var(--on-no)}
 .btn.ghost{background:transparent}
+/* Acción que borra: se ve como botón, con borde y texto rojos, y se vuelve roja entera al pedir confirmación */
+.btn.danger{border-color:var(--no);color:var(--no);border-width:2px}
+.btn.danger.bad{color:var(--on-no)}
 .btn.xl{font-size:1.125rem;min-height:56px;padding:12px 24px}
 .btn.sm{min-height:36px;padding:6px 10px;font-size:.875rem}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
@@ -2038,7 +2041,7 @@ function reviewCard(F){
 }
 function exportData(){ Song.flush(); return {version:1, exportedAt:new Date().toISOString(), from: WHERE, route:State.route, settings:State.settings, sessions:State.sessions, reviews:State.reviews, songs:State.songs}; }
 function dataCard(){
-  var file = el('input', {type:'file', accept:'application/json,.json', 'aria-label':'Importar registro'});
+  var file = el('input', {type:'file', accept:'application/json,.json', 'aria-label':'Importar registro', hidden:true});
   var repl = chk(false, function(){});
   var resetBase = chk(false, function(){});
   var out = el('textarea', {hidden:true, readonly:true, 'aria-label':'Registro en JSON'});
@@ -2066,11 +2069,11 @@ function dataCard(){
   return el('div', {class:'card'}, el('h2', null, 'Tus datos'),
     el('p', {class:'small muted'}, Store.mode === 'db' ? 'Se guardan en esta página de Claude: los ves desde el teléfono y el computador, y Claude puede leerlos para analizar la F0.' : 'Se guardan en este navegador. Descarga el registro e impórtalo en la página de Claude para tener todo junto.'),
     el('div', {class:'row'}, exp), out,
-    el('label', {class:'f'}, 'Importar un registro de la otra versión', file), el('label', {class:'check small'}, repl, 'Reemplazar también el objetivo y sus pasos con los del archivo'),
+    el('div', {class:'row'}, el('button', {class:'btn', type:'button', onclick:function(){ file.click(); }}, 'Importar un registro'), file), el('p', {class:'small muted'}, 'Elige el archivo descargado en otra versión: se suman las sesiones y canciones nuevas o más recientes.'), el('label', {class:'check small'}, repl, 'Reemplazar también el objetivo y sus pasos con los del archivo'),
     el('h3', null, 'Empezar la F0 de cero'),
     el('p', {class:'small muted'}, 'Borra todas las sesiones y revisiones, y devuelve el estado de cada paso a como estaba antes de la primera sesión. Los pasos y sus nombres se mantienen. Las canciones también se mantienen, pero se borra su registro (días tocados y líneas corregidas). No se puede deshacer.'),
     el('label', {class:'check small'}, resetBase, 'Borrar también cómo practicabas antes'),
-    el('div', {class:'row'}, confirmBtn('Empezar de cero', '¿Seguro? Se borra todo el registro', function(){ resetAll(resetBase.checked); }, 'sm')));
+    el('div', {class:'row'}, confirmBtn('Empezar la F0 de cero', 'Toca otra vez para borrar todo el registro', function(){ resetAll(resetBase.checked); }, 'danger')));
 }
 function resetAll(alsoBaseline){
   var first = State.sessions.filter(function(s){ return s.routeBefore; }).sort(function(a, b){ return a.startedAt < b.startedAt ? -1 : 1; })[0];
