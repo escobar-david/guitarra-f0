@@ -440,6 +440,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li>Es la lista de pasos de tu objetivo, en orden. Cambia el orden con ↑ y ↓.</li>
           <li>Cada paso tiene cuatro estados: <strong>Pendiente</strong> → <strong>Aprendiendo</strong> (al practicarlo) → <strong>Consolidando</strong> (criterio cumplido un día) → <strong>Dominado</strong> (cumplido en 2 días distintos).</li>
           <li>El bloque Algo nuevo toma el primer paso en Aprendiendo o, si no hay, en Pendiente. El Repaso toma los que están en Consolidando o Dominado cuando les toca. Lo dominado vuelve a los 3, 7, 14 y 30 días.</li>
+          <li><strong>Guardar o cargar un objetivo:</strong> al final de Objetivo, <em>Guardar este objetivo</em> descarga un archivo con el objetivo, sus pasos y su avance. Con <em>Cargar un objetivo</em> eliges un archivo guardado; antes de reemplazar el actual, la app te muestra cuál cambia por cuál. Sigue habiendo un objetivo a la vez.</li>
           <li><strong>Herramienta</strong> es lo que se abre en el bloque. <strong>BPM meta</strong> fija el criterio con el metrónomo. <strong>Cuerdas</strong> es para Toca la nota.</li>
         </ul>
       </details>
@@ -1933,6 +1934,49 @@ function renderRuta(){
       el('label', {class:'f'}, 'Ejercicio de oído', sel([['grado','Grado de una nota'],['acorde','Acorde: I, IV o V']], r.earMode || 'grado', function(x){ r.earMode = x; saveRouteSoon(); Ear.render(); })))),
     list,
     el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ r.items.push(mk(uid('i'), 'Nuevo paso', 'Escalas', 'Pendiente', 'metro', null, '', '', '')); saveRoute(); renderRuta(); }}, 'Agregar paso'), exBtn));
+  v.append(routeFileCard());
+}
+/* Guardar el objetivo con sus pasos en un archivo, y cargar uno guardado. Sigue habiendo un solo objetivo activo. */
+var routePending = null;
+function slugOf(t){ return String(t || 'objetivo').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'objetivo'; }
+function saveRouteFile(){
+  var r = State.route; if (!r || !r.items || !r.items.length) { toast('Tu objetivo todavía no tiene pasos.'); return; }
+  var json = JSON.stringify({version:1, kind:'objetivo', exportedAt:new Date().toISOString(), from: WHERE, route: r}, null, 1);
+  if (IS_LOCAL) {
+    var a = el('a', {href:URL.createObjectURL(new Blob([json], {type:'application/json'})), download:'objetivo-' + slugOf(r.goal) + '-' + today() + '.json'});
+    document.body.append(a); a.click(); a.remove(); toast('Objetivo guardado. Revisa tus descargas.'); return;
+  }
+  try { navigator.clipboard.writeText(json).then(function(){ toast('Objetivo copiado. Pégalo en una nota para guardarlo.'); }, function(){ toast('No pude copiar el objetivo.'); }); } catch(e){ toast('No pude copiar el objetivo.'); }
+}
+function readRouteFile(f){
+  var rd = new FileReader();
+  rd.onload = function(){
+    try {
+      var d = JSON.parse(rd.result), r = d && d.version === 1 && d.route;
+      if (!r || !Array.isArray(r.items) || !r.items.length) throw new Error('formato');
+      routePending = r; renderRuta();
+      var c = document.getElementById('route-confirm'); if (c) c.scrollIntoView({block:'center'});
+    } catch(e){ toast('Ese archivo no trae un objetivo de este prototipo.'); }
+  };
+  rd.readAsText(f);
+}
+function routeFileCard(){
+  var file = el('input', {type:'file', accept:'application/json,.json', 'aria-label':'Archivo de objetivo', hidden:true});
+  file.addEventListener('change', function(){ var f = file.files && file.files[0]; if (f) readRouteFile(f); file.value = ''; });
+  var busy = Runner.s && !Runner.done(), cur = State.route || {}, np = routePending;
+  var confirmBox = np ? el('div', {class:'hint', id:'route-confirm'},
+    el('p', {style:'margin:0 0 8px'}, 'Vas a reemplazar tu objetivo ', el('strong', null, '“' + (cur.goal || 'sin nombre') + '”'), ' por ', el('strong', null, '“' + (np.goal || 'sin nombre') + '”'), ', con ' + np.items.length + (np.items.length === 1 ? ' paso' : ' pasos') + ' y el avance que traía. Si quieres conservar el actual, guárdalo primero.'),
+    el('div', {class:'row'},
+      busy ? el('span', {class:'small'}, 'Termina la sesión en curso antes de cambiar de objetivo.') :
+        el('button', {class:'btn danger', type:'button', onclick:function(){ State.route = np; routePending = null; saveRoute(); renderAll(); toast('Objetivo cargado.'); }}, 'Reemplazar'),
+      el('button', {class:'btn', type:'button', onclick:function(){ routePending = null; renderRuta(); }}, 'Cancelar'))) : null;
+  return el('div', {class:'card'}, el('h2', null, 'Guardar o cargar un objetivo'),
+    el('p', {class:'small muted'}, 'Tu objetivo se guarda solo en este navegador, pero hay uno a la vez. Para conservarlo antes de cambiarlo, o llevarlo a otro teléfono, guárdalo en un archivo; trae los pasos y su avance.'),
+    el('div', {class:'row'},
+      el('button', {class:'btn', type:'button', onclick:saveRouteFile}, IS_LOCAL ? 'Guardar este objetivo' : 'Copiar este objetivo'),
+      el('button', {class:'btn', type:'button', onclick:function(){ file.click(); }}, 'Cargar un objetivo'), file),
+    confirmBox,
+    el('p', {class:'small muted'}, 'Cargar acepta un archivo de objetivo o un registro descargado desde Practicar → Registro.'));
 }
 function itemCard(it, i){
   var r = State.route, name = el('input', {type:'text', 'aria-label':'Nombre del paso'}); name.value = it.name;
