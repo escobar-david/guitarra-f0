@@ -179,6 +179,9 @@ body.running .toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 .tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;min-width:0}
 .tool-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .opts summary{cursor:pointer;font-size:.875rem;color:var(--muted);padding:4px 0}
+.rec{display:grid;gap:8px}
+.take{display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+.take audio{width:100%}
 @media (max-width:700px){ .tool{padding:14px;gap:10px} .bpm{font-size:3rem} .prompt{font-size:2.6rem} }
 
 /* Metrónomo y escalera */
@@ -354,7 +357,8 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Letra:</strong> − y + cambian el tamaño, para leer a 1 m.</li>
           <li><strong>Desplazamiento:</strong> en la barra de abajo, <em>▶ Desplazar</em> mueve la letra sola; − y + cambian la velocidad; ▲ y ▼ saltan una pantalla.</li>
           <li>La pantalla no se apaga mientras la canción está abierta. Un día cuenta como día con Tocar si tuviste una canción abierta al menos 1 minuto.</li>
-          <li>Todavía no están la grabación con loops ni "practicar esta parte": llegan en el siguiente paso del prototipo.</li>
+          <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
+          <li>Todavía no están tu grabación de la canción con loops ni "practicar esta parte": llegan en el siguiente paso del prototipo.</li>
         </ul>
       </div>
       <div class="card guide">
@@ -395,7 +399,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <dt>Oído</dt>
           <dd>Pulsa Nueva y escucha. Responde tocando en la guitarra, pulsa Mostrar y marca si acertaste. Hay dos ejercicios: el grado de una nota, o si el acorde es el I, el IV o el V.</dd>
           <dt>Audio y retos</dt>
-          <dd>Carga una grabación tuya o una base (mp3 u otro audio). Marca A y B para repetir un tramo, y baja la velocidad si hace falta. El <strong>reto para improvisar</strong> es una regla que limita lo que tocas, como "usa solo 3 notas" o "deja 2 compases de silencio entre frases". Te saca de los patrones de siempre y te obliga a buscar ideas. Si un reto no te sirve, pide otro.</dd>
+          <dd>Carga una grabación tuya o una base (mp3 u otro audio). Marca A y B para repetir un tramo, y baja la velocidad si hace falta. <strong>Grabarte</strong> graba con el micrófono del dispositivo (en la versión web o la local, no en la página de Claude): pulsa <em>Grabar una toma</em>, toca, pulsa <em>Detener</em> y escúchate. Las tomas duran mientras la página esté abierta; para conservar una, pulsa <em>Guardar en el dispositivo</em>. El <strong>reto para improvisar</strong> es una regla que limita lo que tocas, como "usa solo 3 notas" o "deja 2 compases de silencio entre frases". Te saca de los patrones de siempre y te obliga a buscar ideas. Si un reto no te sirve, pide otro.</dd>
         </dl>
       </div>
       <div class="card guide">
@@ -573,19 +577,32 @@ function chordDisplay(key){ return displayName(key); }
 /* Nombre de acorde en inglés ("Bb7/F") → como lo muestra la app según la notación elegida. */
 function displayName(n){
   if (State.settings.notation === 'en') return n;
+  var pm = /^\((.*)\)$/.exec(n); if (pm) return '(' + displayName(pm[1]) + ')';
   var m = /^([A-G])([#b]?)(.*?)(?:\/([A-G])([#b]?))?$/.exec(n); if (!m) return n;
   var f = function(L, a){ return ROOT_ES[L] + (a === 'b' ? '♭' : a); };
   return f(m[1], m[2]) + m[3] + (m[4] ? '/' + f(m[4], m[5]) : '');
 }
 /* Para el campo "Agregar acorde": acepta "la7", "am", "Sib", "D/F#". Devuelve el nombre en inglés si hay diagrama. */
+function capChord(t){
+  var cap = function(s){ s = s.replace(/^(do|re|mi|fa|sol|la|si)/i, function(x){ return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase(); }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  var k = t.lastIndexOf('/'); return k > 0 ? cap(t.slice(0, k)) + '/' + cap(t.slice(k + 1)) : cap(t);
+}
 function parseChord(txt){
   var t = String(txt || '').trim(); if (!t) return null;
-  var cap = function(s){ s = s.replace(/^(do|re|mi|fa|sol|la|si)/i, function(x){ return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase(); }); return s.charAt(0).toUpperCase() + s.slice(1); };
-  var k = t.lastIndexOf('/'); t = k > 0 ? cap(t.slice(0, k)) + '/' + cap(t.slice(k + 1)) : cap(t);
-  var c = parseSym(t); if (!c || !shapeFor(c)) return null;
+  var pm = /^\((.+)\)$/.exec(t), c = parseSym(pm ? '(' + capChord(pm[1]) + ')' : capChord(t));
+  if (!c || !shapeFor(c)) return null;
   return symName(c, 0, null);
 }
-function chordList(txt){ return String(txt || '').split(/[\s,;]+/).map(parseChord).filter(Boolean); }
+/* Lista de acordes escrita a mano: separa por espacios y también los pegados ("GEm(B7)"). */
+function chordList(txt){
+  var out = [];
+  String(txt || '').split(/[\s,;]+/).forEach(function(tok){
+    if (!tok) return; var one = parseChord(tok); if (one) { out.push(one); return; }
+    var up = capChord(tok).replace(/\(([a-z])/g, function(m, ch){ return '(' + ch.toUpperCase(); });
+    var parts = splitChordTok(tok) || splitChordTok(up); if (parts) parts.forEach(function(p){ var c = parseChord(p.s); if (c) out.push(c); });
+  });
+  return out;
+}
 
 /* ---------- Tocar: lector de cifrados, transposición y diagramas ---------- */
 var LPC = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -647,7 +664,8 @@ function guessQ(q){
 }
 /* Lee un acorde escrito: "Am7", "La m7" ya unido, "Sib", "D/F#", "C7(b9)". Devuelve null si no es un acorde. */
 function parseSym(tok){
-  var t = String(tok || '').trim().replace(/^\((.+)\)$/, '$1'); if (!t || t.length > 16) return null;
+  var t = String(tok || '').trim(), pm = /^\((.+)\)$/.exec(t), paren = !!pm; if (pm) t = pm[1];
+  if (!t || t.length > 16) return null;
   var r = readRoot(t); if (!r) return null;
   var rest = t.slice(r.len), bass = null, k = rest.lastIndexOf('/');
   if (k >= 0) { var b = readRoot(rest.slice(k + 1)); if (b && b.len === rest.length - k - 1) { bass = b; rest = rest.slice(0, k); } }
@@ -655,16 +673,36 @@ function parseSym(tok){
   if (!QGRAM.test(q)) return null;
   var qn = q.replace(/[()\s]/g, ''), qk = QMAP[qn], approx = false;
   if (qk == null) { if (!/\d/.test(qn)) return null; qk = guessQ(qn); approx = true; }
-  return {root: r.pc, rootName: r.name, q: q, qk: qk, approx: approx, bass: bass ? bass.pc : null, bassName: bass ? bass.name : null};
+  return {root: r.pc, rootName: r.name, q: q, qk: qk, approx: approx, bass: bass ? bass.pc : null, bassName: bass ? bass.name : null, paren: paren};
+}
+/* Acordes pegados sin espacio, como "GEm(B7)" o "Em(B7)": se separan antes de cada raíz o paréntesis,
+   nunca justo después de "/" (ahí va el bajo). Solo vale si todas las partes son acordes. */
+function splitChordTok(s){
+  if (parseSym(s)) return [{off: 0, s: s}];
+  var pts = [0];
+  for (var i = 1; i < s.length; i++) {
+    if (s.charAt(i - 1) === '/') continue;
+    if (/[A-G(]/.test(s.charAt(i)) || /^(Do|Re|Mi|Fa|Sol|La|Si)/.test(s.slice(i))) pts.push(i);
+  }
+  if (pts.length < 2 || pts.length > 9) return null;
+  pts.push(s.length);
+  var best = {}; best[s.length] = [];
+  for (var a = pts.length - 2; a >= 0; a--) for (var b = a + 1; b < pts.length; b++) {
+    var piece = s.slice(pts[a], pts[b]);
+    if (best[pts[b]] && parseSym(piece)) { best[pts[a]] = [{off: pts[a], s: piece}].concat(best[pts[b]]); break; }
+  }
+  return best[0] && best[0].length > 1 ? best[0] : null;
 }
 function spell(pc, flats){ return (flats ? FLAT_N : SHARP_N)[((pc % 12) + 12) % 12]; }
-/* Nombre en inglés: tal como está escrito (flats = null y sin cambio) o transpuesto n semitonos con la ortografía elegida. */
+/* Nombre en inglés: tal como está escrito (flats = null y sin cambio) o transpuesto n semitonos con la ortografía elegida.
+   Un acorde entre paréntesis (de paso u opcional) conserva sus paréntesis. */
 function symName(c, n, flats){
-  if (!n && flats == null && c.rootName) return c.rootName + c.q + (c.bassName ? '/' + c.bassName : '');
-  return spell(c.root + n, flats) + c.q + (c.bass != null ? '/' + spell(c.bass + n, flats) : '');
+  var nm = (!n && flats == null && c.rootName) ? c.rootName + c.q + (c.bassName ? '/' + c.bassName : '')
+    : spell(c.root + n, flats) + c.q + (c.bass != null ? '/' + spell(c.bass + n, flats) : '');
+  return c.paren ? '(' + nm + ')' : nm;
 }
 function flatsFor(pc, minor){ pc = ((pc % 12) + 12) % 12; return FLAT_KEYS.indexOf(minor ? (pc + 3) % 12 : pc) >= 0; }
-function shifted(c, n){ return {root: (c.root + n + 120) % 12, qk: c.qk, q: c.q, approx: c.approx, bass: c.bass == null ? null : (c.bass + n + 120) % 12}; }
+function shifted(c, n){ return {root: (c.root + n + 120) % 12, qk: c.qk, q: c.q, approx: c.approx, paren: c.paren, bass: c.bass == null ? null : (c.bass + n + 120) % 12}; }
 
 var OPEN_IDX = null, SHAPES = {};
 function openIdx(){
@@ -732,9 +770,15 @@ function lineToks(s){
   return out;
 }
 function isChordLine(s){
-  var toks = lineToks(s); if (!toks.length) return null; var n = 0;
-  for (var i = 0; i < toks.length; i++) { if (parseSym(toks[i].s)) n++; else if (!NOISE_RX.test(toks[i].s)) return null; }
-  return n ? toks : null;
+  var toks = lineToks(s); if (!toks.length) return null; var n = 0, out = [];
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i];
+    if (NOISE_RX.test(t.s)) { out.push(t); continue; }
+    var parts = splitChordTok(t.s); if (!parts) return null;
+    /* grp: acordes que venían pegados; sobre la letra van juntos en la misma sílaba porque no traen posición propia. */
+    parts.forEach(function(p){ out.push({col: t.col + p.off, s: p.s, grp: parts.length > 1 ? t.col : null}); n++; });
+  }
+  return n ? out : null;
 }
 function isTab(s){
   var t = s.trim(), dashes = (t.match(/-/g) || []).length;
@@ -754,7 +798,11 @@ function proSegs(s){
 }
 /* Pega cada acorde a la letra de abajo según su columna. Si cae sobre un espacio, lo corre a la palabra siguiente (hasta 2 columnas). */
 function mergeLine(toks, lyric){
-  var cs = toks.filter(function(t){ return parseSym(t.s); }).map(function(t){ return {col: t.col, s: t.s}; });
+  var cs = [];
+  toks.forEach(function(t){
+    if (!parseSym(t.s)) return; var last = cs[cs.length - 1];
+    if (t.grp != null && last && last.grp === t.grp) last.list.push(t.s); else cs.push({col: t.col, grp: t.grp, list: [t.s]});
+  });
   var L = lyric.replace(/\s+$/, '');
   cs.forEach(function(c){
     if (c.col < L.length && L.charAt(c.col) === ' ') for (var k = 1; k <= 2; k++) if (c.col + k < L.length && L.charAt(c.col + k) !== ' ') { c.col += k; break; }
@@ -766,7 +814,11 @@ function mergeLine(toks, lyric){
   });
   for (var i = 1; i < cs.length; i++) if (cs[i].col <= cs[i - 1].col) cs[i].col = cs[i - 1].col + 1;
   var segs = [], prev = 0, cur = null;
-  cs.forEach(function(c){ var at = Math.min(c.col, L.length), txt = L.slice(prev, at); if (cur !== null || txt) segs.push([cur, txt]); cur = c.s; prev = at; });
+  cs.forEach(function(c){
+    var at = Math.min(c.col, L.length), txt = L.slice(prev, at); if (cur !== null || txt) segs.push([cur, txt]);
+    for (var k = 0; k < c.list.length - 1; k++) segs.push([c.list[k], '']);
+    cur = c.list[c.list.length - 1]; prev = at;
+  });
   segs.push([cur, L.slice(prev)]);
   return segs;
 }
@@ -1006,7 +1058,7 @@ function planSession(mins, route, day){
         p.chords = (nuevo && nuevo.chords) || (withChords ? withChords.chords : '');
         p.alts = alts; blk.items.push(p);
       }
-    } else if (b.k === 'end') blk.items.push(pseudo('¿Cómo te fue?', 'cierre', m, 'Toma grabada opcional con tu teléfono y una nota corta.'));
+    } else if (b.k === 'end') blk.items.push(pseudo('¿Cómo te fue?', 'cierre', m, 'Un toque para decir cómo te fue. Si quieres, graba una toma aquí mismo y escúchala.'));
     blocks.push(blk);
   });
   return blocks;
@@ -1278,7 +1330,7 @@ var Chords = {
   build: function(){
     var self = this; this.node = el('div', {class:'tool', 'data-tool':'acordes'});
     var inp = el('input', {type:'text', placeholder:'Agregar acorde: La7, Am, F…', 'aria-label':'Agregar acorde'});
-    var addIt = function(){ var k = parseChord(inp.value); if (!k) { toast('No reconozco ese acorde.'); return; } if (self.list.indexOf(k) < 0) self.list.push(k); inp.value = ''; self.render(); };
+    var addIt = function(){ var ks = chordList(inp.value); if (!ks.length) { toast('No reconozco ese acorde.'); return; } ks.forEach(function(k){ if (self.list.indexOf(k) < 0) self.list.push(k); }); inp.value = ''; self.render(); };
     inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addIt(); } });
     this.wrap = el('div', {class:'chords'});
     this.barre = chk(false, function(){ self.render(); });
@@ -1447,8 +1499,67 @@ var Player = {
         el('button', {class:'btn sm', type:'button', onclick:function(){ var c; do { c = rnd(CONSIGNAS); } while (c === self.consigna); self.consigna = c; self.render(); }}, 'Otro reto'),
         el('button', {class:'btn sm ghost', type:'button', onclick:function(){ self.showQ = !self.showQ; self.render(); }}, this.showQ ? 'Ocultar preguntas' : 'Preguntas para escuchar tu toma')),
       this.showQ ? el('ul', {class:'small'}, PREGUNTAS_TOMA.map(function(q){ return el('li', null, q); })) : null,
-      el('p', {class:'small muted'}, 'La grabación se carga en cada sesión y no sale de tu dispositivo.'));
+      el('p', {class:'small muted'}, 'La grabación se carga en cada sesión y no sale de tu dispositivo.'),
+      el('h3', null, 'Grabarte'), Rec.view());
     this.updatePos();
+  }
+};
+
+/* ---------- Grabar una toma ---------- */
+/* Graba con el micrófono del dispositivo (versión web o local). Las tomas viven mientras la página está abierta;
+   para conservar una, se guarda en el dispositivo. La sesión y la canción anotan cuántas tomas hiciste. */
+var Rec = {
+  mr:null, stream:null, chunks:[], takes:[], state:'idle', t0:0, iv:null, err:null, views:[],
+  supported: function(){ return MIC_OK && typeof window.MediaRecorder !== 'undefined'; },
+  start: function(){
+    var self = this; this.err = null;
+    if (!this.supported()) { this.err = 'Este navegador no permite grabar aquí.'; this.refresh(); return; }
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}).then(function(stream){
+      var mime = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/aac','audio/ogg;codecs=opus'].filter(function(m){ return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m); })[0];
+      var mr; try { mr = mime ? new MediaRecorder(stream, {mimeType: mime}) : new MediaRecorder(stream); } catch(e){ mr = new MediaRecorder(stream); }
+      self.mr = mr; self.stream = stream; self.chunks = [];
+      mr.ondataavailable = function(ev){ if (ev.data && ev.data.size) self.chunks.push(ev.data); };
+      mr.onstop = function(){
+        var type = mr.mimeType || mime || 'audio/webm', blob = new Blob(self.chunks, {type: type}), sec = (Date.now() - self.t0) / 1000;
+        stream.getTracks().forEach(function(t){ t.stop(); }); self.stream = null; self.state = 'idle'; clearInterval(self.iv);
+        if (blob.size) {
+          var d = new Date(), hm = pad(d.getHours()) + pad(d.getMinutes()), ext = /mp4|aac/.test(type) ? 'm4a' : (/ogg/.test(type) ? 'ogg' : 'webm');
+          self.takes.unshift({url: URL.createObjectURL(blob), sec: sec, time: pad(d.getHours()) + ':' + pad(d.getMinutes()), name: 'toma-' + today() + '-' + hm + '.' + ext});
+          while (self.takes.length > 8) URL.revokeObjectURL(self.takes.pop().url);
+          self.onTake();
+        } else self.err = 'La grabación quedó vacía. Prueba de nuevo.';
+        self.refresh();
+      };
+      mr.start(1000); self.state = 'rec'; self.t0 = Date.now(); self.iv = setInterval(function(){ self.tick(); }, 500); self.refresh();
+    }).catch(function(e){ self.err = 'No se pudo usar el micrófono (' + (e && e.name || 'error') + '). Revisa el permiso del sitio en el navegador.'; self.refresh(); });
+  },
+  stop: function(){ if (this.mr && this.mr.state !== 'inactive') this.mr.stop(); },
+  onTake: function(){
+    if (Runner.s && !Runner.done()) { Runner.s.takes = (Runner.s.takes || 0) + 1; saveSession(Runner.s); }
+    else if (Song.cur) { Song.cur.takes = (Song.cur.takes || 0) + 1; saveSong(Song.cur); }
+  },
+  tick: function(){ var t = mmss((Date.now() - this.t0) / 1000); this.views.forEach(function(b){ var q = b.querySelector('.rec-time'); if (q) q.textContent = t; }); },
+  view: function(){ var box = el('div', {class:'rec'}); this.views = this.views.filter(function(b){ return b.isConnected; }); this.views.push(box); this.paint(box); return box; },
+  refresh: function(){ var self = this; this.views = this.views.filter(function(b){ return b.isConnected; }); this.views.forEach(function(b){ self.paint(b); }); },
+  paint: function(box){
+    var self = this; box.textContent = '';
+    if (!this.supported()) {
+      box.append(el('p', {class:'small muted'}, IN_CLAUDE ? 'Grabar necesita el micrófono, y la página de Claude no lo entrega. Graba en la versión web: ' : 'Este navegador no permite grabar en esta dirección. Usa la versión web: '), el('a', {class:'small', href:WEB_URL, target:'_blank', rel:'noopener'}, WEB_URL));
+      return;
+    }
+    var on = this.state === 'rec';
+    box.append(el('div', {class:'row'},
+      el('button', {class:'btn ' + (on ? 'bad' : 'primary'), type:'button', onclick:function(){ if (on) self.stop(); else self.start(); }}, on ? '■ Detener' : '● Grabar una toma'),
+      on ? el('span', {class:'mono'}, '● ', el('span', {class:'rec-time'}, mmss((Date.now() - this.t0) / 1000))) : null));
+    if (this.err) box.append(el('p', {class:'hint'}, this.err));
+    this.takes.forEach(function(tk, i){
+      box.append(el('div', {class:'take'},
+        el('div', {class:'row', style:'justify-content:space-between'}, el('span', {class:'small'}, 'Toma de las ' + tk.time + ' · ' + mmss(tk.sec)),
+          el('span', {class:'row'}, el('a', {class:'btn sm', href:tk.url, download:tk.name}, 'Guardar en el dispositivo'),
+            el('button', {class:'btn sm ghost', type:'button', onclick:function(){ URL.revokeObjectURL(tk.url); self.takes.splice(i, 1); self.refresh(); }}, 'Borrar'))),
+        el('audio', {controls:true, src:tk.url, preload:'metadata'})));
+    });
+    box.append(el('p', {class:'small muted'}, this.takes.length ? 'Las tomas duran mientras la página esté abierta. Para conservar una, pulsa Guardar en el dispositivo.' : 'Graba con el micrófono del dispositivo y escúchate al terminar. Nada sale de tu dispositivo.'));
   }
 };
 
@@ -1697,7 +1808,8 @@ function cierreCard(){
   var note = el('textarea', {'aria-label':'Nota de la sesión', placeholder:'Qué sobró, qué faltó, qué te frustró…'}); note.value = Runner.s.note || '';
   note.addEventListener('input', function(){ Runner.s.note = note.value; });
   return el('div', {class:'tool'}, el('h3', null, '¿Cómo te fue?'), feelButtons(function(){ renderHoy(); }), el('label', {class:'f'}, 'Nota (opcional)', note),
-    el('p', {class:'small muted'}, 'Si grabaste una toma con el teléfono, escúchala con estas preguntas:'), el('ul', {class:'small'}, PREGUNTAS_TOMA.map(function(q){ return el('li', null, q); })));
+    el('details', {class:'opts', open: (Rec.state === 'rec' || Rec.takes.length) ? true : null}, el('summary', null, 'Grabar una toma y escucharla (opcional)'),
+      el('div', {class:'stack', style:'margin-top:8px'}, Rec.view(), el('p', {class:'small muted'}, 'Escúchala con estas preguntas:'), el('ul', {class:'small'}, PREGUNTAS_TOMA.map(function(q){ return el('li', null, q); })))));
 }
 function renderEnd(v){
   var s = Runner.s, rows = [];
@@ -1980,7 +2092,7 @@ function songFromText(text, title, artist){
 }
 function pasteSummary(P, song){
   var st = P.stats, seen = {}, approx = [];
-  songChordToks(song).forEach(function(t){ var c = parseSym(t); if (!c) return; var n = symName(c, 0, null); if (seen[n]) return; seen[n] = 1; var sh = shapeFor(c); if (sh && (sh.approx || sh.noBass)) approx.push(displayName(n)); });
+  songChordToks(song).forEach(function(t){ var c = parseSym(t); if (!c) return; var n = symName(c, 0, null).replace(/^\((.*)\)$/, '$1'); if (seen[n]) return; seen[n] = 1; var sh = shapeFor(c); if (sh && (sh.approx || sh.noBass)) approx.push(displayName(n)); });
   var nl = function(n, one, many){ return n + ' ' + (n === 1 ? one : many); };
   return 'Leí ' + [nl(st.lyc, 'línea de letra con acordes', 'líneas de letra con acordes'), nl(st.ch, 'solo de acordes', 'solo de acordes'), nl(st.tab, 'tablatura', 'tablaturas'), nl(st.sec, 'sección', 'secciones')].join(', ') +
     ', y ' + nl(Object.keys(seen).length, 'acorde distinto', 'acordes distintos') + '.' + (approx.length ? ' Con diagrama aproximado: ' + approx.join(', ') + '.' : '') + ' Si algo quedó mal, pulsa Corregir y toca la línea.';
@@ -2177,9 +2289,9 @@ function renderSong(v, s){
   /* Diagramas: uno por forma distinta, en el orden en que aparecen */
   var strip = el('div', {class:'cstrip', role:'list', 'aria-label':'Acordes de la canción'}), seen = {};
   songChordToks(s).forEach(function(t){
-    var n = names(t); if (!n || seen[n.shape]) return; seen[n.shape] = 1;
-    var sh = shapeFor(parseSym(n.shape)); if (!sh) return;
-    var f = el('figure', {class:'cf', role:'listitem'}, chordSVG(n.shape, sh.frets)); if (sh.approx || sh.noBass) f.append(el('figcaption', {class:'small muted'}, sh.noBass ? 'sin el bajo' : 'aprox.'));
+    var n = names(t); if (!n) return; var key = n.shape.replace(/^\((.*)\)$/, '$1'); if (seen[key]) return; seen[key] = 1;
+    var sh = shapeFor(parseSym(key)); if (!sh) return;
+    var f = el('figure', {class:'cf', role:'listitem'}, chordSVG(key, sh.frets)); if (sh.approx || sh.noBass) f.append(el('figcaption', {class:'small muted'}, sh.noBass ? 'sin el bajo' : 'aprox.'));
     strip.append(f);
   });
   var head = el('div', {class:'card sv-ctl'},
@@ -2192,6 +2304,7 @@ function renderSong(v, s){
       sugTxt ? el('button', {class:'btn sm', type:'button', onclick:function(){ set(function(){ s.capo = sug; }); }}, 'Usar la sugerida') : null, sugTxt ? el('span', {class:'small muted'}, sugTxt) : null),
     C ? el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}), el('span', {class:'small'}, capoTxt), el('label', {class:'check small'}, chk(s.showSounding, function(x){ set(function(){ s.showSounding = x; }); }), 'Mostrar también el acorde que suena')) : null,
     el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Letra'), step('Tamaño de la letra', SONG_SIZES[songSizeI()] + ' px', function(){ State.settings.songSizeI = Math.max(0, songSizeI() - 1); saveSettings(); renderTocar(); }, function(){ State.settings.songSizeI = Math.min(SONG_SIZES.length - 1, songSizeI() + 1); saveSettings(); renderTocar(); })),
+    el('details', {class:'opts', open: (Rec.state === 'rec' || Rec.takes.length) ? true : null}, el('summary', null, Rec.state === 'rec' ? '● Grabando' : 'Grabarte tocando'), el('div', {style:'margin-top:8px'}, Rec.view())),
     strip.childNodes.length ? strip : null);
   var bar = el('div', {class:'sv-bar'});
   Song.playBtn = el('button', {class:'btn primary', type:'button', onclick:function(){ Song.toggleScroll(); }});
