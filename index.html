@@ -293,6 +293,10 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sv-bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;align-items:stretch}
 .sv-bar .btn{min-height:60px;min-width:56px;font-size:1.25rem;padding:6px 10px}
 .sv-play{display:grid;flex:1 1 auto;max-width:260px}
+/* En la canción el metrónomo es solo el clic: la escalera es de Practicar */
+.sv-metro .tool-h, .sv-metro .ladder, .sv-metro .stats, .sv-metro .rule-txt{display:none}
+.sv-metro .tool{padding:0;border:0;background:none}
+.song-clic{position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:7;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .sv-play .btn{font-size:1.0625rem;display:grid;gap:0;line-height:1.15}
 .sv-play .btn small{font-size:.75rem;font-weight:500;opacity:.85}
 .door h2{font-size:1.25rem}
@@ -361,6 +365,8 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Letra:</strong> − y + cambian el tamaño, para leer a 1 m.</li>
           <li><strong>Desplazamiento:</strong> en la barra de abajo, <em>▶ Desplazar</em> mueve la letra sola; − y + cambian la velocidad; ▲ y ▼ saltan una pantalla.</li>
           <li>La pantalla no se apaga mientras la canción está abierta. Un día cuenta como día con Tocar si tuviste una canción abierta al menos 1 minuto.</li>
+          <li><strong>Metrónomo:</strong> ábrelo arriba de los diagramas y pulsa <em>▶ Clic</em>. Cada canción guarda su tempo, así que la próxima vez lo encuentras listo. Mientras suena, el botón <em>■ Parar el clic</em> queda sobre la barra de abajo. Al salir de la canción, el clic se detiene.</li>
+          <li><strong>Afinar:</strong> el botón de arriba abre el afinador en Herramientas. Para volver, en Tocar la canción aparece como la última que abriste.</li>
           <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
           <li><strong>Respaldo:</strong> en la versión web y en la local, tus canciones quedan solo en ese navegador, y si se borran sus datos se pierden. Al final de la lista de canciones, <em>Respaldar mis canciones</em> descarga un archivo con todas; guárdalo en Drive, en un correo o en el computador. Con <em>Recuperar desde un respaldo</em> eliges ese archivo, en el mismo teléfono o en otro: no se duplican y, si una cambió, queda la más reciente. En iPhone, agrega la página a la pantalla de inicio para que Safari no borre sus datos.</li>
           <li>Todavía no están tu grabación de la canción con loops ni "practicar esta parte": llegan en los próximos días.</li>
@@ -1114,7 +1120,8 @@ var Metro = {
     this.L = entry && entry.ladder ? entry.ladder : this.scratch;
     this.bpm = this.L.bpm; this.msg = null; this.render();
   },
-  setBpm: function(v){ v = Math.max(20, Math.min(300, Math.round(v))); this.bpm = v; if (this.L) this.L.bpm = v; this.render(); },
+  onBpm:null,
+  setBpm: function(v){ v = Math.max(20, Math.min(300, Math.round(v))); this.bpm = v; if (this.L) this.L.bpm = v; this.render(); if (this.onBpm) this.onBpm(v); },
   toggle: function(){ this.running ? this.stop() : this.start(); },
   start: function(){
     var ctx = AX.get(), self = this; this.running = true; this.beat = 0; this.bar = 0; this.nextTime = ctx.currentTime + 0.08;
@@ -1203,6 +1210,8 @@ var Metro = {
       );
       var rc = document.getElementById('run-clic');
       if (rc) { rc.textContent = self.running ? '■ Parar' : '▶ Clic'; rc.className = 'btn mid' + (self.running ? '' : ' primary'); }
+      var sc = document.getElementById('song-clic'); if (sc) { sc.hidden = !self.running; sc.textContent = '■ Parar el clic · ' + self.bpm; }
+      var sm = document.getElementById('song-metro-sum'); if (sm) sm.textContent = 'Metrónomo · ' + self.bpm + ' BPM' + (self.running ? ' · sonando' : '');
     };
     this.render();
     return this.node;
@@ -2121,6 +2130,7 @@ var Song = {
   open: function(s){
     if (this.cur === s) return; this.close(); var self = this;
     this.cur = s; this.editing = false; this.editLine = -1; this.speedI = State.settings.scrollI >= 0 ? State.settings.scrollI : 3;
+    if (!(Runner.s && !Runner.done())) { Metro.bind(null); if (s.bpm) Metro.setBpm(s.bpm); }
     s.lastOpened = new Date().toISOString(); this.t0 = Date.now(); this.iv = setInterval(function(){ self.flush(); }, 30000); this.keepAwake(); saveSong(s);
   },
   /* Suma el tiempo con la canción abierta al día de hoy: es lo que cuenta como un día con Tocar en la F0. */
@@ -2128,7 +2138,9 @@ var Song = {
   pause: function(){ this.flush(); this.t0 = null; this.stopScroll(); },
   resume: function(){ if (this.cur) { this.t0 = Date.now(); this.keepAwake(); } },
   close: function(){
-    if (!this.cur) return; this.flush(); this.stopScroll(); clearInterval(this.iv); this.iv = null; this.cur = null; this.t0 = null; this.note = null; this.bar = null; this.playBtn = null;
+    if (!this.cur) return; this.flush(); this.stopScroll(); clearInterval(this.iv); this.iv = null;
+    Metro.onBpm = null; if (Metro.running && !(Runner.s && !Runner.done())) Metro.stop();
+    this.cur = null; this.t0 = null; this.note = null; this.bar = null; this.playBtn = null;
     document.body.classList.remove('reading'); if (this.wake) { try { this.wake.release(); } catch(e){} this.wake = null; }
   },
   keepAwake: function(){ var self = this; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ self.wake = w; }).catch(function(){}); } catch(e){} },
@@ -2385,9 +2397,18 @@ function renderSong(v, s){
     var f = el('figure', {class:'cf', role:'listitem'}, chordSVG(key, sh.frets)); if (sh.approx || sh.noBass) f.append(el('figcaption', {class:'small muted'}, sh.noBass ? 'sin el bajo' : 'aprox.'));
     strip.append(f);
   });
+  /* Metrónomo: el tempo queda guardado en la canción */
+  var busy = Runner.s && !Runner.done(), metro = null;
+  if (!busy) {
+    Metro.onBpm = function(b){ if (Song.cur === s && s.bpm !== b) { s.bpm = b; saveSongSoon(s); } };
+    var mw = el('div', {class:'sv-metro', style:'margin-top:8px'}); Tools.mount('metro', mw); Metro.render();
+    metro = el('details', {class:'opts', open: State.settings.songMetroOpen ? true : null, ontoggle:function(ev){ if (!!State.settings.songMetroOpen !== ev.target.open) { State.settings.songMetroOpen = ev.target.open; saveSettings(); } }},
+      el('summary', {id:'song-metro-sum'}, 'Metrónomo · ' + Metro.bpm + ' BPM' + (Metro.running ? ' · sonando' : '')), mw);
+  }
   var head = el('div', {class:'card sv-ctl'},
     el('div', {class:'row', style:'justify-content:space-between'}, el('a', {class:'btn sm ghost', href:'#tocar'}, '← Canciones'),
-      el('button', {class:'btn sm' + (Song.editing ? ' primary' : ''), type:'button', onclick:function(){ Song.editing = !Song.editing; Song.editLine = -1; renderTocar(); }}, Song.editing ? 'Listo' : 'Corregir')),
+      el('div', {class:'row', style:'gap:8px'}, el('a', {class:'btn sm', href:'#herramientas', title:'Abre el afinador. Para volver, la canción queda como la última en Tocar.'}, 'Afinar'),
+      el('button', {class:'btn sm' + (Song.editing ? ' primary' : ''), type:'button', onclick:function(){ Song.editing = !Song.editing; Song.editLine = -1; renderTocar(); }}, Song.editing ? 'Listo' : 'Corregir'))),
     el('div', null, el('h1', null, s.title), s.artist ? el('p', {class:'muted'}, s.artist) : null),
     Song.note ? el('div', {class:'hint ok'}, Song.note, ' ', el('button', {class:'btn sm ghost', type:'button', onclick:function(){ Song.note = null; renderTocar(); }}, 'Entendido')) : null,
     el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Tono'), step('Tono', tonoVal, function(){ set(function(){ s.transpose = T <= -11 ? 0 : T - 1; }); }, function(){ set(function(){ s.transpose = T >= 11 ? 0 : T + 1; }); }), keyTxt ? el('span', {class:'small muted'}, keyTxt) : null),
@@ -2395,6 +2416,7 @@ function renderSong(v, s){
       sugTxt ? el('button', {class:'btn sm', type:'button', onclick:function(){ set(function(){ s.capo = sug; }); }}, 'Usar la sugerida') : null, sugTxt ? el('span', {class:'small muted'}, sugTxt) : null),
     C ? el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}), el('span', {class:'small'}, capoTxt), el('label', {class:'check small'}, chk(s.showSounding, function(x){ set(function(){ s.showSounding = x; }); }), 'Mostrar también el acorde que suena')) : null,
     el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Letra'), step('Tamaño de la letra', SONG_SIZES[songSizeI()] + ' px', function(){ State.settings.songSizeI = Math.max(0, songSizeI() - 1); saveSettings(); renderTocar(); }, function(){ State.settings.songSizeI = Math.min(SONG_SIZES.length - 1, songSizeI() + 1); saveSettings(); renderTocar(); })),
+    metro,
     el('details', {class:'opts', open: (Rec.state === 'rec' || Rec.takes.length) ? true : null}, el('summary', null, Rec.state === 'rec' ? '● Grabando' : 'Grabarte tocando'), el('div', {style:'margin-top:8px'}, Rec.view())),
     strip.childNodes.length ? strip : null);
   var bar = el('div', {class:'sv-bar'});
@@ -2406,7 +2428,8 @@ function renderSong(v, s){
     el('button', {class:'btn', type:'button', 'aria-label':'Página siguiente', onclick:function(){ Song.page(1); }}, '▼'));
   Song.bar = bar;
   var body = songBody(s, names);
-  put(v, head, Song.editing ? songEditCard(s) : null, el('div', {class:'card'}, body), bar);
+  var stopClic = el('button', {id:'song-clic', class:'btn song-clic', type:'button', hidden: !Metro.running, onclick:function(){ Metro.stop(); }}, '■ Parar el clic · ' + Metro.bpm);
+  put(v, head, Song.editing ? songEditCard(s) : null, el('div', {class:'card'}, body), bar, busy ? null : stopClic);
   Song.paintBar(); fitChords(body);
 }
 /* Un acorde que pasa por encima de la palabra siguiente no puede salirse por el borde derecho. Si se sale, se corre a la
