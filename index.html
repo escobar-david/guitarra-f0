@@ -383,9 +383,9 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Cejilla:</strong> − y + mueven la cejilla. Con cejilla ves las formas que tocas, no el acorde que suena; marca <em>Mostrar también el acorde que suena</em> para verlo al lado, más chico. <em>Usar la sugerida</em> pone la cejilla con las formas más fáciles para el tono elegido.</li>
           <li><strong>Diagramas:</strong> arriba de la letra están los acordes de la canción. "aprox." quiere decir que el prototipo dibuja una forma cercana (por ejemplo, C11 como C7sus4).</li>
           <li><strong>Letra:</strong> − y + cambian el tamaño, para leer a 1 m.</li>
-          <li><strong>Desplazamiento:</strong> en la barra de abajo, <em>▶ Desplazar</em> mueve la letra sola; − y + cambian la velocidad; ▲ y ▼ saltan una pantalla.</li>
+          <li><strong>Desplazamiento:</strong> en la barra de abajo, <em>▶ Desplazar</em> mueve la letra sola; − y + cambian la velocidad, que queda guardada en cada canción; ▲ y ▼ saltan una pantalla.</li>
           <li>La pantalla no se apaga mientras la canción está abierta. Un día cuenta como día con Tocar si tuviste una canción abierta al menos 1 minuto.</li>
-          <li><strong>Metrónomo:</strong> ábrelo arriba de los diagramas y pulsa <em>▶ Clic</em>. Cada canción guarda su tempo, así que la próxima vez lo encuentras listo. Mientras suena, el botón <em>■ Parar el clic</em> queda sobre la barra de abajo. Al salir de la canción, el clic se detiene.</li>
+          <li><strong>Metrónomo:</strong> ábrelo arriba de los diagramas y pulsa <em>▶ Clic</em>. Cada canción guarda su tempo, así que la próxima vez lo encuentras listo. Si sales de la app o se bloquea la pantalla, el clic se detiene y te avisa al volver, porque en segundo plano el navegador le hace perder el pulso. Mientras suena, el botón <em>■ Parar el clic</em> queda sobre la barra de abajo. Al salir de la canción, el clic se detiene.</li>
           <li><strong>Afinar:</strong> el botón de arriba abre el afinador en Herramientas. Para volver, en Tocar la canción aparece como la última que abriste.</li>
           <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
           <li><strong>Respaldo:</strong> en la versión web y en la local, tus canciones quedan solo en ese navegador, y si se borran sus datos se pierden. Al final de la lista de canciones, <em>Respaldar mis canciones</em> descarga un archivo con todas; guárdalo en Drive, en un correo o en el computador. Con <em>Recuperar desde un respaldo</em> eliges ese archivo, en el mismo teléfono o en otro: no se duplican y, si una cambió, queda la más reciente. En iPhone, agrega la página a la pantalla de inicio para que Safari no borre sus datos.</li>
@@ -1978,6 +1978,12 @@ function routeFileCard(){
     confirmBox,
     el('p', {class:'small muted'}, 'Cargar acepta un archivo de objetivo o un registro descargado desde Practicar → Registro.'));
 }
+/* BPM limpio de un paso, el mejor de cada día con sesión, en orden: así se ve si avanza */
+function bpmHistory(id){
+  var byDay = {};
+  (State.sessions || []).forEach(function(se){ if (se.discarded) return; (se.blocks || []).forEach(function(b){ b.items.forEach(function(e){ if (e.ref === id && e.bpmClean) byDay[se.date] = Math.max(byDay[se.date] || 0, e.bpmClean); }); }); });
+  return Object.keys(byDay).sort().map(function(d){ return byDay[d]; });
+}
 function itemCard(it, i){
   var r = State.route, name = el('input', {type:'text', 'aria-label':'Nombre del paso'}); name.value = it.name;
   name.addEventListener('input', function(){ it.name = name.value; saveRouteSoon(); });
@@ -1989,7 +1995,8 @@ function itemCard(it, i){
   var mv = function(dir){ var k = r.items.indexOf(it), j = k + dir; if (j < 0 || j >= r.items.length) return; r.items.splice(k, 1); r.items.splice(j, 0, it); saveRoute(); renderRuta(); };
   var info = [];
   if (it.last) info.push('Última vez ' + fmtDate(it.last));
-  if (it.lastClean) info.push('BPM limpio ' + it.lastClean);
+  var hist = bpmHistory(it.id);
+  if (hist.length > 1) info.push('BPM limpio ' + hist.slice(-6).join(' → ')); else if (it.lastClean) info.push('BPM limpio ' + it.lastClean);
   if (it.metDays && it.metDays.length) info.push('Criterio en ' + it.metDays.length + (it.metDays.length === 1 ? ' día' : ' días'));
   if (it.state === 'Dominado') info.push('Próximo repaso a ' + INTERVALS[Math.min(it.reviews || 0, 3)] + ' días');
   return el('article', {class:'it'},
@@ -2231,7 +2238,7 @@ var Song = {
   cur:null, editing:false, editLine:-1, note:null, scrollOn:false, raf:null, last:0, acc:0, speedI:3, t0:null, iv:null, wake:null, bar:null, playBtn:null,
   open: function(s){
     if (this.cur === s) return; this.close(); var self = this;
-    this.cur = s; this.editing = false; this.editLine = -1; this.speedI = State.settings.scrollI >= 0 ? State.settings.scrollI : 3;
+    this.cur = s; this.editing = false; this.editLine = -1; this.speedI = s.scrollI >= 0 ? s.scrollI : (State.settings.scrollI >= 0 ? State.settings.scrollI : 3); /* cada canción recuerda su velocidad; una nueva parte en la última usada */
     if (!(Runner.s && !Runner.done())) { Metro.bind(null); if (s.bpm) Metro.setBpm(s.bpm); }
     s.lastOpened = new Date().toISOString(); this.t0 = Date.now(); this.iv = setInterval(function(){ self.flush(); }, 30000); this.keepAwake(); saveSong(s);
   },
@@ -2260,7 +2267,7 @@ var Song = {
     this.raf = requestAnimationFrame(f); this.paintBar();
   },
   stopScroll: function(){ this.scrollOn = false; cancelAnimationFrame(this.raf); this.paintBar(); },
-  speed: function(d){ this.speedI = Math.max(0, Math.min(SCROLL_SPEEDS.length - 1, this.speedI + d)); State.settings.scrollI = this.speedI; saveSettings(); this.paintBar(); },
+  speed: function(d){ this.speedI = Math.max(0, Math.min(SCROLL_SPEEDS.length - 1, this.speedI + d)); State.settings.scrollI = this.speedI; saveSettings(); if (this.cur) { this.cur.scrollI = this.speedI; saveSongSoon(this.cur); } this.paintBar(); },
   paintBar: function(){ var b = this.playBtn; if (!b || !b.isConnected) return; b.textContent = ''; b.append(this.scrollOn ? '⏸ Pausa' : '▶ Desplazar', el('small', null, 'velocidad ' + (this.speedI + 1) + ' de ' + SCROLL_SPEEDS.length)); }
 };
 function renderTocar(){
@@ -2287,6 +2294,7 @@ function renderLibrary(v){
       el('p', {class:'muted'}, 'Tus canciones, con cada acorde sobre su sílaba. Pegas un cifrado y ya lo estás tocando: sin bloques ni objetivo.'),
       el('div', {class:'row'}, el('a', {class:'btn primary xl', href:'#tocar/nueva'}, 'Pegar una canción'), last ? el('a', {class:'btn xl', href:'#tocar/' + last.id}, '▶ ' + last.title) : null),
       hasEx ? null : el('div', {class:'row'}, el('button', {class:'btn ghost', type:'button', onclick:loadExampleSong}, 'Probar con una canción de ejemplo')),
+      backupDue() ? el('div', {class:'hint'}, backupDue(), ' ', el('button', {class:'btn sm', type:'button', onclick:backupSongs}, IS_LOCAL ? 'Respaldar ahora' : 'Copiar respaldo')) : null,
       el('p', {class:'small'}, el('a', {href:'#guia'}, 'Cómo pegar, corregir, transponer y usar la cejilla'), ', en la guía.')),
     songs.length ? el('div', {class:'card'}, el('h2', null, 'Tus canciones'),
       el('ul', {class:'songs'}, songs.map(function(s){ return el('li', null, el('a', {class:'song-row', href:'#tocar/' + s.id}, el('strong', null, s.title), meta(s) ? el('span', {class:'small muted'}, meta(s)) : null)); }))) : null,
@@ -2303,6 +2311,15 @@ function mergeSongs(arr){
     else same++;
   });
   return {n: n, same: same};
+}
+/* Aviso discreto: hay cambios sin respaldar y pasó una semana desde el último respaldo (o desde la primera canción) */
+function backupDue(){
+  if (Store.mode === 'db') return null;
+  var mine = (State.songs || []).filter(function(s){ return !s.example; }); if (!mine.length || !unbackedSongs()) return null;
+  var b = Store.lsGet('respaldo', null), ref = b && b.at ? b.at : mine.map(function(s){ return s.createdAt || ''; }).sort()[0];
+  if (!ref) return null; var days = daysBetween(ref.slice(0, 10), today());
+  if (days < 7) return null;
+  return b ? 'Hace ' + days + ' días que no respaldas tus canciones, y cambiaron desde entonces.' : 'Todavía no respaldas tus canciones. Si el navegador borra sus datos, se pierden.';
 }
 function unbackedSongs(){
   var b = Store.lsGet('respaldo', null), at = b && b.at || '';
@@ -2606,6 +2623,9 @@ document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'hidden' && Runner.s && !Runner.s.finished) { var e = Runner.cur(); if (e) e.realSec = Math.round(Runner.elapsed()); saveSession(Runner.s); }
   if (document.visibilityState === 'visible' && Runner.s && !Runner.s.finished) Runner.keepAwake();
   if (document.visibilityState === 'hidden') Song.pause(); else Song.resume();
+  /* En segundo plano el navegador frena los temporizadores y el clic pierde el pulso: mejor detenerlo y decirlo */
+  if (document.visibilityState === 'hidden' && Metro.running) { Metro.stop(); Metro.cut = true; }
+  else if (document.visibilityState === 'visible' && Metro.cut) { Metro.cut = false; toast('El clic se detuvo porque saliste de la app o se bloqueó la pantalla. Tócalo de nuevo para seguir.'); }
 });
 
 /* Varias pestañas: aviso, y en la versión local se sincronizan cuando otra pestaña cambia algo. */
