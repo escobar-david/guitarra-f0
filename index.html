@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1C5D8A"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Guitarra F0"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>Sesión de práctica F0</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -316,6 +316,11 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tool-acc .tool-h h3{display:none}
 details.guide > summary{cursor:pointer;list-style-position:inside}
 details.guide > summary h2{display:inline}
+.chord-pop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,20,30,.45);padding:16px}
+.chord-pop-card{background:var(--surface);border-radius:16px;padding:18px 22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.chord-pop-card svg{width:220px;height:auto}
+.c[data-k]{cursor:pointer}
+.ci-lbl{color:var(--accent);font-weight:700}
 .song-clic{position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:7;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .sv-play .btn{font-size:1.0625rem;display:grid;gap:0;line-height:1.15}
 .sv-play .btn small{font-size:.75rem;font-weight:500;opacity:.85}
@@ -381,9 +386,9 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Corregir:</strong> si algo quedó mal, pulsa <em>Corregir</em> y toca la línea. Se edita en el formato de los corchetes, y también puedes escribir dos líneas, acordes arriba y letra abajo. Cada línea corregida queda anotada: la F0 mide si el lector entiende tus cifrados (la meta es menos de 1 de cada 10).</li>
           <li><strong>Tono:</strong> − y + bajan o suben un semitono. Los acordes se reescriben con la ortografía de la tonalidad nueva (Si♭, no La#).</li>
           <li><strong>Cejilla:</strong> − y + mueven la cejilla. Con cejilla ves las formas que tocas, no el acorde que suena; marca <em>Mostrar también el acorde que suena</em> para verlo al lado, más chico. <em>Usar la sugerida</em> pone la cejilla con las formas más fáciles para el tono elegido.</li>
-          <li><strong>Diagramas:</strong> arriba de la letra están los acordes de la canción. "aprox." quiere decir que el prototipo dibuja una forma cercana (por ejemplo, C11 como C7sus4).</li>
+          <li><strong>Diagramas:</strong> toca un acorde de la letra para verlo grande; otro toque lo cierra. Arriba de la letra están todos los de la canción. "aprox." quiere decir que el prototipo dibuja una forma cercana (por ejemplo, C11 como C7sus4).</li>
           <li><strong>Letra:</strong> − y + cambian el tamaño, para leer a 1 m.</li>
-          <li><strong>Desplazamiento:</strong> en la barra de abajo, <em>▶ Desplazar</em> mueve la letra sola; − y + cambian la velocidad, que queda guardada en cada canción; ▲ y ▼ saltan una pantalla.</li>
+          <li><strong>Desplazamiento:</strong> en la barra de abajo, <em>▶ Desplazar</em> cuenta 3, 2, 1 para que alcances a tomar la guitarra, y después mueve la letra sola; − y + cambian la velocidad, que queda guardada en cada canción; ▲ y ▼ saltan una pantalla.</li>
           <li>La pantalla no se apaga mientras la canción está abierta. Un día cuenta como día con Tocar si tuviste una canción abierta al menos 1 minuto.</li>
           <li><strong>Metrónomo:</strong> ábrelo arriba de los diagramas y pulsa <em>▶ Clic</em>. Cada canción guarda su tempo, así que la próxima vez lo encuentras listo. Si sales de la app o se bloquea la pantalla, el clic se detiene y te avisa al volver, porque en segundo plano el navegador le hace perder el pulso. Mientras suena, el botón <em>■ Parar el clic</em> queda sobre la barra de abajo. Al salir de la canción, el clic se detiene.</li>
           <li><strong>Afinar:</strong> el botón de arriba abre el afinador en Herramientas. Para volver, en Tocar la canción aparece como la última que abriste.</li>
@@ -423,7 +428,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <dt>Afinador</dt>
           <dd>Necesita el micrófono, así que funciona en la versión web y en la local, no en la página de Claude. Toca una cuerda al aire: en verde está afinada (±3 cents).</dd>
           <dt>Metrónomo</dt>
-          <dd>Acento en el 1. Compás de 3/4, 4/4 o 6/8; en 6/8 suenan 6 clics por compás, con acento en el 1 y el 4, y el tempo cuenta corcheas. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno.</dd>
+          <dd>Parte con un compás de cuenta, con otro sonido, para que entres a tiempo (se apaga en los ajustes del clic). Acento en el 1. Compás de 3/4, 4/4 o 6/8; en 6/8 suenan 6 clics por compás, con acento en el 1 y el 4, y el tempo cuenta corcheas. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno.</dd>
           <dt>Acordes</dt>
           <dd>En la sesión muestra los acordes del paso. En la pestaña Herramientas muestra los tuyos, que quedan guardados. Puedes agregar varios de una vez por nombre (La7 Am F…), o ver los de una tonalidad: eliges la nota y si es mayor o menor, y aparecen los que suelen usarse en ella (en La mayor: La, Sim, Do#m, Re, Mi, Mi7 y Fa#m). Parte en la tonalidad de tu objetivo. También puedes traer <em>los que anotaste en tu objetivo</em>, en sus pasos (en el ejemplo del blues, La7, Re7 y Mi7).</dd>
           <dt>Toca la nota</dt>
@@ -431,7 +436,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <dt>Oído</dt>
           <dd>Pulsa Nueva y escucha. Responde tocando en la guitarra, pulsa Mostrar y marca si acertaste. Hay dos ejercicios: el grado de una nota, o si el acorde es el I, el IV o el V. En la pestaña Herramientas eliges la tonalidad, o pulsas <em>Usar la de mi objetivo</em>; en la sesión se usa la de tu objetivo.</dd>
           <dt>Audio y retos</dt>
-          <dd>Carga una grabación tuya o una base (mp3 u otro audio). Marca A y B para repetir un tramo, y baja la velocidad si hace falta. <strong>Grabarte</strong> graba con el micrófono del dispositivo (en la versión web o la local, no en la página de Claude): pulsa <em>Grabar una toma</em>, toca, pulsa <em>Detener</em> y escúchate. Las tomas duran mientras la página esté abierta; para conservar una, pulsa <em>Guardar en el dispositivo</em>. El <strong>reto para improvisar</strong> es una regla que limita lo que tocas, como "usa solo 3 notas" o "deja 2 compases de silencio entre frases". Te saca de los patrones de siempre y te obliga a buscar ideas. Si un reto no te sirve, pide otro.</dd>
+          <dd>Carga una grabación tuya o una base (mp3 u otro audio). Marca A y B para repetir un tramo, y baja la velocidad si hace falta. El <strong>bordón</strong> toca una nota de fondo en la tonalidad (la de tu objetivo, o la que elijas), para improvisar o practicar el oído sin cargar un audio. <strong>Grabarte</strong> graba con el micrófono del dispositivo (en la versión web o la local, no en la página de Claude): pulsa <em>Grabar una toma</em>, toca, pulsa <em>Detener</em> y escúchate. Las tomas duran mientras la página esté abierta; para conservar una, pulsa <em>Guardar en el dispositivo</em>. El <strong>reto para improvisar</strong> es una regla que limita lo que tocas, como "usa solo 3 notas" o "deja 2 compases de silencio entre frases". Te saca de los patrones de siempre y te obliga a buscar ideas. Si un reto no te sirve, pide otro.</dd>
         </dl>
       </details>
       <details class="card guide">
@@ -466,7 +471,9 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
       <details class="card guide">
         <summary><h2>Versión web con micrófono (teléfono)</h2></summary>
         <ol>
-          <li>En el navegador del teléfono abre <code>escobar-david.github.io/guitarra-f0</code>. Conviene guardarla en la pantalla de inicio para abrirla de un toque.</li>
+          <li>En el navegador del teléfono abre <code>escobar-david.github.io/guitarra-f0</code>.</li>
+          <li><strong>Instálala:</strong> en Android, menú ⋮ → <em>Instalar app</em> o <em>Agregar a la pantalla principal</em>; en iPhone, Compartir → <em>Agregar a inicio</em>. Queda con su ícono, se abre a pantalla completa y, en iPhone, Safari ya no borra sus datos.</li>
+          <li><strong>Sin internet:</strong> después de abrirla una vez con conexión, abre igual sin señal. Los cambios nuevos llegan la próxima vez que la abras con conexión.</li>
           <li>Pulsa <strong>Activar micrófono</strong> y acepta el permiso.</li>
           <li>Para la prueba de detección, deja el teléfono a ~1 m de la acústica, como dice el plan, y usa Toca la nota con el micrófono encendido. Cuando se equivoque, avísale con los botones.</li>
           <li>Tus datos quedan en el teléfono. La página es pública, pero no contiene nada tuyo.</li>
@@ -513,6 +520,8 @@ var IS_LOCAL = !IN_CLAUDE; /* fuera de Claude: la versión local del computador 
 var IS_WEB = /\.github\.io$/.test(location.hostname);
 var MIC_OK = IS_LOCAL && !!window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 var WEB_URL = 'https://escobar-david.github.io/guitarra-f0/';
+/* La versión web guarda una copia para abrir sin internet y se puede instalar en el teléfono (sw.js y el manifiesto van al lado de la página) */
+if (IS_WEB && 'serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 var WHERE = IN_CLAUDE ? 'claude' : (IS_WEB ? 'web' : 'local');
 var PAGE_OPENED = Date.now();
 var MINS = [5,10,15,20,30,45];
@@ -1146,6 +1155,7 @@ var Metro = {
   toggle: function(){ this.running ? this.stop() : this.start(); },
   start: function(){
     var ctx = AX.get(), self = this; this.running = true; this.beat = 0; this.bar = 0; this.nextTime = ctx.currentTime + 0.08;
+    this.ciBars = State.settings.countIn === false ? 0 : 1; /* un compás de cuenta, con otro sonido, para entrar a tiempo */
     this.tick(); clearInterval(this.iv); this.iv = setInterval(function(){ self.tick(); }, 25); this.render();
   },
   stop: function(){ this.running = false; clearInterval(this.iv); this.iv = null; this.lightBeat(-1); this.render(); },
@@ -1158,7 +1168,15 @@ var Metro = {
     }
   },
   schedule: function(beat, bar, t){
-    var self = this, silentBar = this.silent && (bar % 4 >= 2);
+    var self = this, ci = bar < (this.ciBars || 0), silentBar = !ci && this.silent && ((bar - (this.ciBars || 0)) % 4 >= 2);
+    if (ci) {
+      var cx = AX.ctx, co = cx.createOscillator(), cg = cx.createGain();
+      co.type = 'sine'; co.frequency.value = beat === 0 ? 2637 : 2093;
+      cg.gain.setValueAtTime(0.0001, t); cg.gain.exponentialRampToValueAtTime(0.3, t + 0.002); cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      co.connect(cg); cg.connect(cx.destination); co.start(t); co.stop(t + 0.08);
+      setTimeout(function(){ if (self.running) self.lightBeat(beat, true); }, Math.max(0, (t - AX.ctx.currentTime) * 1000));
+      return;
+    }
     if (!silentBar) {
       var play = true, acc = this.accent && beat === 0, mid = this.accent && this.beats === 6 && beat === 3;
       if (this.backbeat) { play = this.beats === 4 ? (beat === 1 || beat === 3) : (this.beats === 6 ? beat === 3 : beat !== 0); acc = false; mid = false; }
@@ -1174,8 +1192,9 @@ var Metro = {
       setTimeout(function(){ if (self.running) self.lightBeat(-2); }, Math.max(0, (t - AX.ctx.currentTime) * 1000));
     }
   },
-  lightBeat: function(b){
+  lightBeat: function(b, ci){
     if (!this.node) return;
+    var cl = this.node.querySelector('.ci-lbl'); if (cl) cl.hidden = !ci;
     var dots = this.node.querySelectorAll('.beats i');
     for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i === b);
     var s = this.node.querySelector('.silent-lbl'); if (s) s.hidden = b !== -2;
@@ -1210,7 +1229,7 @@ var Metro = {
           el('button', {class:'btn', type:'button', onclick:function(){ self.setBpm(self.bpm + 1); }, 'aria-label':'Subir 1 BPM'}, '+'),
           el('span', {class:'bpm-unit'}, 'BPM'),
           el('button', {class:'btn clic-btn ' + (self.running ? '' : 'primary'), type:'button', onclick:function(){ self.toggle(); }}, self.running ? '■ Parar' : '▶ Clic'),
-          beats, el('span', {class:'small muted silent-lbl', hidden:true}, 'compás en silencio')),
+          beats, el('span', {class:'small muted silent-lbl', hidden:true}, 'compás en silencio'), el('span', {class:'small ci-lbl', hidden:true}, 'cuenta…')),
         slider,
         el('details', {class:'opts', open: self.optsOpen ? true : null, ontoggle:function(ev){ self.optsOpen = ev.target.open; }},
           el('summary', null, 'Ajustes del clic: ' + [self.beats === 6 ? '6/8' : self.beats + '/4', self.backbeat ? (self.beats === 6 ? 'clic en el 4' : 'clic en 2 y 4') : (self.accent ? (self.beats === 6 ? 'acento en el 1 y el 4' : 'acento en el 1') : 'sin acento'), self.silent ? '2 compases en silencio' : ''].filter(Boolean).join(' · ')),
@@ -1218,6 +1237,7 @@ var Metro = {
             el('label', {class:'check'}, chk(self.accent, function(v){ self.accent = v; self.render(); }), self.beats === 6 ? 'Acento en el 1 y el 4' : 'Acento en el 1'),
             el('label', {class:'check'}, chk(self.backbeat, function(v){ self.backbeat = v; self.render(); }), self.beats === 6 ? 'Clic solo en el 4' : 'Clic en 2 y 4'),
             el('label', {class:'check'}, chk(self.silent, function(v){ self.silent = v; self.render(); }), '2 compases en silencio cada 4'),
+            el('label', {class:'check'}, chk(State.settings.countIn !== false, function(v){ State.settings.countIn = v; saveSettings(); self.render(); }), 'Un compás de cuenta al empezar'),
             sel([[3,'3/4'],[4,'4/4'],[6,'6/8']], self.beats, function(v){ self.beats = +v; self.render(); }, {'aria-label':'Compás', style:'width:auto'})),
           self.beats === 6 ? el('p', {class:'small muted', style:'margin-top:8px'}, 'En 6/8 suenan 6 clics por compás, uno por corchea: el tempo cuenta corcheas. Una balada en 6/8 suele ir entre 120 y 180.') : null),
         el('div', {class:'ladder'},
@@ -1533,7 +1553,16 @@ var Ear = {
 
 /* ---------- Audio y retos para improvisar ---------- */
 var Player = {
-  node:null, audio:null, A:null, B:null, loop:true, raf:null, fileName:'', consigna:CONSIGNAS[0], showQ:false,
+  node:null, audio:null, A:null, B:null, loop:true, raf:null, fileName:'', consigna:CONSIGNAS[0], showQ:false, drone:null, droneKey:null,
+  /* Bordón: la tónica grave con su quinta y su octava, suave, para improvisar u oír la tonalidad sin cargar un audio */
+  droneStart: function(pc){
+    this.droneStop(); var ctx = AX.get(), t = ctx.currentTime, out = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 900; out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.14, t + 0.4);
+    lp.connect(out); out.connect(ctx.destination);
+    var root = 40 + ((pc - 4 + 12) % 12), oscs = [[root, 1], [root + 7, 0.55], [root + 12, 0.4]].map(function(x){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (x[0] - 69) / 12); g.gain.value = x[1]; o.connect(g); g.connect(lp); o.start(t); return o; });
+    this.drone = {out: out, oscs: oscs, pc: pc};
+  },
+  droneStop: function(){ var d = this.drone; if (!d) return; this.drone = null; var t = AX.ctx.currentTime; d.out.gain.cancelScheduledValues(t); d.out.gain.setValueAtTime(Math.max(0.0001, d.out.gain.value), t); d.out.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); d.oscs.forEach(function(o){ o.stop(t + 0.35); }); },
   build: function(){
     var self = this; this.audio = new Audio(); this.audio.preservesPitch = true;
     this.node = el('div', {class:'tool', 'data-tool':'audio'});
@@ -1569,6 +1598,10 @@ var Player = {
         el('label', {class:'check small'}, chk(this.loop, function(v){ self.loop = v; }), 'Loop A–B'),
         speed),
       this.pos, this.tm,
+      el('div', {class:'row', style:'gap:8px'}, el('span', {class:'small muted'}, 'Bordón:'),
+        sel(NOTES_ES.map(function(x, k){ return [k, noteName(k)]; }), this.droneKey != null ? this.droneKey : (State.route ? State.route.tonic || 0 : 9), function(v){ self.droneKey = +v; if (self.drone) self.droneStart(+v); }, {'aria-label':'Nota del bordón', style:'width:auto'}),
+        el('button', {class:'btn sm' + (this.drone ? ' primary' : ''), type:'button', onclick:function(){ if (self.drone) self.droneStop(); else self.droneStart(self.droneKey != null ? self.droneKey : (State.route ? State.route.tonic || 0 : 9)); self.render(); }}, this.drone ? '■ Parar el bordón' : '▶ Bordón'),
+        el('span', {class:'small muted'}, 'Una nota de fondo en la tonalidad, para improvisar sin cargar un audio.')),
       el('div', {class:'hint'}, el('b', null, 'Reto para improvisar: '), this.consigna),
       el('p', {class:'small muted'}, 'Un reto es una regla que limita lo que tocas mientras improvisas. Te saca de los patrones de siempre y te obliga a buscar ideas.'),
       el('div', {class:'row'},
@@ -2255,7 +2288,13 @@ var Song = {
   keepAwake: function(){ var self = this; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ self.wake = w; }).catch(function(){}); } catch(e){} },
   page: function(dir){ var h = window.innerHeight - (this.bar ? this.bar.offsetHeight : 0) - 56; window.scrollBy({top: dir * Math.max(120, h), behavior: 'smooth'}); },
   toggleScroll: function(){ if (this.scrollOn) this.stopScroll(); else this.startScroll(); },
+  /* Cuenta 3, 2, 1 antes de mover la letra, para alcanzar a tomar la guitarra */
   startScroll: function(){
+    var self = this; this.scrollOn = true; clearTimeout(this.cdT); this.cd = 3;
+    var tick = function(){ if (!self.scrollOn) return; if (self.cd > 0) { self.paintBar(); self.cd--; self.cdT = setTimeout(tick, 1000); return; } self.paintBar(); self.runScroll(); };
+    tick();
+  },
+  runScroll: function(){
     var self = this; this.scrollOn = true; this.last = performance.now(); this.acc = 0; cancelAnimationFrame(this.raf);
     var f = function(t){
       if (!self.scrollOn) return; var dt = Math.min(0.1, (t - self.last) / 1000); self.last = t;
@@ -2266,9 +2305,9 @@ var Song = {
     };
     this.raf = requestAnimationFrame(f); this.paintBar();
   },
-  stopScroll: function(){ this.scrollOn = false; cancelAnimationFrame(this.raf); this.paintBar(); },
+  stopScroll: function(){ this.scrollOn = false; clearTimeout(this.cdT); this.cd = 0; cancelAnimationFrame(this.raf); this.paintBar(); },
   speed: function(d){ this.speedI = Math.max(0, Math.min(SCROLL_SPEEDS.length - 1, this.speedI + d)); State.settings.scrollI = this.speedI; saveSettings(); if (this.cur) { this.cur.scrollI = this.speedI; saveSongSoon(this.cur); } this.paintBar(); },
-  paintBar: function(){ var b = this.playBtn; if (!b || !b.isConnected) return; b.textContent = ''; b.append(this.scrollOn ? '⏸ Pausa' : '▶ Desplazar', el('small', null, 'velocidad ' + (this.speedI + 1) + ' de ' + SCROLL_SPEEDS.length)); }
+  paintBar: function(){ var b = this.playBtn; if (!b || !b.isConnected) return; b.textContent = ''; b.append(this.cd ? 'Empieza en ' + this.cd + '…' : (this.scrollOn ? '⏸ Pausa' : '▶ Desplazar'), el('small', null, 'velocidad ' + (this.speedI + 1) + ' de ' + SCROLL_SPEEDS.length)); }
 };
 function renderTocar(){
   var v = $('#v-tocar'); v.textContent = '';
@@ -2406,10 +2445,18 @@ function renderPaste(v, s){
     el('label', {class:'f'}, 'Cifrado', ta),
     el('div', {class:'row'}, el('button', {class:'btn primary xl', type:'button', onclick:save}, s ? 'Guardar y volver' : 'Guardar y tocar'))));
 }
+/* Diagrama grande de un acorde de la letra; se cierra con un toque */
+function showChordPop(key){
+  var old = document.querySelector('.chord-pop'); if (old) old.remove();
+  var sh = shapeFor(parseSym(key)); if (!sh) return;
+  var pop = el('div', {class:'chord-pop', role:'dialog', 'aria-label':'Diagrama de ' + displayName(key), onclick:function(){ pop.remove(); }},
+    el('div', {class:'chord-pop-card'}, chordSVG(key, sh.frets), sh.approx || sh.noBass ? el('p', {class:'small muted'}, sh.noBass ? 'Sin el bajo' : 'Forma aproximada') : null, el('p', {class:'small muted'}, 'Toca para cerrar')));
+  document.body.append(pop);
+}
 function chordLabel(tok, names, s){
   var n = names(tok); if (!n) return el('b', {class:'c'}, tok);
   var both = s.capo && s.showSounding && n.sound !== n.shape;
-  return el('b', {class:'c'}, displayName(n.shape), both ? el('small', null, displayName(n.sound)) : null);
+  return el('b', {class:'c', 'data-k': n.shape.replace(/^\((.*)\)$/, '$1')}, displayName(n.shape), both ? el('small', null, displayName(n.sound)) : null);
 }
 /* Letra con acordes: cada palabra es una unidad que no se corta, y cada acorde va pegado a la parte de la palabra donde cae. */
 function lyricLine(L, names, s){
@@ -2553,6 +2600,7 @@ function renderSong(v, s){
     el('button', {class:'btn', type:'button', 'aria-label':'Página siguiente', onclick:function(){ Song.page(1); }}, '▼'));
   Song.bar = bar;
   var body = songBody(s, names);
+  body.addEventListener('click', function(ev){ if (Song.editing) return; var c = ev.target.closest && ev.target.closest('.c[data-k]'); if (!c) return; ev.stopPropagation(); showChordPop(c.getAttribute('data-k')); });
   var stopClic = el('button', {id:'song-clic', class:'btn song-clic', type:'button', hidden: !Metro.running, onclick:function(){ Metro.stop(); }}, '■ Parar el clic · ' + Metro.bpm);
   put(v, head, Song.editing ? songEditCard(s) : null, el('div', {class:'card'}, body), bar, busy ? null : stopClic);
   Song.paintBar(); fitChords(body);
