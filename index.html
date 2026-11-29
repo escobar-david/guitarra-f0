@@ -69,6 +69,10 @@ a{color:var(--accent)}
 .tabs{display:flex;gap:2px;overflow-x:auto}
 .tabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
 .tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.sub-nav{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.sub-nav a{flex:1 1 0;text-align:center;padding:10px 6px;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--muted);font-weight:600}
+.sub-nav a + a{border-left:1px solid var(--line)}
+.sub-nav a[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
 .top a.help-btn{display:none;min-width:40px;justify-content:center;font-size:1rem}
 /* Teléfono: la cabecera ocupa una fila más las pestañas y no queda fija; la Guía pasa al botón "?". */
 @media (max-width:700px){
@@ -327,9 +331,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
     <nav class="tabs" id="tabs">
       <a href="#tocar" data-v="tocar">Tocar</a>
       <a href="#hoy" data-v="hoy">Practicar</a>
-      <a href="#ruta" data-v="ruta">Objetivo</a>
       <a href="#herramientas" data-v="herramientas">Herramientas</a>
-      <a href="#registro" data-v="registro">Registro</a>
       <a href="#guia" data-v="guia">Guía</a>
     </nav>
   </header>
@@ -343,14 +345,14 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
     <section class="view" id="v-guia" hidden>
       <div class="card guide">
         <h1>Guía</h1>
-        <p class="muted">En el teléfono, esta guía se abre con el botón <strong>?</strong> de arriba. Cómo usar el prototipo durante las 2 semanas de la F0. Tiene dos formas de uso al mismo nivel: <strong>Tocar</strong> tus canciones y <strong>Practicar</strong> con la sesión del día (pestaña Practicar). Lo que hagas en cualquiera de las dos se anota solo en el Registro.</p>
+        <p class="muted">En el teléfono, esta guía se abre con el botón <strong>?</strong> de arriba. Cómo usar el prototipo durante las 2 semanas de la F0. Tiene dos formas de uso al mismo nivel: <strong>Tocar</strong> tus canciones y <strong>Practicar</strong> con la sesión del día (pestaña Practicar, que adentro tiene tres partes: Sesión, Objetivo y Registro). La pestaña Herramientas sirve para los dos. Lo que hagas en cualquiera de las dos se anota solo en el Registro.</p>
         <h2>En 5 pasos</h2>
         <ol>
           <li><strong>Anota cómo practicabas antes</strong> en Practicar: cuántos días practicaste en las últimas 2 semanas y cómo eliges qué practicar. Se hace una sola vez. Después queda visible en Practicar, junto a los días que llevas en la F0, y puedes editarla.</li>
           <li><strong>Pega 3 o 4 canciones tuyas</strong> en Tocar, desde donde las sacas hoy.</li>
-          <li><strong>Revisa tu Objetivo.</strong> Trae un ejemplo: blues en La. Si tu objetivo es otro, cambia los pasos.</li>
+          <li><strong>Revisa tu objetivo</strong> en Practicar → Objetivo. Trae un ejemplo: blues en La. Si tu objetivo es otro, cambia los pasos.</li>
           <li><strong>Cada día</strong>, toca y practica como te nazca: abre una canción en Tocar, o en Practicar elige los minutos que tienes, pulsa Empezar y sigue los bloques.</li>
-          <li><strong>Los días 7 y 14</strong>, haz la revisión semanal en Registro.</li>
+          <li><strong>Los días 7 y 14</strong>, haz la revisión semanal en Practicar → Registro.</li>
         </ol>
       </div>
       <div class="card guide">
@@ -428,7 +430,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
         <ul>
           <li>Se llena solo y muestra si se cumplen los criterios de la F0: los días con cualquiera de los dos modos, las líneas corregidas de tus canciones y los datos de las sesiones.</li>
           <li>En la página de Claude, tus datos se guardan en la página: los ves desde el teléfono y el computador, y Claude puede leerlos para analizar la F0.</li>
-          <li>En la versión web y en la local, se guardan en ese navegador y ese dispositivo. Para juntarlos, descarga el registro en esa versión (Registro → Tus datos) e impórtalo en la página de Claude. Ese archivo también trae tus canciones.</li>
+          <li>En la versión web y en la local, se guardan en ese navegador y ese dispositivo. Para juntarlos, descarga el registro en esa versión (Practicar → Registro → Tus datos) e impórtalo en la página de Claude. Ese archivo también trae tus canciones.</li>
         </ul>
       </div>
       <div class="card guide">
@@ -436,9 +438,9 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
         <ul>
           <li><strong>Reiniciar la sesión en curso:</strong> pulsa <em>Opciones</em> y después <em>Reiniciar sesión</em>. Se borra la sesión y se deshace lo que avanzaron tus pasos (estados, BPM limpio y días con el criterio cumplido). Vuelves a Practicar para empezar de nuevo.</li>
           <li><strong>Descartar al terminar:</strong> en la pantalla final, <em>Descartar esta sesión</em> hace lo mismo.</li>
-          <li><strong>Borrar una sesión pasada:</strong> en Registro → Sesiones, pulsa <em>Borrar</em> en su fila. Los pasos no cambian, porque las sesiones de después ya se apoyaron en ese avance.</li>
+          <li><strong>Borrar una sesión pasada:</strong> en Practicar → Registro → Sesiones, pulsa <em>Borrar</em> en su fila. Los pasos no cambian, porque las sesiones de después ya se apoyaron en ese avance.</li>
           <li><strong>Borrar una canción:</strong> ábrela, pulsa <em>Corregir</em> y después <em>Borrar la canción</em>.</li>
-          <li><strong>Empezar la F0 de cero:</strong> en Registro → Tus datos. Borra todas las sesiones y revisiones y devuelve el estado de cada paso a como estaba antes de la primera sesión. Las canciones se mantienen, pero se borra su registro. Lo que anotaste sobre cómo practicabas antes se mantiene, salvo que marques borrarlo.</li>
+          <li><strong>Empezar la F0 de cero:</strong> en Practicar → Registro → Tus datos. Borra todas las sesiones y revisiones y devuelve el estado de cada paso a como estaba antes de la primera sesión. Las canciones se mantienen, pero se borra su registro. Lo que anotaste sobre cómo practicabas antes se mantiene, salvo que marques borrarlo.</li>
           <li>Todo esto pide un segundo toque para confirmar y no se puede deshacer. En cada versión (página de Claude, web y local) se hace por separado, porque cada una guarda sus propios datos.</li>
         </ul>
       </div>
@@ -1045,7 +1047,7 @@ function planSession(mins, route, day){
     if (b.k === 'warm') blk.items.push(pseudo('Técnica suave y afinación', 'afinador', m, 'Púa alternada suave en una escala que ya sabes, a tempo cómodo. Después, afina las 6 cuerdas.'));
     else if (b.k === 'new') {
       if (nuevo) blk.items.push(entryFor(nuevo, m, newC.slice(1, 3).map(function(i){ return i.id; })));
-      else blk.items.push(pseudo('No hay nada nuevo en tu objetivo', 'ninguna', m, 'Agrega un paso pendiente en Objetivo, o usa este tiempo para repasar.'));
+      else blk.items.push(pseudo('No hay nada nuevo en tu objetivo', 'ninguna', m, 'Agrega un paso pendiente en Practicar → Objetivo, o usa este tiempo para repasar.'));
     } else if (b.k === 'rev') {
       var k = m <= 2 ? 1 : (m <= 4 ? 2 : 3); var chosen = []; var areas = {};
       due.forEach(function(it){ if (chosen.length < k && !areas[it.area]) { chosen.push(it); areas[it.area] = 1; } });
@@ -1718,11 +1720,16 @@ function critText(e){
 
 /* ---------- Vista: Hoy ---------- */
 function minsChoice(){ var m = State.settings.lastMinutes; return MINS.indexOf(m) >= 0 ? m : 20; }
+/* Practicar tiene tres partes: la sesión del día, el objetivo con sus pasos y el registro */
+function practNav(cur){
+  return el('nav', {class:'sub-nav', 'aria-label':'Partes de Practicar'}, [['hoy','Sesión'],['ruta','Objetivo'],['registro','Registro']].map(function(x){ return el('a', {href:'#' + x[0], 'aria-current': x[0] === cur ? 'page' : null}, x[1]); }));
+}
 function renderHoy(){
   var v = $('#v-hoy'); v.textContent = ''; document.body.classList.remove('running');
   if (!State.loaded) { v.append(el('div', {class:'card'}, el('h1', null, 'Sesión de hoy'), el('p', {class:'muted'}, 'Cargando tu objetivo y tu registro…'))); return; }
   if (Runner.s && Runner.done()) return renderEnd(v);
   if (Runner.s) return renderRun(v);
+  v.append(practNav('hoy'));
   var route = State.route;
   if (!route.items.length) {
     v.append(el('div', {class:'card'}, el('h1', null, 'Sesión de hoy'),
@@ -1873,7 +1880,7 @@ function renderEnd(v){
 /* ---------- Vista: Ruta ---------- */
 var confirmExample = false;
 function renderRuta(){
-  var v = $('#v-ruta'); v.textContent = ''; if (!State.loaded) return;
+  var v = $('#v-ruta'); v.textContent = ''; if (!State.loaded) return; v.append(practNav('ruta'));
   var r = State.route;
   var goal = el('input', {type:'text', 'aria-label':'Objetivo'}); goal.value = r.goal || '';
   goal.addEventListener('input', function(){ r.goal = goal.value; saveRouteSoon(); });
@@ -1967,7 +1974,7 @@ function bpmProgress(){
   return Object.keys(by).map(function(id){ var a = by[id].sort(function(p, q){ return p.d < q.d ? -1 : 1; }); var it = findItem(id); return {name: it ? it.name : id, first:a[0].b, last:a[a.length-1].b, n:a.length}; });
 }
 function renderRegistro(){
-  var v = $('#v-registro'); v.textContent = ''; if (!State.loaded) return;
+  var v = $('#v-registro'); v.textContent = ''; if (!State.loaded) return; v.append(practNav('registro'));
   var F = computeF0(), base = State.settings.baseline;
   var kpi = function(val, label){ return el('div', {class:'kpi'}, el('span', {class:'v'}, val), el('span', {class:'l'}, label)); };
   var crit = function(ok, text, pending){ return el('li', null, el('span', {class:'tag ' + (pending ? '' : (ok ? 'ok' : 'no'))}, pending ? 'pendiente' : (ok ? 'cumple' : 'no aún')), el('span', null, text)); };
@@ -1977,7 +1984,7 @@ function renderRegistro(){
   put(v,
     el('div', {class:'card'}, el('h1', null, 'Registro de la F0'),
       el('p', {class:'muted'}, F.start ? 'Desde el ' + fmtDate(F.start) + ' · ' + (F.dayN <= 14 ? 'día ' + F.dayN + ' de 14' : 'ventana de 14 días terminada') : 'Todavía no hay sesiones ni canciones tocadas. El registro se llena solo al usar el prototipo.'),
-      base ? el('p', {class:'small'}, 'Antes de la F0: ' + base.days + ' de 14 días practicados en 2 semanas.' + (base.how ? ' Cómo elegías: ' + base.how : '')) : el('p', {class:'small muted'}, 'Falta anotar cómo practicabas antes: se hace en Practicar.'),
+      base ? el('p', {class:'small'}, 'Antes de la F0: ' + base.days + ' de 14 días practicados en 2 semanas.' + (base.how ? ' Cómo elegías: ' + base.how : '')) : el('p', {class:'small muted'}, 'Falta anotar cómo practicabas antes: se hace en Practicar → Sesión.'),
       el('div', {class:'kpis'},
         kpi(F.days + ' / 14', 'Días con el prototipo, en cualquier modo'),
         kpi(F.daysPlay + ' · ' + F.daysPractice + ' · ' + F.daysBoth, 'Días con Tocar · con Practicar · con los dos'),
@@ -2075,7 +2082,7 @@ function resetAll(alsoBaseline){
   State.sessions.slice().forEach(deleteSession); State.reviews.slice().forEach(deleteReview);
   Song.close(); (State.songs || []).forEach(function(s){ s.days = {}; s.fixes = 0; s.nLines = countLines(s.lines); saveSong(s); });
   if (alsoBaseline && State.settings.baseline) { delete State.settings.baseline; saveSettings(); }
-  toast(first && !hadOld ? 'Registro borrado. Los pasos volvieron a como estaban al empezar.' : 'Registro borrado. Revisa los estados en Objetivo: algunas sesiones eran de antes de poder deshacer su avance.');
+  toast(first && !hadOld ? 'Registro borrado. Los pasos volvieron a como estaban al empezar.' : 'Registro borrado. Revisa los estados en Practicar → Objetivo: algunas sesiones eran de antes de poder deshacer su avance.');
   renderAll();
 }
 
@@ -2483,7 +2490,8 @@ function renderAll(){
   if (cv !== 'tocar') Song.close();
   document.body.classList.remove('running');
   VIEWS.forEach(function(x){ $('#v-' + x).hidden = x !== cv; });
-  document.querySelectorAll('#tabs a').forEach(function(a){ if (a.dataset.v === cv) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  var tab = (cv === 'ruta' || cv === 'registro') ? 'hoy' : cv; /* Objetivo y Registro viven dentro de Practicar */
+  document.querySelectorAll('#tabs a').forEach(function(a){ if (a.dataset.v === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (cv === 'hoy') renderHoy(); else if (cv === 'tocar') renderTocar(); else if (cv === 'ruta') renderRuta(); else if (cv === 'herramientas') renderHerr(); else if (cv === 'registro') renderRegistro();
 }
 function paintNotation(){ document.querySelectorAll('#notation button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.n === State.settings.notation ? 'true' : 'false'); }); }
