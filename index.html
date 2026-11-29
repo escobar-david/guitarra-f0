@@ -392,17 +392,18 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
       </div>
       <div class="card guide">
         <h2>Las herramientas</h2>
+        <p>Se usan dentro de la sesión, y también sueltas en la pestaña <strong>Herramientas</strong>, sin sesión ni objetivo.</p>
         <dl>
           <dt>Afinador</dt>
           <dd>Necesita el micrófono, así que funciona en la versión web y en la local, no en la página de Claude. Toca una cuerda al aire: en verde está afinada (±3 cents).</dd>
           <dt>Metrónomo</dt>
           <dd>Acento en el 1. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno.</dd>
           <dt>Acordes</dt>
-          <dd>Muestra los acordes del paso. Puedes agregar otros por nombre: La7, Am, F…</dd>
+          <dd>En la sesión muestra los acordes del paso. En la pestaña Herramientas muestra los tuyos, que quedan guardados. Puedes agregar varios de una vez por nombre: La7 Am F…</dd>
           <dt>Toca la nota</dt>
           <dd>Aparece una nota y una cuerda: búscala y tócala. Mide cuánto tardas, y la meta es menos de 2 segundos.</dd>
           <dt>Oído</dt>
-          <dd>Pulsa Nueva y escucha. Responde tocando en la guitarra, pulsa Mostrar y marca si acertaste. Hay dos ejercicios: el grado de una nota, o si el acorde es el I, el IV o el V.</dd>
+          <dd>Pulsa Nueva y escucha. Responde tocando en la guitarra, pulsa Mostrar y marca si acertaste. Hay dos ejercicios: el grado de una nota, o si el acorde es el I, el IV o el V. En la pestaña Herramientas eliges la tonalidad; en la sesión se usa la de tu objetivo.</dd>
           <dt>Audio y retos</dt>
           <dd>Carga una grabación tuya o una base (mp3 u otro audio). Marca A y B para repetir un tramo, y baja la velocidad si hace falta. <strong>Grabarte</strong> graba con el micrófono del dispositivo (en la versión web o la local, no en la página de Claude): pulsa <em>Grabar una toma</em>, toca, pulsa <em>Detener</em> y escúchate. Las tomas duran mientras la página esté abierta; para conservar una, pulsa <em>Guardar en el dispositivo</em>. El <strong>reto para improvisar</strong> es una regla que limita lo que tocas, como "usa solo 3 notas" o "deja 2 compases de silencio entre frases". Te saca de los patrones de siempre y te obliga a buscar ideas. Si un reto no te sirve, pide otro.</dd>
         </dl>
@@ -1330,12 +1331,15 @@ function chordSVG(key, shape){
   return svg;
 }
 var Chords = {
-  node:null, list:[], wrap:null,
-  set: function(keys){ this.list = keys.slice(); this.render(); },
+  node:null, list:[], wrap:null, free:false,
+  set: function(keys){ this.free = false; this.list = keys.slice(); this.render(); },
+  /* En Herramientas: tus acordes, guardados aparte de los de cada paso */
+  setFree: function(){ this.free = true; this.list = (State.settings.freeChords || []).slice(); this.render(); },
+  saveFree: function(){ if (this.free) { State.settings.freeChords = this.list.slice(); saveSettings(); } },
   build: function(){
     var self = this; this.node = el('div', {class:'tool', 'data-tool':'acordes'});
     var inp = el('input', {type:'text', placeholder:'Agregar acorde: La7, Am, F…', 'aria-label':'Agregar acorde'});
-    var addIt = function(){ var ks = chordList(inp.value); if (!ks.length) { toast('No reconozco ese acorde.'); return; } ks.forEach(function(k){ if (self.list.indexOf(k) < 0) self.list.push(k); }); inp.value = ''; self.render(); };
+    var addIt = function(){ var ks = chordList(inp.value); if (!ks.length) { toast('No reconozco ese acorde.'); return; } ks.forEach(function(k){ if (self.list.indexOf(k) < 0) self.list.push(k); }); inp.value = ''; self.saveFree(); self.render(); };
     inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addIt(); } });
     this.wrap = el('div', {class:'chords'});
     this.barre = chk(false, function(){ self.render(); });
@@ -1346,8 +1350,9 @@ var Chords = {
   },
   render: function(){
     if (!this.wrap) return; var self = this; this.wrap.textContent = '';
-    if (!this.list.length) { this.wrap.append(el('p', {class:'muted'}, 'Sin acordes para este paso. Agrega los que quieras ver.')); return; }
+    if (!this.list.length) { this.wrap.append(el('p', {class:'muted'}, this.free ? 'Escribe los acordes que quieras ver, por ejemplo La7 Re7 Mi7.' : 'Sin acordes para este paso. Agrega los que quieras ver.')); return; }
     this.list.forEach(function(k){ var sh = shapeFor(k); if (!sh) return; var shape = self.barre.checked && CHORDS_BARRE[k] ? CHORDS_BARRE[k] : sh.frets; self.wrap.append(chordSVG(k, shape)); });
+    this.wrap.append(el('div', {style:'flex-basis:100%'}, el('button', {class:'btn sm ghost', type:'button', onclick:function(){ self.list = []; self.saveFree(); self.render(); }}, 'Quitar todos')));
   }
 };
 
@@ -1406,7 +1411,14 @@ var Fret = {
 /* ---------- Oído ---------- */
 var Ear = {
   node:null, target:null, revealed:false, playing:false, listenFrom:0, log:null, scratch:{ok:0, total:0}, heard:false,
-  route: function(){ return State.route || emptyRoute(); },
+  /* En una sesión, la tonalidad y el ejercicio son los del objetivo; en Herramientas, los propios de la herramienta. */
+  free: function(){ return !(Runner.s && !Runner.done()); },
+  route: function(){
+    var r = State.route || emptyRoute(); if (!this.free()) return r;
+    if (!State.settings.earFree) State.settings.earFree = {tonic: r.tonic || 0, mode: r.mode || 'mayor', earMode: r.earMode || 'grado'};
+    return State.settings.earFree;
+  },
+  saveCfg: function(){ if (this.free()) saveSettings(); else if (State.route) saveRouteSoon(); },
   configure: function(log){ this.log = log || this.scratch; this.target = null; this.revealed = false; this.render(); },
   scale: function(){ return this.route().mode === 'menor' ? [0,2,3,5,7,8,10] : [0,2,4,5,7,9,11]; },
   play: function(fresh){
@@ -1444,7 +1456,7 @@ var Ear = {
   build: function(){ var self = this; this.node = el('div', {class:'tool', 'data-tool':'oido'}); Mic.listen(function(r){ self.onPitch(r); }); this.render(); return this.node; },
   render: function(){
     if (!this.node) return; var self = this, n = this.node, r = this.route(), L = this.log || this.scratch; n.textContent = '';
-    var modeSel = sel([['grado','Grado de una nota'],['acorde','Acorde: I, IV o V']], r.earMode || 'grado', function(v){ r.earMode = v; self.target = null; if (State.route) saveRouteSoon(); self.render(); }, {'aria-label':'Tipo de ejercicio', style:'width:auto'});
+    var modeSel = sel([['grado','Grado de una nota'],['acorde','Acorde: I, IV o V']], r.earMode || 'grado', function(v){ r.earMode = v; self.target = null; self.saveCfg(); self.render(); }, {'aria-label':'Tipo de ejercicio', style:'width:auto'});
     var ctl = el('div', {class:'ctl'},
       el('button', {class:'btn primary', type:'button', disabled:this.playing, onclick:function(){ self.play(true); }}, '▶ Nueva'),
       el('button', {class:'btn', type:'button', disabled:this.playing || !this.target, onclick:function(){ self.play(false); }}, '↺ Repetir'),
@@ -1456,7 +1468,10 @@ var Ear = {
       el('p', {class:'answer'}, this.revealed ? (this.heard ? 'Lo tocaste ✓ ' : '') + this.answerText() : (this.playing ? 'Escucha…' : (this.target ? 'Responde tocando y pulsa Mostrar.' : ''))),
       res,
       el('div', {class:'stats'}, el('span', null, 'Aciertos ', el('b', null, L.ok + ' de ' + L.total))),
-      el('p', {class:'small muted'}, 'La tonalidad se cambia en Objetivo.' + (MIC_OK ? ' Con el micrófono encendido, en "grado" la nota se marca sola cuando la tocas.' : '')));
+      this.free() ? el('div', {class:'row'},
+        el('label', {class:'f', style:'flex:1 1 120px'}, 'Tonalidad', sel(NOTES_ES.map(function(x, k){ return [k, noteName(k)]; }), r.tonic, function(x){ r.tonic = +x; self.target = null; self.saveCfg(); self.render(); })),
+        el('label', {class:'f', style:'flex:1 1 120px'}, 'Modo', sel([['mayor','Mayor'],['menor','Menor']], r.mode, function(x){ r.mode = x; self.target = null; self.saveCfg(); self.render(); }))) : null,
+      el('p', {class:'small muted'}, (this.free() ? '' : 'En la sesión, la tonalidad es la de tu objetivo.') + (MIC_OK ? ' Con el micrófono encendido, en "grado" la nota se marca sola cuando la tocas.' : '')));
   }
 };
 
@@ -1886,10 +1901,11 @@ function itemCard(it, i){
 /* ---------- Vista: Herramientas ---------- */
 function renderHerr(){
   var v = $('#v-herramientas'); v.textContent = '';
-  if (!Runner.s) { Metro.bind(null); Fret.configure(Fret.strings, null); Ear.configure(null); var all = []; (State.route && State.route.items || []).forEach(function(i){ chordList(i.chords).forEach(function(k){ if (all.indexOf(k) < 0) all.push(k); }); }); if (!Chords.list.length) Chords.set(all); }
+  var busy = Runner.s && !Runner.done();
+  if (!busy) { Metro.bind(null); Fret.configure(Fret.strings, null); Ear.configure(null); Chords.setFree(); }
   var g = el('div', {class:'grid2'});
   ['afinador','metro','acordes','diapason','oido','audio'].forEach(function(t){ Tools.mount(t, g); });
-  v.append(el('p', {class:'muted'}, Runner.s ? 'Tienes una sesión en curso: lo que hagas aquí con el metrónomo cuenta para el paso actual.' : 'Las herramientas sueltas. Lo que hagas aquí no entra al registro de la F0.'), g);
+  v.append(el('p', {class:'muted'}, busy ? 'Tienes una sesión en curso: lo que hagas aquí con el metrónomo cuenta para el paso actual.' : 'Para usar cuando quieras, sin sesión ni objetivo. Lo que hagas aquí no entra al registro de la F0.'), g);
 }
 
 /* ---------- Vista: Registro ---------- */
