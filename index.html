@@ -425,7 +425,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <dt>Metrónomo</dt>
           <dd>Acento en el 1. Compás de 3/4, 4/4 o 6/8; en 6/8 suenan 6 clics por compás, con acento en el 1 y el 4, y el tempo cuenta corcheas. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno.</dd>
           <dt>Acordes</dt>
-          <dd>En la sesión muestra los acordes del paso. En la pestaña Herramientas muestra los tuyos, que quedan guardados. Puedes agregar varios de una vez por nombre (La7 Am F…), o traer <em>los de mi objetivo</em> (los que anotaste en sus pasos) o los de la tonalidad de tu objetivo (en La mayor: La, Sim, Do#m, Re, Mi, Mi7 y Fa#m).</dd>
+          <dd>En la sesión muestra los acordes del paso. En la pestaña Herramientas muestra los tuyos, que quedan guardados. Puedes agregar varios de una vez por nombre (La7 Am F…), o traerlos desde tu objetivo de dos formas: <em>los que anotaste</em> en sus pasos (en el ejemplo del blues, La7, Re7 y Mi7), o <em>los de su tonalidad</em>, los que suelen usarse en esa tonalidad (en La mayor: La, Sim, Do#m, Re, Mi, Mi7 y Fa#m). Cada botón muestra cuáles trae.</dd>
           <dt>Toca la nota</dt>
           <dd>Aparece una nota y una cuerda: búscala y tócala. Mide cuánto tardas, y la meta es menos de 2 segundos.</dd>
           <dt>Oído</dt>
@@ -1384,9 +1384,15 @@ var Chords = {
     this.list.forEach(function(k){ var sh = shapeFor(k); if (!sh) return; var shape = self.barre.checked && CHORDS_BARRE[k] ? CHORDS_BARRE[k] : sh.frets; self.wrap.append(chordSVG(k, shape)); });
     var r = State.route, take = function(arr, what){ if (!arr.length) { toast('Tu objetivo no tiene acordes anotados en sus pasos.'); return; } self.list = arr; self.saveFree(); self.render(); toast('Acordes ' + what + '.'); };
     var row = el('div', {class:'row', style:'flex-basis:100%;gap:8px'});
-    if (this.free && r && r.items && r.items.length) row.append(
-      el('button', {class:'btn sm', type:'button', onclick:function(){ var all = []; r.items.forEach(function(i){ chordList(i.chords).forEach(function(k){ if (all.indexOf(k) < 0) all.push(k); }); }); take(all, 'de tu objetivo'); }}, 'Los de mi objetivo'),
-      el('button', {class:'btn sm', type:'button', onclick:function(){ take(keyChords(r.tonic || 0, r.mode === 'menor'), 'de ' + noteName(r.tonic || 0) + (r.mode === 'menor' ? ' menor' : ' mayor')); }}, 'Los de ' + noteName(r.tonic || 0) + (r.mode === 'menor' ? ' menor' : ' mayor') + ' (mi objetivo)'));
+    if (this.free && r && r.items && r.items.length) {
+      /* Dos formas de traer acordes desde el objetivo; cada botón muestra cuáles trae, para que se note la diferencia */
+      var mine = []; r.items.forEach(function(i){ chordList(i.chords).forEach(function(k){ if (mine.indexOf(k) < 0) mine.push(k); }); });
+      var keyName = noteName(r.tonic || 0) + (r.mode === 'menor' ? ' menor' : ' mayor'), inKey = keyChords(r.tonic || 0, r.mode === 'menor');
+      var peek = function(arr){ return arr.slice(0, 4).map(displayName).join(' ') + (arr.length > 4 ? '…' : ''); };
+      this.wrap.append(el('p', {class:'small muted', style:'flex-basis:100%;margin:4px 0 0'}, 'Traer desde tu objetivo:'));
+      if (mine.length) row.append(el('button', {class:'btn sm', type:'button', onclick:function(){ take(mine.slice(), 'que anotaste en tu objetivo'); }}, 'Los que anotaste: ' + peek(mine)));
+      row.append(el('button', {class:'btn sm', type:'button', onclick:function(){ take(inKey, 'de ' + keyName); }}, 'Los de su tonalidad, ' + keyName + ': ' + peek(inKey)));
+    }
     if (this.list.length) row.append(el('button', {class:'btn sm ghost', type:'button', onclick:function(){ self.list = []; self.saveFree(); self.render(); }}, 'Quitar todos'));
     if (row.childNodes.length) this.wrap.append(row);
   }
