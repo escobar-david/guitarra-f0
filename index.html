@@ -87,6 +87,10 @@ a{color:var(--accent)}
   .card{padding:16px}
   th,td{padding:6px 6px}
 }
+/* Teléfono angosto: las 5 pestañas se reparten el ancho para que se vean todas. */
+@media (max-width:420px){
+  .tabs a{flex:1 1 auto;text-align:center;padding:10px 2px;font-size:.8125rem}
+}
 /* Durante una sesión en el teléfono no hay cabecera: la pantalla es del bloque. */
 @media (max-width:700px){ body.running .top{display:none} body.running main{padding-top:10px} }
 body.running .app{padding-bottom:190px}
@@ -318,8 +322,8 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
     </div>
     <nav class="tabs" id="tabs">
       <a href="#tocar" data-v="tocar">Tocar</a>
-      <a href="#hoy" data-v="hoy">Hoy</a>
-      <a href="#ruta" data-v="ruta">Ruta</a>
+      <a href="#hoy" data-v="hoy">Practicar</a>
+      <a href="#ruta" data-v="ruta">Objetivo</a>
       <a href="#herramientas" data-v="herramientas">Herramientas</a>
       <a href="#registro" data-v="registro">Registro</a>
       <a href="#guia" data-v="guia">Guía</a>
@@ -327,7 +331,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
   </header>
   <main>
     <p class="hint" id="multi" hidden style="margin-bottom:16px">El prototipo está abierto en otra pestaña o ventana. Usa solo una y cierra las demás: si no, una puede volver a guardar lo que borraste en la otra.</p>
-    <section class="view" id="v-hoy"><div class="card"><h1>Sesión de hoy</h1><p class="muted">Cargando tu ruta y tu registro…</p></div></section>
+    <section class="view" id="v-hoy"><div class="card"><h1>Sesión de hoy</h1><p class="muted">Cargando tu objetivo y tu registro…</p></div></section>
     <section class="view" id="v-tocar" hidden></section>
     <section class="view" id="v-ruta" hidden></section>
     <section class="view" id="v-herramientas" hidden></section>
@@ -335,13 +339,13 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
     <section class="view" id="v-guia" hidden>
       <div class="card guide">
         <h1>Guía</h1>
-        <p class="muted">En el teléfono, esta guía se abre con el botón <strong>?</strong> de arriba. Cómo usar el prototipo durante las 2 semanas de la F0. Tiene dos formas de uso al mismo nivel: <strong>Tocar</strong> tus canciones y <strong>Practicar</strong> con la sesión de hoy (pestaña Hoy). Lo que hagas en cualquiera de las dos se anota solo en el Registro.</p>
+        <p class="muted">En el teléfono, esta guía se abre con el botón <strong>?</strong> de arriba. Cómo usar el prototipo durante las 2 semanas de la F0. Tiene dos formas de uso al mismo nivel: <strong>Tocar</strong> tus canciones y <strong>Practicar</strong> con la sesión del día (pestaña Practicar). Lo que hagas en cualquiera de las dos se anota solo en el Registro.</p>
         <h2>En 5 pasos</h2>
         <ol>
-          <li><strong>Anota tu línea base</strong> en Hoy: cuántos días practicaste en las últimas 2 semanas y cómo eliges qué practicar. Se hace una sola vez. Después queda visible en Hoy, junto a los días que llevas en la F0, y puedes editarla.</li>
+          <li><strong>Anota cómo practicabas antes</strong> en Practicar: cuántos días practicaste en las últimas 2 semanas y cómo eliges qué practicar. Se hace una sola vez. Después queda visible en Practicar, junto a los días que llevas en la F0, y puedes editarla.</li>
           <li><strong>Pega 3 o 4 canciones tuyas</strong> en Tocar, desde donde las sacas hoy.</li>
-          <li><strong>Revisa la Ruta.</strong> Trae el ejemplo del blues en La. Si tu objetivo es otro, cambia los ítems.</li>
-          <li><strong>Cada día</strong>, toca y practica como te nazca: abre una canción en Tocar, o en Hoy elige los minutos que tienes, pulsa Empezar y sigue los bloques.</li>
+          <li><strong>Revisa tu Objetivo.</strong> Trae un ejemplo: blues en La. Si tu objetivo es otro, cambia los pasos.</li>
+          <li><strong>Cada día</strong>, toca y practica como te nazca: abre una canción en Tocar, o en Practicar elige los minutos que tienes, pulsa Empezar y sigue los bloques.</li>
           <li><strong>Los días 7 y 14</strong>, haz la revisión semanal en Registro.</li>
         </ol>
       </div>
@@ -359,19 +363,19 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li>La pantalla no se apaga mientras la canción está abierta. Un día cuenta como día con Tocar si tuviste una canción abierta al menos 1 minuto.</li>
           <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
           <li><strong>Respaldo:</strong> en la versión web y en la local, tus canciones quedan solo en ese navegador, y si se borran sus datos se pierden. Al final de la lista de canciones, <em>Respaldar mis canciones</em> descarga un archivo con todas; guárdalo en Drive, en un correo o en el computador. Con <em>Recuperar desde un respaldo</em> eliges ese archivo, en el mismo teléfono o en otro: no se duplican y, si una cambió, queda la más reciente. En iPhone, agrega la página a la pantalla de inicio para que Safari no borre sus datos.</li>
-          <li>Todavía no están tu grabación de la canción con loops ni "practicar esta parte": llegan en el siguiente paso del prototipo.</li>
+          <li>Todavía no están tu grabación de la canción con loops ni "practicar esta parte": llegan en los próximos días.</li>
         </ul>
       </div>
       <div class="card guide">
         <h2>Durante la sesión</h2>
         <ul>
           <li>Ves un bloque a la vez, en una sola pantalla. La barra de colores de arriba muestra en cuál vas. En el teléfono, mientras dura la sesión, se esconden las pestañas.</li>
-          <li>Cada ítem dice qué tocar, el <strong>criterio</strong> (qué cuenta como logrado hoy) y cuánto tiempo le toca. Por qué está ahí se abre en <em>¿Por qué este bloque?</em></li>
+          <li>Cada paso dice qué tocar, el <strong>criterio</strong> (qué cuenta como logrado hoy) y cuánto tiempo le toca. Por qué está ahí se abre en <em>¿Por qué este bloque?</em></li>
           <li>El tiempo es una guía: al cumplirse suena un aviso, pero tú decides cuándo terminar.</li>
           <li><strong>La barra de abajo</strong> queda al alcance del pulgar. Cuando el bloque usa el metrónomo tiene <strong>✗ Fallo</strong>, <strong>▶ Clic</strong> y <strong>✓ Limpia</strong>. Siempre tiene <strong>Terminar</strong>, que pasa al siguiente, y <strong>Opciones</strong>.</li>
-          <li><strong>Opciones</strong> tiene <em>Otra opción</em> (cambia el ítem por otro equivalente de tu ruta), <em>Saltar</em> (lo deja sin hacer), <em>Abrir también</em> (otra herramienta en el mismo bloque, por ejemplo los acordes mientras usas el metrónomo), las teclas, las otras pestañas y <em>Reiniciar sesión</em>. Lo que cambias o saltas queda anotado: así se ve qué parte de la sesión no te sirve.</li>
-          <li><strong>Cumplido hoy</strong> se marca solo con el metrónomo y con Toca la nota, y puedes cambiarlo. Si cumples el criterio en 2 días distintos, el ítem pasa a dominado.</li>
-          <li>Si sales a otra pestaña, la sesión sigue abierta: vuelve a Hoy para retomarla.</li>
+          <li><strong>Opciones</strong> tiene <em>Otra opción</em> (cambia el paso por otro equivalente de tu objetivo), <em>Saltar</em> (lo deja sin hacer), <em>Abrir también</em> (otra herramienta en el mismo bloque, por ejemplo los acordes mientras usas el metrónomo), las teclas, las otras pestañas y <em>Reiniciar sesión</em>. Lo que cambias o saltas queda anotado: así se ve qué parte de la sesión no te sirve.</li>
+          <li><strong>Cumplido hoy</strong> se marca solo con el metrónomo y con Toca la nota, y puedes cambiarlo. Si cumples el criterio en 2 días distintos, el paso queda como dominado.</li>
+          <li>Si sales a otra pestaña, la sesión sigue abierta: vuelve a Practicar para retomarla.</li>
           <li>Al final eliges cómo te fue, con un toque, y si quieres escribes una nota.</li>
         </ul>
       </div>
@@ -381,7 +385,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li>Toca el fragmento una vez con el clic y marca <strong>✓ Limpia</strong> o <strong>✗ Fallo</strong>.</li>
           <li>Limpia es sin notas falsas, sin cortes y a tempo. Lo juzgas tú.</li>
           <li>Con 3 limpias seguidas, el tempo sube 4 %. Con cada fallo, baja 4 %. Si fallas 2 veces seguidas, aísla las 2 a 4 notas donde fallas y tócalas solas.</li>
-          <li>El primer tempo es el 85 % de tu último BPM limpio, o el 70 % del BPM meta si el ítem es nuevo.</li>
+          <li>El primer tempo es el 85 % de tu último BPM limpio, o el 70 % del BPM meta si el paso es nuevo.</li>
           <li><strong>BPM limpio del día</strong> es el tempo más alto con al menos 2 limpias. Es el número que muestra tu avance.</li>
           <li>Con esta regla terminas tocando limpio cerca de 8 de cada 10 veces: exigente, pero sin frustrarte.</li>
         </ul>
@@ -389,12 +393,12 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
       <div class="card guide">
         <h2>Las herramientas</h2>
         <dl>
-          <dt>Metrónomo</dt>
-          <dd>Acento en el 1. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno.</dd>
           <dt>Afinador</dt>
           <dd>Necesita el micrófono, así que funciona en la versión web y en la local, no en la página de Claude. Toca una cuerda al aire: en verde está afinada (±3 cents).</dd>
+          <dt>Metrónomo</dt>
+          <dd>Acento en el 1. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno.</dd>
           <dt>Acordes</dt>
-          <dd>Muestra los acordes del ítem. Puedes agregar otros por nombre: La7, Am, F…</dd>
+          <dd>Muestra los acordes del paso. Puedes agregar otros por nombre: La7, Am, F…</dd>
           <dt>Toca la nota</dt>
           <dd>Aparece una nota y una cuerda: búscala y tócala. Mide cuánto tardas, y la meta es menos de 2 segundos.</dd>
           <dt>Oído</dt>
@@ -404,11 +408,11 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
         </dl>
       </div>
       <div class="card guide">
-        <h2>La ruta</h2>
+        <h2>El objetivo y sus pasos</h2>
         <ul>
           <li>Es la lista de pasos de tu objetivo, en orden. Cambia el orden con ↑ y ↓.</li>
-          <li>Cada ítem pasa por cuatro estados: <strong>Pendiente</strong> → <strong>Aprendiendo</strong> (al practicarlo) → <strong>Consolidando</strong> (criterio cumplido un día) → <strong>Dominado</strong> (cumplido en 2 días distintos).</li>
-          <li>El bloque Nuevo toma el primer ítem en Aprendiendo o, si no hay, en Pendiente. El Repaso toma los que están en Consolidando o Dominado cuando les toca. Lo dominado vuelve a los 3, 7, 14 y 30 días.</li>
+          <li>Cada paso tiene cuatro estados: <strong>Pendiente</strong> → <strong>Aprendiendo</strong> (al practicarlo) → <strong>Consolidando</strong> (criterio cumplido un día) → <strong>Dominado</strong> (cumplido en 2 días distintos).</li>
+          <li>El bloque Algo nuevo toma el primer paso en Aprendiendo o, si no hay, en Pendiente. El Repaso toma los que están en Consolidando o Dominado cuando les toca. Lo dominado vuelve a los 3, 7, 14 y 30 días.</li>
           <li><strong>Herramienta</strong> es lo que se abre en el bloque. <strong>BPM meta</strong> fija el criterio con el metrónomo. <strong>Cuerdas</strong> es para Toca la nota.</li>
         </ul>
       </div>
@@ -423,11 +427,11 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
       <div class="card guide">
         <h2>Reiniciar y borrar</h2>
         <ul>
-          <li><strong>Reiniciar la sesión en curso:</strong> pulsa <em>Opciones</em> y después <em>Reiniciar sesión</em>. Se borra la sesión y se deshace lo que avanzó en la ruta (estados, BPM limpio y días con el criterio cumplido). Vuelves a Hoy para empezar de nuevo.</li>
+          <li><strong>Reiniciar la sesión en curso:</strong> pulsa <em>Opciones</em> y después <em>Reiniciar sesión</em>. Se borra la sesión y se deshace lo que avanzaron tus pasos (estados, BPM limpio y días con el criterio cumplido). Vuelves a Practicar para empezar de nuevo.</li>
           <li><strong>Descartar al terminar:</strong> en la pantalla final, <em>Descartar esta sesión</em> hace lo mismo.</li>
-          <li><strong>Borrar una sesión pasada:</strong> en Registro → Sesiones, pulsa <em>Borrar</em> en su fila. La ruta no cambia, porque las sesiones de después ya se apoyaron en ese avance.</li>
+          <li><strong>Borrar una sesión pasada:</strong> en Registro → Sesiones, pulsa <em>Borrar</em> en su fila. Los pasos no cambian, porque las sesiones de después ya se apoyaron en ese avance.</li>
           <li><strong>Borrar una canción:</strong> ábrela, pulsa <em>Corregir</em> y después <em>Borrar la canción</em>.</li>
-          <li><strong>Empezar la F0 de cero:</strong> en Registro → Tus datos. Borra todas las sesiones y revisiones y devuelve la ruta a como estaba antes de la primera sesión. Las canciones se mantienen, pero se borra su registro. La línea base se mantiene, salvo que marques borrarla.</li>
+          <li><strong>Empezar la F0 de cero:</strong> en Registro → Tus datos. Borra todas las sesiones y revisiones y devuelve el estado de cada paso a como estaba antes de la primera sesión. Las canciones se mantienen, pero se borra su registro. Lo que anotaste sobre cómo practicabas antes se mantiene, salvo que marques borrarlo.</li>
           <li>Todo esto pide un segundo toque para confirmar y no se puede deshacer. En cada versión (página de Claude, web y local) se hace por separado, porque cada una guarda sus propios datos.</li>
         </ul>
       </div>
@@ -462,7 +466,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><kbd>Espacio</kbd> enciende o apaga el clic.</li>
           <li><kbd>→</kbd> o <kbd>AvPág</kbd> marca una limpia (en Toca la nota, "Listo").</li>
           <li><kbd>←</kbd> o <kbd>RePág</kbd> marca un fallo.</li>
-          <li><kbd>N</kbd> termina el ítem.</li>
+          <li><kbd>N</kbd> termina el paso.</li>
           <li>Los pedales Bluetooth para pasar páginas suelen enviar AvPág y RePág, así que funcionan sin configurar nada.</li>
         </ul>
       </div>
@@ -487,10 +491,10 @@ var MINS = [5,10,15,20,30,45];
 var INTERVALS = [3,7,14,30];
 var TEMPLATE = [
   {k:'warm', n:'Calentamiento', m:[1,1,2,2,3,4], why:'Prepara las manos y afina: practicar desafinado entrena mal el oído.'},
-  {k:'new',  n:'Nuevo',         m:[0,4,5,6,9,12], why:'Lo nuevo va temprano, cuando tienes más atención. Se repite en bloque para adquirirlo.'},
+  {k:'new',  n:'Algo nuevo',    m:[0,4,5,6,9,12], why:'Lo nuevo va temprano, cuando tienes más atención. Se repite en bloque para adquirirlo.'},
   {k:'rev',  n:'Repaso',        m:[2,2,3,4,7,10], why:'Mezclar áreas distintas cuesta más y se retiene más (P3).'},
   {k:'ear',  n:'Oído',          m:[0,0,1,2,3,4], why:'Escuchar y responder tocando conecta el sonido con el diapasón (P8).'},
-  {k:'mus',  n:'Música',        m:[2,3,4,5,7,12], why:'Lo nuevo se usa en música real. Este bloque está en todas las sesiones (D1).'},
+  {k:'mus',  n:'Con música',    m:[2,3,4,5,7,12], why:'Lo nuevo se usa en música real. Este bloque está en todas las sesiones (D1).'},
   {k:'end',  n:'Cierre',        m:[0,0,0,1,1,3], why:'Una pregunta al final ayuda a ajustar la próxima sesión.'}
 ];
 var BLOCK = {}; TEMPLATE.forEach(function(b){ BLOCK[b.k] = b; });
@@ -945,7 +949,7 @@ var chains = {};
 function serial(key, fn){
   chains[key] = (chains[key] || Promise.resolve()).then(fn).catch(function(err){
     console.error(err);
-    toast(err && err.code === 'quota_exceeded' ? 'No hay espacio para guardar más datos.' : 'No se pudo guardar. Revisa la conexión y sigue: se guarda al terminar el próximo ítem.');
+    toast(err && err.code === 'quota_exceeded' ? 'No hay espacio para guardar más datos.' : 'No se pudo guardar. Revisa la conexión y sigue: se guarda al terminar el próximo paso.');
   });
   return chains[key];
 }
@@ -988,11 +992,11 @@ function mk(id, name, area, state, tool, meta, chords, strings, notes){
 }
 function exampleRoute(){
   return {
-    goal:'Improvisar sobre un blues en La con frases con sentido (ejemplo de 6.8)', tonic:9, mode:'mayor', earMode:'acorde',
+    goal:'Improvisar sobre un blues en La con frases con sentido', tonic:9, mode:'mayor', earMode:'acorde',
     items:[
       mk('r1','Shuffle','Ritmo','Pendiente','metro',80,'A7 D7 E7','','Con clic en 2 y 4.'),
       mk('r2','Forma del blues de 12 compases (oído y rasgueo)','Oído','Pendiente','acordes',null,'A7 D7 E7','','Reconocer de oído si estás en el I, el IV o el V.'),
-      mk('r3','Pentatónica posición 2 y conexión 1↔2','Escalas','Pendiente','metro',84,'','','En la sesión de ejemplo de 6.8, la escalera va de 72 a 84 BPM.'),
+      mk('r3','Pentatónica posición 2 y conexión 1↔2','Escalas','Pendiente','metro',84,'','','La escalera va de 72 a 84 BPM.'),
       mk('r4','Escala de blues (con la b5)','Escalas','Pendiente','metro',null,'','',''),
       mk('r5','Bending de 1 tono afinado','Técnica','Pendiente','afinador',null,'','','Contrólalo con el afinador.'),
       mk('r6','4 licks de blues en 2 posiciones','Improvisación','Pendiente','metro',null,'','',''),
@@ -1034,7 +1038,7 @@ function planSession(mins, route, day){
     if (b.k === 'warm') blk.items.push(pseudo('Técnica suave y afinación', 'afinador', m, 'Púa alternada suave en una escala que ya sabes, a tempo cómodo. Después, afina las 6 cuerdas.'));
     else if (b.k === 'new') {
       if (nuevo) blk.items.push(entryFor(nuevo, m, newC.slice(1, 3).map(function(i){ return i.id; })));
-      else blk.items.push(pseudo('No hay nada nuevo en la ruta', 'ninguna', m, 'Agrega un ítem pendiente en la Ruta, o usa este tiempo para repasar.'));
+      else blk.items.push(pseudo('No hay nada nuevo en tu objetivo', 'ninguna', m, 'Agrega un paso pendiente en Objetivo, o usa este tiempo para repasar.'));
     } else if (b.k === 'rev') {
       var k = m <= 2 ? 1 : (m <= 4 ? 2 : 3); var chosen = []; var areas = {};
       due.forEach(function(it){ if (chosen.length < k && !areas[it.area]) { chosen.push(it); areas[it.area] = 1; } });
@@ -1042,7 +1046,7 @@ function planSession(mins, route, day){
       if (!chosen.length) {
         var base = nuevo || sorted[0];
         if (base) { var e = entryFor(base, m, []); e.variation = true; e.detail = 'No hay nada vencido: haz una variación de lo que estás afianzando (otra posición, tonalidad o ritmo).'; blk.items.push(e); }
-        else blk.items.push(pseudo('Repaso libre', 'metro', m, 'Todavía no hay ítems para repasar: toca algo que ya sabes, a tempo cómodo.'));
+        else blk.items.push(pseudo('Repaso libre', 'metro', m, 'Todavía no hay pasos para repasar: toca algo que ya sabes, a tempo cómodo.'));
       } else {
         var per = Math.max(1, Math.round(m / chosen.length));
         var rest = sorted.filter(function(i){ return chosen.indexOf(i) < 0; }).map(function(i){ return i.id; });
@@ -1170,7 +1174,7 @@ var Metro = {
       var slider = el('input', {type:'range', min:'30', max:'240', value:String(self.bpm), 'aria-label':'Tempo en BPM'});
       slider.addEventListener('input', function(){ self.setBpm(+slider.value); });
       put(n,
-        el('div', {class:'tool-h'}, el('h3', null, 'Metrónomo'), el('span', {class:'muted small'}, self.entry ? 'Escalera de este ítem' : 'Práctica libre')),
+        el('div', {class:'tool-h'}, el('h3', null, 'Metrónomo'), el('span', {class:'muted small'}, self.entry ? 'Escalera de este paso' : 'Práctica libre')),
         el('div', {class:'bpm-row'},
           el('button', {class:'btn', type:'button', onclick:function(){ self.setBpm(self.bpm - 1); }, 'aria-label':'Bajar 1 BPM'}, '−'),
           el('span', {class:'bpm', 'aria-live':'polite'}, self.bpm),
@@ -1342,7 +1346,7 @@ var Chords = {
   },
   render: function(){
     if (!this.wrap) return; var self = this; this.wrap.textContent = '';
-    if (!this.list.length) { this.wrap.append(el('p', {class:'muted'}, 'Sin acordes para este ítem. Agrega los que quieras ver.')); return; }
+    if (!this.list.length) { this.wrap.append(el('p', {class:'muted'}, 'Sin acordes para este paso. Agrega los que quieras ver.')); return; }
     this.list.forEach(function(k){ var sh = shapeFor(k); if (!sh) return; var shape = self.barre.checked && CHORDS_BARRE[k] ? CHORDS_BARRE[k] : sh.frets; self.wrap.append(chordSVG(k, shape)); });
   }
 };
@@ -1452,7 +1456,7 @@ var Ear = {
       el('p', {class:'answer'}, this.revealed ? (this.heard ? 'Lo tocaste ✓ ' : '') + this.answerText() : (this.playing ? 'Escucha…' : (this.target ? 'Responde tocando y pulsa Mostrar.' : ''))),
       res,
       el('div', {class:'stats'}, el('span', null, 'Aciertos ', el('b', null, L.ok + ' de ' + L.total))),
-      el('p', {class:'small muted'}, 'La tonalidad se cambia en la Ruta.' + (MIC_OK ? ' Con el micrófono encendido, en "grado" la nota se marca sola cuando la tocas.' : '')));
+      el('p', {class:'small muted'}, 'La tonalidad se cambia en Objetivo.' + (MIC_OK ? ' Con el micrófono encendido, en "grado" la nota se marca sola cuando la tocas.' : '')));
   }
 };
 
@@ -1612,7 +1616,7 @@ var Runner = {
   tick: function(){
     var e = this.cur(); if (!e) return; var sec = this.elapsed(), t = document.getElementById('run-timer');
     if (t) t.firstChild.textContent = mmss(sec);
-    if (!this.timeUp && sec >= e.plannedMin * 60) { this.timeUp = true; chime(); if (t) t.classList.add('up'); toast('Tiempo del ítem cumplido. Termina cuando quieras.'); }
+    if (!this.timeUp && sec >= e.plannedMin * 60) { this.timeUp = true; chime(); if (t) t.classList.add('up'); toast('Tiempo del paso cumplido. Termina cuando quieras.'); }
   },
   autoCrit: function(e){
     if (e.critManual) return;
@@ -1638,7 +1642,7 @@ var Runner = {
     var e = this.cur(); if (!e) return; var s = this.s;
     var used = {}; s.blocks.forEach(function(b){ b.items.forEach(function(x){ if (x.ref) used[x.ref] = 1; }); });
     var nextId = (e.alts || []).filter(function(id){ return !used[id] && findItem(id); })[0];
-    if (!nextId) { toast('No hay otra opción equivalente en tu ruta para este bloque.'); return; }
+    if (!nextId) { toast('No hay otra opción equivalente en tu objetivo para este bloque.'); return; }
     var it = findItem(nextId), from = e.name, keepMin = e.plannedMin, alts = e.alts.filter(function(id){ return id !== nextId; });
     var n = entryFor(it, keepMin, alts); n.changed = true; n.changedFrom = from;
     s.blocks[this.bi].items[this.ii] = n; this.begin(); renderHoy();
@@ -1654,7 +1658,7 @@ var Runner = {
     var s = this.s; if (!s) return;
     if (s.routeBefore) { restoreProgress(s.routeBefore); saveRoute(); }
     this.teardown(); deleteSession(s); renderAll(); window.scrollTo(0, 0);
-    toast('Sesión borrada y avance en la ruta deshecho. Puedes empezar de nuevo.');
+    toast('Sesión borrada y avance de los pasos deshecho. Puedes empezar de nuevo.');
   }
 };
 function findItem(id){ return (State.route && State.route.items || []).find(function(i){ return i.id === id; }) || null; }
@@ -1679,15 +1683,14 @@ function critText(e){
 function minsChoice(){ var m = State.settings.lastMinutes; return MINS.indexOf(m) >= 0 ? m : 20; }
 function renderHoy(){
   var v = $('#v-hoy'); v.textContent = ''; document.body.classList.remove('running');
-  if (!State.loaded) { v.append(el('div', {class:'card'}, el('h1', null, 'Sesión de hoy'), el('p', {class:'muted'}, 'Cargando tu ruta y tu registro…'))); return; }
+  if (!State.loaded) { v.append(el('div', {class:'card'}, el('h1', null, 'Sesión de hoy'), el('p', {class:'muted'}, 'Cargando tu objetivo y tu registro…'))); return; }
   if (Runner.s && Runner.done()) return renderEnd(v);
   if (Runner.s) return renderRun(v);
-  v.append(tocarDoor());
   var route = State.route;
   if (!route.items.length) {
     v.append(el('div', {class:'card'}, el('h1', null, 'Sesión de hoy'),
-      el('p', null, 'La sesión se arma con los ítems de tu ruta. Todavía no hay ninguno.'),
-      el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ State.route = exampleRoute(); saveRoute(); renderAll(); }}, 'Cargar el ejemplo del blues (6.8)'), el('a', {class:'btn', href:'#ruta'}, 'Escribir mi ruta'), el('a', {class:'btn ghost', href:'#guia'}, 'Ver la guía'))));
+      el('p', null, 'La sesión se arma con los pasos de tu objetivo. Todavía no hay ninguno.'),
+      el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ State.route = exampleRoute(); saveRoute(); renderAll(); }}, 'Cargar un ejemplo: blues'), el('a', {class:'btn', href:'#ruta'}, 'Escribir mi objetivo'), el('a', {class:'btn ghost', href:'#guia'}, 'Ver la guía'))));
     return;
   }
   var mins = minsChoice(), plan = planSession(mins, route, today());
@@ -1703,7 +1706,7 @@ function renderHoy(){
     el('div', {class:'row', style:'justify-content:space-between'}, el('h1', null, 'Sesión de hoy'), el('span', {class:'muted'}, dayLabel())),
     el('p', {class:'muted'}, '¿Cuántos minutos tienes?'), seg, list,
     el('button', {class:'btn primary xl', type:'button', onclick:function(){ Runner.start(mins); }}, todays ? 'Empezar otra sesión' : 'Empezar'),
-    el('p', {class:'small muted'}, 'Siempre hay música. Como mucho un ítem nuevo. El repaso mezcla áreas y elige lo que vence primero.'),
+    el('p', {class:'small muted'}, 'Siempre hay música. Como mucho un paso nuevo. El repaso mezcla áreas y elige lo que vence primero.'),
     el('p', {class:'small'}, el('a', {href:'#guia'}, '¿Primera vez? Lee la guía'), ': qué hace cada botón, cómo funciona la escalera de tempo y qué es un reto para improvisar.')));
   v.append(State.settings.baseline && !editingBase ? baselineSummary() : baselineCard());
 }
@@ -1711,7 +1714,7 @@ var editingBase = false;
 function baselineSummary(){
   var b = State.settings.baseline, F = computeF0();
   return el('div', {class:'card'},
-    el('div', {class:'row', style:'justify-content:space-between'}, el('h2', null, 'Tu línea base'), el('button', {class:'btn sm ghost', type:'button', onclick:function(){ editingBase = true; renderHoy(); }}, 'Editar')),
+    el('div', {class:'row', style:'justify-content:space-between'}, el('h2', null, 'Cómo practicabas antes'), el('button', {class:'btn sm ghost', type:'button', onclick:function(){ editingBase = true; renderHoy(); }}, 'Editar')),
     el('p', null, 'Antes de la F0 practicaste ', el('strong', null, b.days + ' de 14 días'), ' en 2 semanas.'),
     b.how ? el('p', null, el('span', {class:'muted'}, 'Cómo elegías qué practicar: '), b.how) : null,
     F.start ? el('p', null, 'En la F0 llevas ', el('strong', null, F.days + (F.days === 1 ? ' día' : ' días') + ' practicados'), ' de ' + Math.min(F.dayN, 14) + (Math.min(F.dayN, 14) === 1 ? ' día' : ' días') + ' transcurridos.') : null,
@@ -1726,15 +1729,15 @@ function baselineCard(){
   var how = el('textarea', {'aria-label':'Cómo eliges qué practicar'});
   var prev = State.settings.baseline;
   if (prev) { days.value = prev.days; how.value = prev.how || ''; }
-  return el('div', {class:'card'}, el('h2', null, prev ? 'Editar tu línea base' : 'Antes de empezar la F0'), el('p', {class:'muted'}, 'La línea base permite comparar al final. Se anota una sola vez, antes de la primera sesión.'),
+  return el('div', {class:'card'}, el('h2', null, prev ? 'Editar cómo practicabas antes' : 'Cómo practicabas antes'), el('p', {class:'muted'}, 'Sirve para comparar al terminar los 14 días. Se anota una sola vez, mejor en la primera semana.'),
     el('label', {class:'f'}, '¿Cuántos días practicaste en las últimas 2 semanas?', days),
     el('label', {class:'f'}, '¿Cómo eliges hoy qué practicar?', how),
     el('div', {class:'row'},
       el('button', {class:'btn primary', type:'button', onclick:function(){
         var n = Number(days.value);
         if (days.value === '' || !(n >= 0 && n <= 14)) { toast('Anota un número de días entre 0 y 14.'); return; }
-        State.settings.baseline = {days:Math.round(n), how:how.value.trim(), at: prev ? prev.at : today()}; editingBase = false; saveSettings(); toast('Línea base guardada.'); renderHoy();
-      }}, 'Guardar línea base'),
+        State.settings.baseline = {days:Math.round(n), how:how.value.trim(), at: prev ? prev.at : today()}; editingBase = false; saveSettings(); toast('Guardado.'); renderHoy();
+      }}, 'Guardar'),
       prev ? el('button', {class:'btn ghost', type:'button', onclick:function(){ editingBase = false; renderHoy(); }}, 'Cancelar') : null));
 }
 function renderRun(v){
@@ -1751,7 +1754,7 @@ function renderRun(v){
   }
   /* Arriba solo lo que hay que leer mientras se toca: qué, cómo y el criterio. El porqué se abre si lo pides. */
   var main = el('div', {class:'card run-main'},
-    el('div', {class:'run-top'}, el('span', {class:'chip', 'data-k':b.k}, def.n), el('span', {class:'small muted'}, (R.bi + 1) + ' de ' + s.blocks.length + (b.items.length > 1 ? ' · ítem ' + (R.ii + 1) + '/' + b.items.length : '')), timer),
+    el('div', {class:'run-top'}, el('span', {class:'chip', 'data-k':b.k}, def.n), el('span', {class:'small muted'}, (R.bi + 1) + ' de ' + s.blocks.length + (b.items.length > 1 ? ' · paso ' + (R.ii + 1) + '/' + b.items.length : '')), timer),
     el('h2', {class:'run-item'}, e.name),
     e.changedFrom ? el('p', {class:'small muted'}, 'Cambiado desde: ' + e.changedFrom) : null,
     e.detail ? el('p', {class:'run-detail'}, e.detail) : null,
@@ -1762,7 +1765,7 @@ function renderRun(v){
   if (e.tool === 'cierre') slot.append(cierreCard());
   else if (e.tool !== 'ninguna') Tools.mount(e.tool, slot);
   R.extras.forEach(function(t){ Tools.mount(t, slot); });
-  if (!slot.childNodes.length) slot.append(el('div', {class:'tool'}, el('p', {class:'muted'}, 'Este ítem no tiene herramienta. Puedes abrir una en Opciones.')));
+  if (!slot.childNodes.length) slot.append(el('div', {class:'tool'}, el('p', {class:'muted'}, 'Este paso no tiene herramienta. Puedes abrir una en Opciones.')));
   v.append(bar, el('div', {class:'run-grid'}, main, slot), runBar(e));
 }
 /* Barra fija de abajo: con el metrónomo, ✗ Fallo · Clic · ✓ Limpia; siempre, Opciones y Terminar. Opciones abre lo demás encima. */
@@ -1779,14 +1782,14 @@ function runBar(e){
     bb.append(el('div', {class:'run-sheet', role:'dialog', 'aria-label':'Opciones del bloque'},
       el('div', {class:'row'},
         (e.alts && e.alts.length) ? el('button', {class:'btn', type:'button', onclick:function(){ R.menu = false; R.swap(); }}, 'Otra opción') : null,
-        el('button', {class:'btn', type:'button', onclick:function(){ R.menu = false; R.finish(true); }}, 'Saltar este ítem')),
-      (e.alts && e.alts.length) ? el('p', {class:'small muted'}, 'Otra opción cambia el ítem por uno equivalente de tu ruta. Saltar lo deja sin hacer. Los dos quedan anotados.') : el('p', {class:'small muted'}, 'Saltar deja el ítem sin hacer y queda anotado.'),
+        el('button', {class:'btn', type:'button', onclick:function(){ R.menu = false; R.finish(true); }}, 'Saltar este paso')),
+      (e.alts && e.alts.length) ? el('p', {class:'small muted'}, 'Otra opción cambia el paso por uno equivalente de tu objetivo. Saltar lo deja sin hacer. Los dos quedan anotados.') : el('p', {class:'small muted'}, 'Saltar deja el paso sin hacer y queda anotado.'),
       el('h3', null, 'Abrir también'), also,
       el('h3', null, 'Teclado y pedal'),
-      el('p', {class:'small'}, 'Espacio: clic · → o AvPág: limpia · ← o RePág: fallo · N: terminar el ítem.'),
+      el('p', {class:'small'}, 'Espacio: clic · → o AvPág: limpia · ← o RePág: fallo · N: terminar el paso.'),
       el('h3', null, 'Ir a otra pestaña'),
-      el('div', {class:'row'}, ['tocar','ruta','herramientas','registro','guia'].map(function(t){ return el('a', {class:'btn sm ghost', href:'#' + t}, {tocar:'Tocar', ruta:'Ruta', herramientas:'Herramientas', registro:'Registro', guia:'Guía'}[t]); })),
-      el('p', {class:'small muted'}, 'La sesión sigue abierta: vuelve a Hoy para retomarla.'),
+      el('div', {class:'row'}, ['tocar','ruta','herramientas','registro','guia'].map(function(t){ return el('a', {class:'btn sm ghost', href:'#' + t}, {tocar:'Tocar', ruta:'Objetivo', herramientas:'Herramientas', registro:'Registro', guia:'Guía'}[t]); })),
+      el('p', {class:'small muted'}, 'La sesión sigue abierta: vuelve a Practicar para retomarla.'),
       el('div', {class:'row', style:'justify-content:space-between'}, confirmBtn('Reiniciar sesión', '¿Reiniciar? Se borra esta sesión', function(){ R.menu = false; R.restart(); }, 'sm ghost'),
         el('button', {class:'btn sm', type:'button', onclick:function(){ R.menu = false; renderHoy(); }}, 'Cerrar'))));
   }
@@ -1823,7 +1826,7 @@ function renderEnd(v){
   var note = el('textarea', {'aria-label':'Nota de la sesión', placeholder:'Qué sobró, qué faltó…'}); note.value = s.note || '';
   note.addEventListener('input', function(){ s.note = note.value; });
   v.append(el('div', {class:'card'}, el('h1', null, 'Sesión terminada'),
-    el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Ítem'), el('th', null, 'Qué pasó'), el('th', {class:'n'}, 'BPM · limpias'), el('th', {class:'n end-time'}, 'Tiempo'))), el('tbody', null, rows))),
+    el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Paso'), el('th', null, 'Qué pasó'), el('th', {class:'n'}, 'BPM · limpias'), el('th', {class:'n end-time'}, 'Tiempo'))), el('tbody', null, rows))),
     el('h3', null, '¿Cómo te fue?'), feelButtons(function(){ renderHoy(); }), el('label', {class:'f'}, 'Nota (opcional)', note),
     el('div', {class:'ctl'},
       el('button', {class:'btn primary xl', type:'button', onclick:function(){ if (!s.howItWent) { toast('Elige cómo te fue: es un toque.'); return; } Runner.close(); toast('Sesión guardada.'); }}, 'Guardar sesión'),
@@ -1840,10 +1843,10 @@ function renderRuta(){
   var list = el('div', {class:'items'});
   r.items.forEach(function(it, i){ list.append(itemCard(it, i)); });
   var exBtn = el('button', {class:'btn', type:'button', onclick:function(){
-    if (r.items.length && !confirmExample) { confirmExample = true; exBtn.textContent = 'Reemplaza tu ruta actual. ¿Seguro?'; exBtn.classList.add('bad'); setTimeout(function(){ confirmExample = false; renderRuta(); }, 5000); return; }
-    confirmExample = false; State.route = exampleRoute(); saveRoute(); renderAll(); toast('Ruta de ejemplo cargada.');
-  }}, 'Cargar el ejemplo del blues (6.8)');
-  v.append(el('div', {class:'card'}, el('h1', null, 'Ruta'),
+    if (r.items.length && !confirmExample) { confirmExample = true; exBtn.textContent = 'Reemplaza tu objetivo actual. ¿Seguro?'; exBtn.classList.add('bad'); setTimeout(function(){ confirmExample = false; renderRuta(); }, 5000); return; }
+    confirmExample = false; State.route = exampleRoute(); saveRoute(); renderAll(); toast('Ejemplo cargado.');
+  }}, 'Cargar un ejemplo: blues');
+  v.append(el('div', {class:'card'}, el('h1', null, 'Objetivo'),
     el('p', {class:'muted'}, 'Los pasos de tu objetivo, en orden. El planificador toma el primero en "Aprendiendo" o "Pendiente" como nuevo, y repasa lo que está en "Consolidando" o "Dominado" cuando vence (a 3, 7, 14 y 30 días).'),
     el('label', {class:'f'}, 'Objetivo', goal),
     el('div', {class:'it-g'},
@@ -1851,10 +1854,10 @@ function renderRuta(){
       el('label', {class:'f'}, 'Modo', sel([['mayor','Mayor'],['menor','Menor']], r.mode, function(x){ r.mode = x; saveRouteSoon(); Ear.render(); })),
       el('label', {class:'f'}, 'Ejercicio de oído', sel([['grado','Grado de una nota'],['acorde','Acorde: I, IV o V']], r.earMode || 'grado', function(x){ r.earMode = x; saveRouteSoon(); Ear.render(); })))),
     list,
-    el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ r.items.push(mk(uid('i'), 'Nuevo ítem', 'Escalas', 'Pendiente', 'metro', null, '', '', '')); saveRoute(); renderRuta(); }}, 'Agregar ítem'), exBtn));
+    el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ r.items.push(mk(uid('i'), 'Nuevo paso', 'Escalas', 'Pendiente', 'metro', null, '', '', '')); saveRoute(); renderRuta(); }}, 'Agregar paso'), exBtn));
 }
 function itemCard(it, i){
-  var r = State.route, name = el('input', {type:'text', 'aria-label':'Nombre del ítem'}); name.value = it.name;
+  var r = State.route, name = el('input', {type:'text', 'aria-label':'Nombre del paso'}); name.value = it.name;
   name.addEventListener('input', function(){ it.name = name.value; saveRouteSoon(); });
   var num = function(val, on){ var x = el('input', {type:'number', min:'20', max:'300', inputmode:'numeric'}); x.value = val == null ? '' : val; x.addEventListener('input', function(){ on(x.value === '' ? null : +x.value); saveRouteSoon(); }); return x; };
   var txt = function(val, ph, on){ var x = el('input', {type:'text', placeholder:ph}); x.value = val || ''; x.addEventListener('input', function(){ on(x.value); saveRouteSoon(); }); return x; };
@@ -1885,8 +1888,8 @@ function renderHerr(){
   var v = $('#v-herramientas'); v.textContent = '';
   if (!Runner.s) { Metro.bind(null); Fret.configure(Fret.strings, null); Ear.configure(null); var all = []; (State.route && State.route.items || []).forEach(function(i){ chordList(i.chords).forEach(function(k){ if (all.indexOf(k) < 0) all.push(k); }); }); if (!Chords.list.length) Chords.set(all); }
   var g = el('div', {class:'grid2'});
-  ['metro','afinador','acordes','diapason','oido','audio'].forEach(function(t){ Tools.mount(t, g); });
-  v.append(el('p', {class:'muted'}, Runner.s ? 'Tienes una sesión en curso: lo que hagas aquí con el metrónomo cuenta para el ítem actual.' : 'Las herramientas sueltas. Lo que hagas aquí no entra al registro de la F0.'), g);
+  ['afinador','metro','acordes','diapason','oido','audio'].forEach(function(t){ Tools.mount(t, g); });
+  v.append(el('p', {class:'muted'}, Runner.s ? 'Tienes una sesión en curso: lo que hagas aquí con el metrónomo cuenta para el paso actual.' : 'Las herramientas sueltas. Lo que hagas aquí no entra al registro de la F0.'), g);
 }
 
 /* ---------- Vista: Registro ---------- */
@@ -1936,18 +1939,18 @@ function renderRegistro(){
   put(v,
     el('div', {class:'card'}, el('h1', null, 'Registro de la F0'),
       el('p', {class:'muted'}, F.start ? 'Desde el ' + fmtDate(F.start) + ' · ' + (F.dayN <= 14 ? 'día ' + F.dayN + ' de 14' : 'ventana de 14 días terminada') : 'Todavía no hay sesiones ni canciones tocadas. El registro se llena solo al usar el prototipo.'),
-      base ? el('p', {class:'small'}, 'Línea base: ' + base.days + ' de 14 días en las 2 semanas previas.' + (base.how ? ' Cómo elegías: ' + base.how : '')) : el('p', {class:'small muted'}, 'Sin línea base: anótala en Hoy.'),
+      base ? el('p', {class:'small'}, 'Antes de la F0: ' + base.days + ' de 14 días practicados en 2 semanas.' + (base.how ? ' Cómo elegías: ' + base.how : '')) : el('p', {class:'small muted'}, 'Falta anotar cómo practicabas antes: se hace en Practicar.'),
       el('div', {class:'kpis'},
         kpi(F.days + ' / 14', 'Días con el prototipo, en cualquier modo'),
         kpi(F.daysPlay + ' · ' + F.daysPractice + ' · ' + F.daysBoth, 'Días con Tocar · con Practicar · con los dos'),
         kpi(pct(F.fixRate), 'Líneas corregidas (' + F.nFix + ' de ' + F.nLinesSongs + ', ' + F.songs + (F.songs === 1 ? ' canción)' : ' canciones)')),
-        kpi(pct(F.changeRate), '"Otra opción" (' + F.nItems + ' ítems)'),
+        kpi(pct(F.changeRate), '"Otra opción" (' + F.nItems + ' pasos)'),
         kpi(pct(F.cleanRate), 'Limpias en Nuevo (' + F.nReps + ' rep.)'),
         kpi(F.ttp == null ? '—' : Math.round(F.ttp) + ' s', 'De abrir a tocar (mediana)'),
         kpi(F.fretMed == null ? '—' : (F.fretMed / 1000).toFixed(1).replace('.', ',') + ' s', 'Toca la nota: mediana (' + F.nFret + ')'),
         kpi(pct(F.earRate), 'Oído: aciertos (' + F.nEar + ')'),
         kpi(F.detTotal ? Math.round(Math.max(0, F.detOk) / F.detTotal * 100) + ' %' : '—', 'Detección bien (' + F.detTotal + ' notas con micrófono)'))),
-    el('div', {class:'card'}, el('h2', null, 'Criterio para pasar al stack'),
+    el('div', {class:'card'}, el('h2', null, '¿Se cumple la F0?'),
       el('ul', {class:'crit'},
         crit(F.days >= 8, 'Al menos 8 de 14 días, en cualquiera de los dos modos', !F.start),
         crit(F.fixRate != null && F.fixRate < 0.1, 'Las canciones pegadas se leen bien: menos de 1 de cada 10 líneas corregidas', F.fixRate == null),
@@ -1955,15 +1958,15 @@ function renderRegistro(){
         crit(F.cleanRate != null && F.cleanRate >= 0.7 && F.cleanRate <= 0.85, 'En Nuevo, entre 70 y 85 % de repeticiones limpias', F.cleanRate == null),
         crit(F.detTotal >= 20, 'Resultado de la detección en la acústica (20 notas o más, en la versión web o local)', F.detTotal === 0)),
       el('p', {class:'small muted'}, 'Son valores iniciales. Si algo no se cumple, la tabla de bloques y las notas dicen si falló la sesión, las reglas o las herramientas.')),
-    el('div', {class:'card'}, el('h2', null, 'Bloques: plan contra realidad'),
+    el('div', {class:'card'}, el('h2', null, 'Minutos planeados y reales'),
       el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Bloque'), el('th', {class:'n'}, 'Hechos'), el('th', {class:'n'}, 'Cambiados'), el('th', {class:'n'}, 'Saltados'), el('th', {class:'n'}, '% fuera'), el('th', {class:'n'}, 'Min plan'), el('th', {class:'n'}, 'Min reales'))), el('tbody', null, blockRows)))),
-    prog.length ? el('div', {class:'card'}, el('h2', null, 'BPM limpio por ítem'),
-      el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Ítem'), el('th', {class:'n'}, 'Primero'), el('th', {class:'n'}, 'Último'), el('th', {class:'n'}, 'Días'))), el('tbody', null, prog.map(function(p){ return el('tr', null, el('td', null, p.name), el('td', {class:'n'}, p.first), el('td', {class:'n'}, p.last), el('td', {class:'n'}, p.n)); }))))) : null,
+    prog.length ? el('div', {class:'card'}, el('h2', null, 'BPM limpio de cada paso'),
+      el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Paso'), el('th', {class:'n'}, 'Primero'), el('th', {class:'n'}, 'Último'), el('th', {class:'n'}, 'Días'))), el('tbody', null, prog.map(function(p){ return el('tr', null, el('td', null, p.name), el('td', {class:'n'}, p.first), el('td', {class:'n'}, p.last), el('td', {class:'n'}, p.n)); }))))) : null,
     reviewCard(F),
     el('div', {class:'card'}, el('h2', null, 'Sesiones'),
-      sess.length ? el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Fecha'), el('th', {class:'n'}, 'Min'), el('th', {class:'n'}, 'Ítems hechos'), el('th', null, 'Cómo te fue'), el('th', null, 'Nota'), el('th', null, ''))),
+      sess.length ? el('div', {class:'tw'}, el('table', null, el('thead', null, el('tr', null, el('th', null, 'Fecha'), el('th', {class:'n'}, 'Min'), el('th', {class:'n'}, 'Pasos hechos'), el('th', null, 'Cómo te fue'), el('th', null, 'Nota'), el('th', null, ''))),
         el('tbody', null, sess.map(function(s){ var all = [], ok = 0; s.blocks.forEach(function(b){ b.items.forEach(function(e){ all.push(e); if (e.result === 'Hecho' || e.result === 'Cambiado') ok++; }); }); return el('tr', null, el('td', null, fmtDate(s.date) + (s.finished ? '' : ' (abierta)')), el('td', {class:'n'}, s.minutes), el('td', {class:'n'}, ok + '/' + all.length), el('td', null, s.howItWent || '—'), el('td', null, s.note || ''),
-          el('td', null, confirmBtn('Borrar', '¿Borrar?', function(){ if (Runner.s && Runner.s.id === s.id) { Runner.restart(); return; } deleteSession(s); toast('Sesión borrada. La ruta no cambia.'); renderRegistro(); }, 'sm ghost'))); })))) : el('p', {class:'muted'}, 'Sin sesiones todavía.')),
+          el('td', null, confirmBtn('Borrar', '¿Borrar?', function(){ if (Runner.s && Runner.s.id === s.id) { Runner.restart(); return; } deleteSession(s); toast('Sesión borrada. Los pasos no cambian.'); renderRegistro(); }, 'sm ghost'))); })))) : el('p', {class:'muted'}, 'Sin sesiones todavía.')),
     dataCard());
 }
 function reviewCard(F){
@@ -2018,10 +2021,10 @@ function dataCard(){
   return el('div', {class:'card'}, el('h2', null, 'Tus datos'),
     el('p', {class:'small muted'}, Store.mode === 'db' ? 'Se guardan en esta página de Claude: los ves desde el teléfono y el computador, y Claude puede leerlos para analizar la F0.' : 'Se guardan en este navegador. Descarga el registro e impórtalo en la página de Claude para tener todo junto.'),
     el('div', {class:'row'}, exp), out,
-    el('label', {class:'f'}, 'Importar un registro de la otra versión', file), el('label', {class:'check small'}, repl, 'Reemplazar también la ruta con la del archivo'),
+    el('label', {class:'f'}, 'Importar un registro de la otra versión', file), el('label', {class:'check small'}, repl, 'Reemplazar también el objetivo y sus pasos con los del archivo'),
     el('h3', null, 'Empezar la F0 de cero'),
-    el('p', {class:'small muted'}, 'Borra todas las sesiones y revisiones, y devuelve la ruta a como estaba antes de la primera sesión. Los ítems y sus nombres se mantienen. Las canciones también se mantienen, pero se borra su registro (días tocados y líneas corregidas). No se puede deshacer.'),
-    el('label', {class:'check small'}, resetBase, 'Borrar también la línea base'),
+    el('p', {class:'small muted'}, 'Borra todas las sesiones y revisiones, y devuelve el estado de cada paso a como estaba antes de la primera sesión. Los pasos y sus nombres se mantienen. Las canciones también se mantienen, pero se borra su registro (días tocados y líneas corregidas). No se puede deshacer.'),
+    el('label', {class:'check small'}, resetBase, 'Borrar también cómo practicabas antes'),
     el('div', {class:'row'}, confirmBtn('Empezar de cero', '¿Seguro? Se borra todo el registro', function(){ resetAll(resetBase.checked); }, 'sm')));
 }
 function resetAll(alsoBaseline){
@@ -2034,7 +2037,7 @@ function resetAll(alsoBaseline){
   State.sessions.slice().forEach(deleteSession); State.reviews.slice().forEach(deleteReview);
   Song.close(); (State.songs || []).forEach(function(s){ s.days = {}; s.fixes = 0; s.nLines = countLines(s.lines); saveSong(s); });
   if (alsoBaseline && State.settings.baseline) { delete State.settings.baseline; saveSettings(); }
-  toast(first && !hadOld ? 'Registro borrado. La ruta volvió a como estaba al empezar.' : 'Registro borrado. Revisa los estados en la Ruta: algunas sesiones eran de antes de poder deshacer su avance.');
+  toast(first && !hadOld ? 'Registro borrado. Los pasos volvieron a como estaban al empezar.' : 'Registro borrado. Revisa los estados en Objetivo: algunas sesiones eran de antes de poder deshacer su avance.');
   renderAll();
 }
 
@@ -2151,7 +2154,7 @@ function renderLibrary(v){
   var meta = function(s){ var k = songKey(s); return [s.artist, k ? 'tono ' + keyLabel(k, s.transpose || 0) : '', s.capo ? 'cejilla ' + s.capo : ''].filter(Boolean).join(' · '); };
   put(v,
     el('div', {class:'card'}, el('h1', null, 'Tocar'),
-      el('p', {class:'muted'}, 'Tus canciones, con cada acorde sobre su sílaba. Pegas un cifrado y ya lo estás tocando: sin bloques ni ruta.'),
+      el('p', {class:'muted'}, 'Tus canciones, con cada acorde sobre su sílaba. Pegas un cifrado y ya lo estás tocando: sin bloques ni objetivo.'),
       el('div', {class:'row'}, el('a', {class:'btn primary xl', href:'#tocar/nueva'}, 'Pegar una canción'), last ? el('a', {class:'btn xl', href:'#tocar/' + last.id}, '▶ ' + last.title) : null),
       hasEx ? null : el('div', {class:'row'}, el('button', {class:'btn ghost', type:'button', onclick:loadExampleSong}, 'Probar con una canción de ejemplo')),
       el('p', {class:'small'}, el('a', {href:'#guia'}, 'Cómo pegar, corregir, transponer y usar la cejilla'), ', en la guía.')),
@@ -2418,19 +2421,13 @@ function fitChords(body){
 var resizeT = null, lastW = window.innerWidth;
 /* Solo si cambia el ancho (girar el teléfono): en el teléfono la barra del navegador cambia el alto al desplazar. */
 window.addEventListener('resize', function(){ clearTimeout(resizeT); resizeT = setTimeout(function(){ if (window.innerWidth === lastW) return; lastW = window.innerWidth; if (Song.cur && currentView() === 'tocar' && Song.editLine < 0) renderTocar(); }, 250); });
-function tocarDoor(){
-  var last = lastSong();
-  return el('div', {class:'card door'},
-    el('div', {class:'row', style:'justify-content:space-between'}, el('h2', null, 'Tocar una canción'), el('a', {href:'#tocar'}, 'Tus canciones')),
-    el('div', {class:'row'}, last ? el('a', {class:'btn xl', href:'#tocar/' + last.id}, '▶ ' + last.title) : el('a', {class:'btn xl', href:'#tocar/nueva'}, 'Pegar una canción')),
-    el('p', {class:'small muted'}, 'Sin bloques ni ruta: abres la canción y la tocas. También cuenta para la F0.'));
-}
 
 /* ---------- Navegación y arranque ---------- */
 var VIEWS = ['tocar','hoy','ruta','herramientas','registro','guia'];
-function currentView(){ var h = location.hash.replace('#', '').split('/')[0]; return VIEWS.indexOf(h) >= 0 ? h : 'hoy'; }
+function currentView(){ var h = location.hash.replace('#', '').split('/')[0]; if (VIEWS.indexOf(h) >= 0) return h; var t = Store.lsGet('pestana', 'tocar'); return VIEWS.indexOf(t) >= 0 && t !== 'guia' ? t : 'tocar'; } /* sin pestaña en la dirección: la última que usaste */
 function renderAll(){
   var cv = currentView();
+  if (cv !== 'guia') Store.lsSet('pestana', cv);
   if (cv !== 'tocar') Song.close();
   document.body.classList.remove('running');
   VIEWS.forEach(function(x){ $('#v-' + x).hidden = x !== cv; });
