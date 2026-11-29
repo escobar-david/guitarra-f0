@@ -403,7 +403,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <dt>Afinador</dt>
           <dd>Necesita el micrófono, así que funciona en la versión web y en la local, no en la página de Claude. Toca una cuerda al aire: en verde está afinada (±3 cents).</dd>
           <dt>Metrónomo</dt>
-          <dd>Acento en el 1. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno.</dd>
+          <dd>Acento en el 1. Compás de 3/4, 4/4 o 6/8; en 6/8 suenan 6 clics por compás, con acento en el 1 y el 4, y el tempo cuenta corcheas. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno.</dd>
           <dt>Acordes</dt>
           <dd>En la sesión muestra los acordes del paso. En la pestaña Herramientas muestra los tuyos, que quedan guardados. Puedes agregar varios de una vez por nombre: La7 Am F…</dd>
           <dt>Toca la nota</dt>
@@ -1139,12 +1139,12 @@ var Metro = {
   schedule: function(beat, bar, t){
     var self = this, silentBar = this.silent && (bar % 4 >= 2);
     if (!silentBar) {
-      var play = true, acc = this.accent && beat === 0;
-      if (this.backbeat) { play = this.beats === 4 ? (beat === 1 || beat === 3) : beat !== 0; acc = false; }
+      var play = true, acc = this.accent && beat === 0, mid = this.accent && this.beats === 6 && beat === 3;
+      if (this.backbeat) { play = this.beats === 4 ? (beat === 1 || beat === 3) : (this.beats === 6 ? beat === 3 : beat !== 0); acc = false; mid = false; }
       if (play) {
         var ctx = AX.ctx, o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'square'; o.frequency.value = acc ? 1760 : 1100;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(acc ? 0.35 : 0.22, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+        o.type = 'square'; o.frequency.value = acc ? 1760 : (mid ? 1400 : 1100);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(acc ? 0.35 : (mid ? 0.28 : 0.22), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
         o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.06);
       }
       var delay = Math.max(0, (t - AX.ctx.currentTime) * 1000);
@@ -1178,7 +1178,7 @@ var Metro = {
       var pips = el('div', {class:'pips', 'aria-label':'Limpias seguidas: ' + (self.L ? self.L.streak : 0) + ' de 3'});
       for (var i = 0; i < 3; i++) pips.append(el('i', {class: self.L && i < self.L.streak ? 'on' : ''}));
       var beats = el('div', {class:'beats', 'aria-hidden':'true'});
-      for (var j = 0; j < self.beats; j++) beats.append(el('i', {class: j === 0 && self.accent && !self.backbeat ? 'acc' : ''}));
+      for (var j = 0; j < self.beats; j++) beats.append(el('i', {class: (j === 0 || (self.beats === 6 && j === 3)) && self.accent && !self.backbeat ? 'acc' : ''}));
       var slider = el('input', {type:'range', min:'30', max:'240', value:String(self.bpm), 'aria-label':'Tempo en BPM'});
       slider.addEventListener('input', function(){ self.setBpm(+slider.value); });
       put(n,
@@ -1192,12 +1192,13 @@ var Metro = {
           beats, el('span', {class:'small muted silent-lbl', hidden:true}, 'compás en silencio')),
         slider,
         el('details', {class:'opts', open: self.optsOpen ? true : null, ontoggle:function(ev){ self.optsOpen = ev.target.open; }},
-          el('summary', null, 'Ajustes del clic: ' + [self.beats + '/4', self.backbeat ? 'clic en 2 y 4' : (self.accent ? 'acento en el 1' : 'sin acento'), self.silent ? '2 compases en silencio' : ''].filter(Boolean).join(' · ')),
+          el('summary', null, 'Ajustes del clic: ' + [self.beats === 6 ? '6/8' : self.beats + '/4', self.backbeat ? (self.beats === 6 ? 'clic en el 4' : 'clic en 2 y 4') : (self.accent ? (self.beats === 6 ? 'acento en el 1 y el 4' : 'acento en el 1') : 'sin acento'), self.silent ? '2 compases en silencio' : ''].filter(Boolean).join(' · ')),
           el('div', {class:'row', style:'margin-top:8px'},
-            el('label', {class:'check'}, chk(self.accent, function(v){ self.accent = v; self.render(); }), 'Acento en el 1'),
-            el('label', {class:'check'}, chk(self.backbeat, function(v){ self.backbeat = v; self.render(); }), 'Clic en 2 y 4'),
+            el('label', {class:'check'}, chk(self.accent, function(v){ self.accent = v; self.render(); }), self.beats === 6 ? 'Acento en el 1 y el 4' : 'Acento en el 1'),
+            el('label', {class:'check'}, chk(self.backbeat, function(v){ self.backbeat = v; self.render(); }), self.beats === 6 ? 'Clic solo en el 4' : 'Clic en 2 y 4'),
             el('label', {class:'check'}, chk(self.silent, function(v){ self.silent = v; self.render(); }), '2 compases en silencio cada 4'),
-            sel([[3,'3/4'],[4,'4/4']], self.beats, function(v){ self.beats = +v; self.render(); }, {'aria-label':'Compás', style:'width:auto'}))),
+            sel([[3,'3/4'],[4,'4/4'],[6,'6/8']], self.beats, function(v){ self.beats = +v; self.render(); }, {'aria-label':'Compás', style:'width:auto'})),
+          self.beats === 6 ? el('p', {class:'small muted', style:'margin-top:8px'}, 'En 6/8 suenan 6 clics por compás, uno por corchea: el tempo cuenta corcheas. Una balada en 6/8 suele ir entre 120 y 180.') : null),
         el('div', {class:'ladder'},
           el('button', {class:'btn good', type:'button', onclick:function(){ self.step(true); }}, '✓ Limpia'),
           el('button', {class:'btn bad', type:'button', onclick:function(){ self.step(false); }}, '✗ Fallo')),
