@@ -358,6 +358,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Desplazamiento:</strong> en la barra de abajo, <em>▶ Desplazar</em> mueve la letra sola; − y + cambian la velocidad; ▲ y ▼ saltan una pantalla.</li>
           <li>La pantalla no se apaga mientras la canción está abierta. Un día cuenta como día con Tocar si tuviste una canción abierta al menos 1 minuto.</li>
           <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
+          <li><strong>Respaldo:</strong> en la versión web y en la local, tus canciones quedan solo en ese navegador, y si se borran sus datos se pierden. Al final de la lista de canciones, <em>Respaldar mis canciones</em> descarga un archivo con todas; guárdalo en Drive, en un correo o en el computador. Con <em>Recuperar desde un respaldo</em> eliges ese archivo, en el mismo teléfono o en otro: no se duplican y, si una cambió, queda la más reciente. En iPhone, agrega la página a la pantalla de inicio para que Safari no borre sus datos.</li>
           <li>Todavía no están tu grabación de la canción con loops ni "practicar esta parte": llegan en el siguiente paso del prototipo.</li>
         </ul>
       </div>
@@ -416,7 +417,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
         <ul>
           <li>Se llena solo y muestra si se cumplen los criterios de la F0: los días con cualquiera de los dos modos, las líneas corregidas de tus canciones y los datos de las sesiones.</li>
           <li>En la página de Claude, tus datos se guardan en la página: los ves desde el teléfono y el computador, y Claude puede leerlos para analizar la F0.</li>
-          <li>En la versión web y en la local, se guardan en ese navegador y ese dispositivo. Para juntarlos, descarga el registro en esa versión (Registro → Tus datos) e impórtalo en la página de Claude.</li>
+          <li>En la versión web y en la local, se guardan en ese navegador y ese dispositivo. Para juntarlos, descarga el registro en esa versión (Registro → Tus datos) e impórtalo en la página de Claude. Ese archivo también trae tus canciones.</li>
         </ul>
       </div>
       <div class="card guide">
@@ -2001,8 +2002,7 @@ function dataCard(){
         var n = 0;
         d.sessions.forEach(function(s){ if (!s || !s.id || Tomb.has(s.id)) return; var i = State.sessions.findIndex(function(x){ return x.id === s.id; }); if (i < 0) { State.sessions.push(s); saveSession(s); n++; } else if ((s.updatedAt || '') > (State.sessions[i].updatedAt || '')) { State.sessions[i] = s; saveSession(s); n++; } });
         (d.reviews || []).forEach(function(r){ if (r && r.id && !State.reviews.some(function(x){ return x.id === r.id; })) { State.reviews.push(r); saveReview(r); } });
-        var ns = 0;
-        (d.songs || []).forEach(function(s){ if (!s || !s.id || !Array.isArray(s.lines)) return; var i = State.songs.findIndex(function(x){ return x.id === s.id; }); if (i < 0) { State.songs.push(s); saveSong(s); ns++; } else if ((s.updatedAt || '') > (State.songs[i].updatedAt || '')) { State.songs[i] = s; saveSong(s); ns++; } });
+        var ns = mergeSongs(d.songs).n;
         if (repl.checked && d.route && Array.isArray(d.route.items)) { State.route = d.route; saveRoute(); }
         toast('Importado: ' + n + ' sesiones y ' + ns + ' canciones nuevas o más recientes.'); renderAll();
       } catch(e){ toast('El archivo no es un registro de este prototipo.'); }
@@ -2079,7 +2079,7 @@ var EXAMPLE_SONG = [
 ].join('\n');
 function songSizeI(){ var i = State.settings.songSizeI; return i >= 0 && i < SONG_SIZES.length ? i : 3; }
 function findSong(id){ return (State.songs || []).find(function(s){ return s.id === id; }) || null; }
-function saveSong(s){ if (!findSong(s.id)) return Promise.resolve(); s.updatedAt = new Date().toISOString(); var c = clone(s); return serial('can-' + s.id, function(){ return Store.put('canciones', c); }); }
+function saveSong(s, keepDate){ if (!findSong(s.id)) return Promise.resolve(); if (!saveSong.asked && !s.example) { saveSong.asked = true; askPersist(); } if (!keepDate || !s.updatedAt) s.updatedAt = new Date().toISOString(); var c = clone(s); return serial('can-' + s.id, function(){ return Store.put('canciones', c); }); }
 var songTimer = null;
 function saveSongSoon(s){ clearTimeout(songTimer); songTimer = setTimeout(function(){ saveSong(s); }, 600); }
 function deleteSong(s){ State.songs = State.songs.filter(function(x){ return x.id !== s.id; }); return serial('can-' + s.id, function(){ return Store.remove('canciones', s.id); }); }
@@ -2156,7 +2156,79 @@ function renderLibrary(v){
       hasEx ? null : el('div', {class:'row'}, el('button', {class:'btn ghost', type:'button', onclick:loadExampleSong}, 'Probar con una canción de ejemplo')),
       el('p', {class:'small'}, el('a', {href:'#guia'}, 'Cómo pegar, corregir, transponer y usar la cejilla'), ', en la guía.')),
     songs.length ? el('div', {class:'card'}, el('h2', null, 'Tus canciones'),
-      el('ul', {class:'songs'}, songs.map(function(s){ return el('li', null, el('a', {class:'song-row', href:'#tocar/' + s.id}, el('strong', null, s.title), meta(s) ? el('span', {class:'small muted'}, meta(s)) : null)); }))) : null);
+      el('ul', {class:'songs'}, songs.map(function(s){ return el('li', null, el('a', {class:'song-row', href:'#tocar/' + s.id}, el('strong', null, s.title), meta(s) ? el('span', {class:'small muted'}, meta(s)) : null)); }))) : null,
+    backupCard());
+}
+/* Respaldo de canciones: un archivo con todas, para no perderlas si el navegador borra sus datos */
+function mergeSongs(arr){
+  var n = 0, same = 0;
+  (arr || []).forEach(function(s){
+    if (!s || !s.id || !Array.isArray(s.lines)) return;
+    var i = State.songs.findIndex(function(x){ return x.id === s.id; });
+    if (i < 0) { State.songs.push(s); saveSong(s, true); n++; }
+    else if ((s.updatedAt || '') > (State.songs[i].updatedAt || '')) { State.songs[i] = s; saveSong(s, true); n++; }
+    else same++;
+  });
+  return {n: n, same: same};
+}
+function unbackedSongs(){
+  var b = Store.lsGet('respaldo', null), at = b && b.at || '';
+  return (State.songs || []).filter(function(s){ return !s.example && (s.updatedAt || s.createdAt || '') > at; }).length;
+}
+function askPersist(){
+  try { if (IS_LOCAL && navigator.storage && navigator.storage.persist) return navigator.storage.persisted().then(function(p){ return p || navigator.storage.persist(); }).catch(function(){ return false; }); } catch(e){}
+  return Promise.resolve(false);
+}
+function backupSongs(){
+  Song.flush();
+  var songs = (State.songs || []).filter(function(s){ return !s.example; });
+  if (!songs.length) { toast('Todavía no tienes canciones tuyas que respaldar.'); return; }
+  var json = JSON.stringify({version:1, kind:'canciones', exportedAt:new Date().toISOString(), from: WHERE, songs: songs}, null, 1);
+  var mark = function(){ Store.lsSet('respaldo', {at: new Date().toISOString(), n: songs.length}); renderTocar(); };
+  askPersist();
+  if (IS_LOCAL) {
+    var a = el('a', {href:URL.createObjectURL(new Blob([json], {type:'application/json'})), download:'canciones-' + today() + '.json'});
+    document.body.append(a); a.click(); a.remove(); mark();
+    toast(songs.length + (songs.length === 1 ? ' canción respaldada.' : ' canciones respaldadas.') + ' Revisa tus descargas.');
+    return;
+  }
+  try { navigator.clipboard.writeText(json).then(function(){ mark(); toast('Respaldo copiado. Pégalo en una nota o un correo para guardarlo.'); }, function(){ toast('No pude copiar el respaldo.'); }); } catch(e){ toast('No pude copiar el respaldo.'); }
+}
+function restoreSongs(f){
+  var rd = new FileReader();
+  rd.onload = function(){
+    try {
+      var d = JSON.parse(rd.result); if (!d || d.version !== 1 || !Array.isArray(d.songs)) throw new Error('formato');
+      var r = mergeSongs(d.songs);
+      toast(r.n ? (r.n === 1 ? 'Recuperada 1 canción' : 'Recuperadas ' + r.n + ' canciones') + (r.same ? '. Las otras ' + r.same + ' ya estaban.' : '.') : 'Todas las canciones del respaldo ya estaban aquí.');
+      renderTocar();
+    } catch(e){ toast('Ese archivo no es un respaldo de canciones de este prototipo.'); }
+  };
+  rd.readAsText(f);
+}
+function backupCard(){
+  var mine = (State.songs || []).filter(function(s){ return !s.example; }).length;
+  var b = Store.lsGet('respaldo', null), pend = unbackedSongs();
+  var file = el('input', {type:'file', accept:'application/json,.json', 'aria-label':'Archivo de respaldo', hidden:true});
+  file.addEventListener('change', function(){ var f = file.files && file.files[0]; if (f) restoreSongs(f); file.value = ''; });
+  var status = !mine ? null
+    : !b ? el('p', {class:'hint'}, 'Todavía no las has respaldado.')
+    : el('p', {class:'small muted'}, 'Último respaldo: ' + fmtDate(b.at.slice(0, 10)) + '. ' + (pend ? pend + (pend === 1 ? ' canción nueva o cambiada desde entonces.' : ' canciones nuevas o cambiadas desde entonces.') : 'Está al día.'));
+  var persist = el('p', {class:'small muted'});
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (Store.mode === 'db') persist.textContent = 'En esta página de Claude tus canciones quedan guardadas en Claude, y las ves en el teléfono y el computador.';
+  else if (ios && !standalone) persist.textContent = 'En iPhone, Safari puede borrar los datos de una página que no abres en 7 días. Para evitarlo, agrégala a la pantalla de inicio (Compartir → Agregar a inicio) y respalda de vez en cuando.';
+  else {
+    persist.textContent = 'Tus canciones quedan solo en este navegador. Si borras sus datos, se pierden: respáldalas de vez en cuando.';
+    try { if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function(p){ if (p) persist.textContent = 'Este navegador no borrará tus canciones por falta de espacio, pero si borras sus datos a mano se pierden: respáldalas de vez en cuando.'; }); } catch(e){}
+  }
+  return el('div', {class:'card'}, el('h2', null, 'Respaldo de tus canciones'),
+    status, persist,
+    el('div', {class:'row'},
+      el('button', {class:'btn' + (mine && (!b || pend) ? ' primary' : ''), type:'button', onclick:backupSongs}, IS_LOCAL ? 'Respaldar mis canciones' : 'Copiar respaldo'),
+      el('button', {class:'btn', type:'button', onclick:function(){ file.click(); }}, 'Recuperar desde un respaldo'), file),
+    el('p', {class:'small muted'}, IS_LOCAL ? 'Respaldar descarga un archivo con todas tus canciones. Guárdalo en Drive, en un correo o en el computador. Para recuperarlas, aquí mismo o en otro teléfono, elige ese archivo: no se duplican y, si una canción cambió, queda la versión más reciente.' : 'Recuperar acepta el archivo de respaldo de la versión web o de la local.'));
 }
 function renderPaste(v, s){
   var title = el('input', {type:'text', 'aria-label':'Título', placeholder:'Título'}), artist = el('input', {type:'text', 'aria-label':'Artista', placeholder:'Artista (opcional)'});
