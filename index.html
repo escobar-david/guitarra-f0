@@ -83,6 +83,8 @@ a{color:var(--accent)}
   .mode{font-size:.75rem;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #notation button{min-height:36px;padding:6px 10px;font-size:.875rem}
   .top a.help-btn{display:inline-flex}
+  .mode{display:none}
+  .top-tools{justify-content:flex-end}
   .end-time{display:none}
   .tabs{gap:0}
   .tabs a{padding:10px 9px;font-size:.875rem}
@@ -126,7 +128,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .seg button{font:inherit;font-weight:600;border:0;background:transparent;color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.seg.big button{min-width:64px;min-height:52px;font-size:1.125rem;font-family:var(--font-mono)}
+.seg.big{display:flex;flex-wrap:nowrap}
+.seg.big button{flex:1 1 0;min-width:0;padding:8px 4px;min-height:52px;font-size:1.125rem;font-family:var(--font-mono)}
 
 label.f{display:grid;gap:4px;font-size:.875rem;color:var(--muted);min-width:0}
 input[type=text],input[type=number],select,textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;min-height:40px;width:100%;min-width:0}
@@ -271,6 +274,10 @@ body.reading .top{position:static}
 body.reading .app{padding-bottom:120px}
 body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sv-ctl{display:grid;gap:10px}
+.sv-set > summary{cursor:pointer;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;font-weight:600;font-size:.9375rem}
+.sv-set > summary .sv-sum{font-weight:500;color:var(--muted)}
+.sv-set > summary::before{content:'Ajustes ';color:var(--ink);font-weight:600}
+.sv-set[open] > summary .sv-sum{display:none}
 .sv-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .sv-lbl{font-size:.875rem;color:var(--muted);min-width:64px}
 .sv-val{display:inline-flex;align-items:center;justify-content:center;min-width:8.5ch;padding:0 10px;font-family:var(--font-mono);font-size:.9375rem;border-left:1px solid var(--line);border-right:1px solid var(--line)}
@@ -303,6 +310,12 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 /* En la canción el metrónomo es solo el clic: la escalera es de Practicar */
 .sv-metro .tool-h, .sv-metro .ladder, .sv-metro .stats, .sv-metro .rule-txt{display:none}
 .sv-metro .tool{padding:0;border:0;background:none}
+.tool-acc{padding:0}
+.tool-acc > summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:1.0625rem}
+.tool-acc .tool{border:0;border-radius:0 0 14px 14px;padding:0 16px 16px}
+.tool-acc .tool-h h3{display:none}
+details.guide > summary{cursor:pointer;list-style-position:inside}
+details.guide > summary h2{display:inline}
 .song-clic{position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:7;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .sv-play .btn{font-size:1.0625rem;display:grid;gap:0;line-height:1.15}
 .sv-play .btn small{font-size:.75rem;font-weight:500;opacity:.85}
@@ -324,6 +337,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
       <div class="brand"><span class="eyebrow">Prototipo F0</span><strong>Tocar y practicar</strong></div>
       <div class="row top-tools">
         <span class="mode" id="mode">Cargando…</span>
+        <span class="small muted notes-lbl">Notas</span>
         <div class="seg" id="notation" role="group" aria-label="Nombres de las notas">
           <button type="button" data-n="es" aria-pressed="true">Do Re Mi</button>
           <button type="button" data-n="en" aria-pressed="false">C D E</button>
@@ -348,7 +362,8 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
     <section class="view" id="v-guia" hidden>
       <div class="card guide">
         <h1>Guía</h1>
-        <p class="muted">En el teléfono, esta guía se abre con el botón <strong>?</strong> de arriba. Cómo usar el prototipo durante las 2 semanas de la F0. Tiene dos formas de uso al mismo nivel: <strong>Tocar</strong> tus canciones y <strong>Practicar</strong> con la sesión del día (pestaña Practicar, que adentro tiene tres partes: Sesión, Objetivo y Registro). La pestaña Herramientas sirve para los dos. Lo que hagas en cualquiera de las dos se anota solo en el Registro.</p>
+        <p class="muted">La app tiene dos modos al mismo nivel: <strong>Tocar</strong> tus canciones y <strong>Practicar</strong> con una sesión por bloques. Dentro de Practicar están la Sesión, tu Objetivo y el Registro. <strong>Herramientas</strong> sirve para los dos. Todo lo que haces se anota solo en el Registro.</p>
+        <p class="small muted">Toca un tema para abrirlo.</p>
         <h2>En 5 pasos</h2>
         <ol>
           <li><strong>Anota cómo practicabas antes</strong> en Practicar: cuántos días practicaste en las últimas 2 semanas y cómo eliges qué practicar. Se hace una sola vez. Después queda visible en Practicar, junto a los días que llevas en la F0, y puedes editarla.</li>
@@ -358,8 +373,8 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Los días 7 y 14</strong>, haz la revisión semanal en Practicar → Registro.</li>
         </ol>
       </div>
-      <div class="card guide">
-        <h2>Tocar una canción</h2>
+      <details class="card guide">
+        <summary><h2>Tocar una canción</h2></summary>
         <ul>
           <li><strong>Pegar:</strong> en Tocar, pulsa <em>Pegar una canción</em>. Copia el cifrado de donde lo sacas, con los acordes en una línea y la letra en la de abajo, y pégalo tal cual: los espacios dicen dónde cae cada acorde. Pulsa <em>Guardar y tocar</em>. También sirve ChordPro, con el acorde entre corchetes justo antes de su sílaba: <code>[Am]Hoy me [G]voy</code>.</li>
           <li><strong>No se descuadra:</strong> al guardar, cada acorde queda pegado a la sílaba donde cae. Si agrandas la letra o giras el teléfono, la línea se corta entre palabras y el acorde se va con su sílaba. Las líneas que son solo acordes (una intro) y las tablaturas se muestran tal cual, con letra de ancho fijo.</li>
@@ -376,9 +391,9 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Respaldo:</strong> en la versión web y en la local, tus canciones quedan solo en ese navegador, y si se borran sus datos se pierden. Al final de la lista de canciones, <em>Respaldar mis canciones</em> descarga un archivo con todas; guárdalo en Drive, en un correo o en el computador. Con <em>Recuperar desde un respaldo</em> eliges ese archivo, en el mismo teléfono o en otro: no se duplican y, si una cambió, queda la más reciente. En iPhone, agrega la página a la pantalla de inicio para que Safari no borre sus datos.</li>
           <li>Todavía no están tu grabación de la canción con loops ni "practicar esta parte": llegan en los próximos días.</li>
         </ul>
-      </div>
-      <div class="card guide">
-        <h2>Durante la sesión</h2>
+      </details>
+      <details class="card guide">
+        <summary><h2>Durante la sesión</h2></summary>
         <ul>
           <li>Ves un bloque a la vez, en una sola pantalla. La barra de colores de arriba muestra en cuál vas. En el teléfono, mientras dura la sesión, se esconden las pestañas.</li>
           <li>Cada paso dice qué tocar, el <strong>criterio</strong> (qué cuenta como logrado hoy) y cuánto tiempo le toca. Por qué está ahí se abre en <em>¿Por qué este bloque?</em></li>
@@ -389,9 +404,9 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li>Si sales a otra pestaña, la sesión sigue abierta: vuelve a Practicar para retomarla.</li>
           <li>Al final eliges cómo te fue, con un toque, y si quieres escribes una nota.</li>
         </ul>
-      </div>
-      <div class="card guide">
-        <h2>La escalera de tempo</h2>
+      </details>
+      <details class="card guide">
+        <summary><h2>La escalera de tempo</h2></summary>
         <ul>
           <li>Toca el fragmento una vez con el clic y marca <strong>✓ Limpia</strong> o <strong>✗ Fallo</strong>.</li>
           <li>Limpia es sin notas falsas, sin cortes y a tempo. Lo juzgas tú.</li>
@@ -400,9 +415,9 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>BPM limpio del día</strong> es el tempo más alto con al menos 2 limpias. Es el número que muestra tu avance.</li>
           <li>Con esta regla terminas tocando limpio cerca de 8 de cada 10 veces: exigente, pero sin frustrarte.</li>
         </ul>
-      </div>
-      <div class="card guide">
-        <h2>Las herramientas</h2>
+      </details>
+      <details class="card guide">
+        <summary><h2>Las herramientas</h2></summary>
         <p>Se usan dentro de la sesión, y también sueltas en la pestaña <strong>Herramientas</strong>, sin sesión ni objetivo.</p>
         <dl>
           <dt>Afinador</dt>
@@ -418,26 +433,26 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <dt>Audio y retos</dt>
           <dd>Carga una grabación tuya o una base (mp3 u otro audio). Marca A y B para repetir un tramo, y baja la velocidad si hace falta. <strong>Grabarte</strong> graba con el micrófono del dispositivo (en la versión web o la local, no en la página de Claude): pulsa <em>Grabar una toma</em>, toca, pulsa <em>Detener</em> y escúchate. Las tomas duran mientras la página esté abierta; para conservar una, pulsa <em>Guardar en el dispositivo</em>. El <strong>reto para improvisar</strong> es una regla que limita lo que tocas, como "usa solo 3 notas" o "deja 2 compases de silencio entre frases". Te saca de los patrones de siempre y te obliga a buscar ideas. Si un reto no te sirve, pide otro.</dd>
         </dl>
-      </div>
-      <div class="card guide">
-        <h2>El objetivo y sus pasos</h2>
+      </details>
+      <details class="card guide">
+        <summary><h2>El objetivo y sus pasos</h2></summary>
         <ul>
           <li>Es la lista de pasos de tu objetivo, en orden. Cambia el orden con ↑ y ↓.</li>
           <li>Cada paso tiene cuatro estados: <strong>Pendiente</strong> → <strong>Aprendiendo</strong> (al practicarlo) → <strong>Consolidando</strong> (criterio cumplido un día) → <strong>Dominado</strong> (cumplido en 2 días distintos).</li>
           <li>El bloque Algo nuevo toma el primer paso en Aprendiendo o, si no hay, en Pendiente. El Repaso toma los que están en Consolidando o Dominado cuando les toca. Lo dominado vuelve a los 3, 7, 14 y 30 días.</li>
           <li><strong>Herramienta</strong> es lo que se abre en el bloque. <strong>BPM meta</strong> fija el criterio con el metrónomo. <strong>Cuerdas</strong> es para Toca la nota.</li>
         </ul>
-      </div>
-      <div class="card guide">
-        <h2>El registro y tus datos</h2>
+      </details>
+      <details class="card guide">
+        <summary><h2>El registro y tus datos</h2></summary>
         <ul>
           <li>Se llena solo y muestra si se cumplen los criterios de la F0: los días con cualquiera de los dos modos, las líneas corregidas de tus canciones y los datos de las sesiones.</li>
           <li>En la página de Claude, tus datos se guardan en la página: los ves desde el teléfono y el computador, y Claude puede leerlos para analizar la F0.</li>
           <li>En la versión web y en la local, se guardan en ese navegador y ese dispositivo. Para juntarlos, descarga el registro en esa versión (Practicar → Registro → Tus datos) e impórtalo en la página de Claude. Ese archivo también trae tus canciones.</li>
         </ul>
-      </div>
-      <div class="card guide">
-        <h2>Reiniciar y borrar</h2>
+      </details>
+      <details class="card guide">
+        <summary><h2>Reiniciar y borrar</h2></summary>
         <ul>
           <li><strong>Reiniciar la sesión en curso:</strong> pulsa <em>Opciones</em> y después <em>Reiniciar sesión</em>. Se borra la sesión y se deshace lo que avanzaron tus pasos (estados, BPM limpio y días con el criterio cumplido). Vuelves a Practicar para empezar de nuevo.</li>
           <li><strong>Descartar al terminar:</strong> en la pantalla final, <em>Descartar esta sesión</em> hace lo mismo.</li>
@@ -446,9 +461,9 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Empezar la F0 de cero:</strong> en Practicar → Registro → Tus datos. Borra todas las sesiones y revisiones y devuelve el estado de cada paso a como estaba antes de la primera sesión. Las canciones se mantienen, pero se borra su registro. Lo que anotaste sobre cómo practicabas antes se mantiene, salvo que marques borrarlo.</li>
           <li>Todo esto pide un segundo toque para confirmar y no se puede deshacer. En cada versión (página de Claude, web y local) se hace por separado, porque cada una guarda sus propios datos.</li>
         </ul>
-      </div>
-      <div class="card guide">
-        <h2>Versión web con micrófono (teléfono)</h2>
+      </details>
+      <details class="card guide">
+        <summary><h2>Versión web con micrófono (teléfono)</h2></summary>
         <ol>
           <li>En el navegador del teléfono abre <code>escobar-david.github.io/guitarra-f0</code>. Conviene guardarla en la pantalla de inicio para abrirla de un toque.</li>
           <li>Pulsa <strong>Activar micrófono</strong> y acepta el permiso.</li>
@@ -456,18 +471,18 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li>Tus datos quedan en el teléfono. La página es pública, pero no contiene nada tuyo.</li>
           <li>En iPhone, si el clic no suena, revisa que el interruptor de silencio esté apagado.</li>
         </ol>
-      </div>
-      <div class="card guide">
-        <h2>Versión local con micrófono (computador)</h2>
+      </details>
+      <details class="card guide">
+        <summary><h2>Versión local con micrófono (computador)</h2></summary>
         <ol>
           <li>En la carpeta del proyecto, abre <code>prototipo</code> y haz doble clic en <code>abrir-local.cmd</code>. El navegador se abre en <code>127.0.0.1:8765</code>.</li>
           <li>Pulsa <strong>Activar micrófono</strong> y acepta el permiso.</li>
           <li>En Toca la nota y en Oído, la nota se marca sola al sonar. Si se equivoca, avísale con los botones: eso es lo que mide la prueba de detección.</li>
           <li>Para apagarlo, cierra la ventana "Servidor del prototipo".</li>
         </ol>
-      </div>
-      <div class="card guide">
-        <h2>Teclado y pedal</h2>
+      </details>
+      <details class="card guide">
+        <summary><h2>Teclado y pedal</h2></summary>
         <p class="small muted">Con una canción abierta en Tocar:</p>
         <ul>
           <li><kbd>AvPág</kbd> o <kbd>→</kbd> pasa a la pantalla siguiente; <kbd>RePág</kbd> o <kbd>←</kbd> vuelve.</li>
@@ -481,7 +496,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><kbd>N</kbd> termina el paso.</li>
           <li>Los pedales Bluetooth para pasar páginas suelen enviar AvPág y RePág, así que funcionan sin configurar nada.</li>
         </ul>
-      </div>
+      </details>
     </section>
   </main>
 </div>
@@ -996,7 +1011,7 @@ function confirmBtn(label, sure, onConfirm, cls){
   return b;
 }
 var routeTimer = null;
-function saveRouteSoon(){ clearTimeout(routeTimer); routeTimer = setTimeout(saveRoute, 700); }
+function saveRouteSoon(){ if (State.route && State.route.example) delete State.route.example; /* lo cambiaste: ya es tuyo */ clearTimeout(routeTimer); routeTimer = setTimeout(saveRoute, 700); }
 
 /* ---------- Ruta de ejemplo (6.8) ---------- */
 function mk(id, name, area, state, tool, meta, chords, strings, notes){
@@ -1004,7 +1019,7 @@ function mk(id, name, area, state, tool, meta, chords, strings, notes){
 }
 function exampleRoute(){
   return {
-    goal:'Improvisar sobre un blues en La con frases con sentido', tonic:9, mode:'mayor', earMode:'acorde',
+    goal:'Improvisar sobre un blues en La con frases con sentido', tonic:9, mode:'mayor', earMode:'acorde', example:true,
     items:[
       mk('r1','Shuffle','Ritmo','Pendiente','metro',80,'A7 D7 E7','','Con clic en 2 y 4.'),
       mk('r2','Forma del blues de 12 compases (oído y rasgueo)','Oído','Pendiente','acordes',null,'A7 D7 E7','','Reconocer de oído si estás en el I, el IV o el V.'),
@@ -1187,7 +1202,7 @@ var Metro = {
       var slider = el('input', {type:'range', min:'30', max:'240', value:String(self.bpm), 'aria-label':'Tempo en BPM'});
       slider.addEventListener('input', function(){ self.setBpm(+slider.value); });
       put(n,
-        el('div', {class:'tool-h'}, el('h3', null, 'Metrónomo'), el('span', {class:'muted small'}, self.entry ? 'Escalera de este paso' : 'Práctica libre')),
+        el('div', {class:'tool-h'}, el('h3', null, 'Metrónomo'), el('span', {class:'muted small'}, self.entry ? 'Tempo de este paso' : 'Práctica libre')),
         el('div', {class:'bpm-row'},
           el('button', {class:'btn', type:'button', onclick:function(){ self.setBpm(self.bpm - 1); }, 'aria-label':'Bajar 1 BPM'}, '−'),
           el('span', {class:'bpm', 'aria-live':'polite'}, self.bpm),
@@ -1751,8 +1766,10 @@ function renderHoy(){
   var todays = State.sessions.filter(function(s){ return s.date === today() && s.finished && !s.discarded; }).length;
   v.append(el('div', {class:'card'},
     el('div', {class:'row', style:'justify-content:space-between'}, el('h1', null, 'Sesión de hoy'), el('span', {class:'muted'}, dayLabel())),
-    el('p', {class:'muted'}, '¿Cuántos minutos tienes?'), seg, list,
+    el('p', {class:'small'}, el('span', {class:'muted'}, 'Objetivo: '), el('strong', null, route.goal || 'sin nombre'), route.example ? el('span', {class:'muted'}, ' (es un ejemplo)') : null, ' · ', el('a', {href:'#ruta'}, route.example ? 'Cambiarlo' : 'Ver')),
+    el('p', {class:'muted'}, '¿Cuántos minutos tienes?'), seg,
     el('button', {class:'btn primary xl', type:'button', onclick:function(){ Runner.start(mins); }}, todays ? 'Empezar otra sesión' : 'Empezar'),
+    el('h3', null, 'Así queda la sesión'), list,
     el('p', {class:'small muted'}, 'Siempre hay música. Como mucho un paso nuevo. El repaso mezcla áreas y elige lo que vence primero.'),
     el('p', {class:'small'}, el('a', {href:'#guia'}, '¿Primera vez? Lee la guía'), ': qué hace cada botón, cómo funciona la escalera de tempo y qué es un reto para improvisar.')));
   v.append(State.settings.baseline && !editingBase ? baselineSummary() : baselineCard());
@@ -1768,8 +1785,8 @@ function baselineSummary(){
     el('p', {class:'small muted'}, 'Anotada el ' + fmtDate(b.at) + '. Al terminar la F0 se compara con tus días practicados.'));
 }
 function dayLabel(){
-  var f = f0Start(); if (!f) return 'F0: aún sin sesiones';
-  var n = daysBetween(f, today()) + 1; return n <= 14 ? 'F0 · día ' + n + ' de 14' : 'F0 terminada (día ' + n + ')';
+  var f = f0Start(); if (!f) return '';
+  var n = daysBetween(f, today()) + 1; return n <= 14 ? 'Día ' + n + ' de 14' : 'Prueba terminada (día ' + n + ')';
 }
 function baselineCard(){
   var days = el('input', {type:'number', min:'0', max:'14', inputmode:'numeric', 'aria-label':'Días practicados en las últimas 2 semanas'});
@@ -1806,7 +1823,8 @@ function renderRun(v){
     e.changedFrom ? el('p', {class:'small muted'}, 'Cambiado desde: ' + e.changedFrom) : null,
     e.detail ? el('p', {class:'run-detail'}, e.detail) : null,
     item && item.notes ? el('p', {class:'run-detail muted'}, item.notes) : null,
-    e.kind === 'item' ? el('div', {class:'run-crit'}, el('b', null, 'Criterio'), el('span', null, critText(e)), crit) : null,
+    e.kind === 'item' ? el('div', {class:'run-crit'}, el('b', null, 'Meta de hoy'), el('span', null, critText(e)), crit) : null,
+    e.tool === 'metro' && !State.settings.ladderHintOff ? el('div', {class:'hint'}, el('strong', null, 'Cómo se usa: '), 'pulsa ▶ Clic y toca el fragmento. Cada vez que terminas, marca ✓ Limpia (sin errores y a tempo) o ✗ Fallo. Con 3 limpias seguidas el tempo sube; con un fallo, baja. ', el('button', {class:'btn sm', type:'button', onclick:function(){ State.settings.ladderHintOff = true; saveSettings(); renderHoy(); }}, 'Entendido')) : null,
     el('details', {class:'why'}, el('summary', null, '¿Por qué este bloque?'), el('p', {class:'small muted'}, def.why)));
   var slot = el('div', {class:'tool-slot'});
   if (e.tool === 'cierre') slot.append(cierreCard());
@@ -1832,8 +1850,7 @@ function runBar(e){
         el('button', {class:'btn', type:'button', onclick:function(){ R.menu = false; R.finish(true); }}, 'Saltar este paso')),
       (e.alts && e.alts.length) ? el('p', {class:'small muted'}, 'Otra opción cambia el paso por uno equivalente de tu objetivo. Saltar lo deja sin hacer. Los dos quedan anotados.') : el('p', {class:'small muted'}, 'Saltar deja el paso sin hacer y queda anotado.'),
       el('h3', null, 'Abrir también'), also,
-      el('h3', null, 'Teclado y pedal'),
-      el('p', {class:'small'}, 'Espacio: clic · → o AvPág: limpia · ← o RePág: fallo · N: terminar el paso.'),
+      el('details', {class:'opts'}, el('summary', null, 'Con pedal o teclado'), el('p', {class:'small', style:'margin-top:6px'}, 'Espacio: clic · → o AvPág: limpia · ← o RePág: fallo · N: terminar el paso.')),
       el('h3', null, 'Ir a otra pestaña'),
       el('div', {class:'row'}, ['tocar','ruta','herramientas','registro','guia'].map(function(t){ return el('a', {class:'btn sm ghost', href:'#' + t}, {tocar:'Tocar', ruta:'Objetivo', herramientas:'Herramientas', registro:'Registro', guia:'Guía'}[t]); })),
       el('p', {class:'small muted'}, 'La sesión sigue abierta: vuelve a Practicar para retomarla.'),
@@ -1893,8 +1910,9 @@ function renderRuta(){
     if (r.items.length && !confirmExample) { confirmExample = true; exBtn.textContent = 'Reemplaza tu objetivo actual. ¿Seguro?'; exBtn.classList.add('bad'); setTimeout(function(){ confirmExample = false; renderRuta(); }, 5000); return; }
     confirmExample = false; State.route = exampleRoute(); saveRoute(); renderAll(); toast('Ejemplo cargado.');
   }}, 'Cargar un ejemplo: blues');
+  if (r.example) v.append(el('div', {class:'hint'}, 'Este es un objetivo de ejemplo: improvisar sobre un blues en La. Cámbialo por el tuyo, o déjalo si te sirve. ', el('button', {class:'btn sm', type:'button', onclick:function(){ delete r.example; saveRoute(); renderRuta(); }}, 'Me sirve, es mío')));
   v.append(el('div', {class:'card'}, el('h1', null, 'Objetivo'),
-    el('p', {class:'muted'}, 'Los pasos de tu objetivo, en orden. El planificador toma el primero en "Aprendiendo" o "Pendiente" como nuevo, y repasa lo que está en "Consolidando" o "Dominado" cuando vence (a 3, 7, 14 y 30 días).'),
+    el('p', {class:'muted'}, 'Los pasos de tu objetivo, en orden. Cada sesión trae como nuevo el primer paso que estás aprendiendo o que falta, y repasa lo que ya consolidaste cuando le toca: a los 3, 7, 14 y 30 días.'),
     el('label', {class:'f'}, 'Objetivo', goal),
     el('div', {class:'it-g'},
       el('label', {class:'f'}, 'Tonalidad', sel(NOTES_ES.map(function(x, k){ return [k, noteName(k)]; }), r.tonic, function(x){ r.tonic = +x; saveRouteSoon(); Ear.render(); })),
@@ -1936,7 +1954,12 @@ function renderHerr(){
   var busy = Runner.s && !Runner.done();
   if (!busy) { Metro.bind(null); Fret.configure(Fret.strings, null); Ear.configure(null); Chords.setFree(); }
   var g = el('div', {class:'grid2'});
-  ['afinador','metro','acordes','diapason','oido','audio'].forEach(function(t){ Tools.mount(t, g); });
+  var phone = window.matchMedia && matchMedia('(max-width:700px)').matches, open1 = State.settings.toolOpen || 'afinador';
+  ['afinador','metro','acordes','diapason','oido','audio'].forEach(function(t){
+    if (!phone) { Tools.mount(t, g); return; }
+    var slot = el('div', {style:'margin-top:10px'}); Tools.mount(t, slot);
+    g.append(el('details', {class:'card tool-acc', open: t === open1 ? true : null, ontoggle:function(ev){ if (!ev.target.open) return; g.querySelectorAll('details.tool-acc').forEach(function(d){ if (d !== ev.target) d.open = false; }); if (State.settings.toolOpen !== t) { State.settings.toolOpen = t; saveSettings(); } }}, el('summary', null, TOOLS[t]), slot));
+  });
   v.append(el('p', {class:'muted'}, busy ? 'Tienes una sesión en curso: lo que hagas aquí con el metrónomo cuenta para el paso actual.' : 'Para usar cuando quieras, sin sesión ni objetivo. Lo que hagas aquí no entra al registro de la F0.'), g);
 }
 
@@ -2145,8 +2168,7 @@ function pasteSummary(P, song){
   var st = P.stats, seen = {}, approx = [];
   songChordToks(song).forEach(function(t){ var c = parseSym(t); if (!c) return; var n = symName(c, 0, null).replace(/^\((.*)\)$/, '$1'); if (seen[n]) return; seen[n] = 1; var sh = shapeFor(c); if (sh && (sh.approx || sh.noBass)) approx.push(displayName(n)); });
   var nl = function(n, one, many){ return n + ' ' + (n === 1 ? one : many); };
-  return 'Leí ' + [nl(st.lyc, 'línea de letra con acordes', 'líneas de letra con acordes'), nl(st.ch, 'solo de acordes', 'solo de acordes'), nl(st.tab, 'tablatura', 'tablaturas'), nl(st.sec, 'sección', 'secciones')].join(', ') +
-    ', y ' + nl(Object.keys(seen).length, 'acorde distinto', 'acordes distintos') + '.' + (approx.length ? ' Con diagrama aproximado: ' + approx.join(', ') + '.' : '') + ' Si algo quedó mal, pulsa Corregir y toca la línea.';
+  return 'Listo: ' + nl(Object.keys(seen).length, 'acorde', 'acordes distintos') + ', cada uno sobre su sílaba' + (st.tab ? ', y ' + nl(st.tab, 'tablatura', 'tablaturas') : '') + '.' + (approx.length ? ' Con diagrama aproximado: ' + approx.join(', ') + '.' : '') + ' Si algo quedó mal, pulsa Corregir y toca la línea.';
 }
 var Song = {
   cur:null, editing:false, editLine:-1, note:null, scrollOn:false, raf:null, last:0, acc:0, speedI:3, t0:null, iv:null, wake:null, bar:null, playBtn:null,
@@ -2262,6 +2284,8 @@ function restoreSongs(f){
 }
 function backupCard(){
   var mine = (State.songs || []).filter(function(s){ return !s.example; }).length;
+  if (!mine) { var f0 = el('input', {type:'file', accept:'application/json,.json', 'aria-label':'Archivo de respaldo', hidden:true}); f0.addEventListener('change', function(){ var f = f0.files && f0.files[0]; if (f) restoreSongs(f); f0.value = ''; });
+    return el('p', {class:'small muted', style:'padding:0 4px'}, '¿Ya tenías un respaldo de tus canciones? ', el('button', {class:'btn sm', type:'button', onclick:function(){ f0.click(); }}, 'Recuperarlas'), f0); }
   var b = Store.lsGet('respaldo', null), pend = unbackedSongs();
   var file = el('input', {type:'file', accept:'application/json,.json', 'aria-label':'Archivo de respaldo', hidden:true});
   file.addEventListener('change', function(){ var f = file.files && file.files[0]; if (f) restoreSongs(f); file.value = ''; });
@@ -2286,7 +2310,7 @@ function backupCard(){
 }
 function renderPaste(v, s){
   var title = el('input', {type:'text', 'aria-label':'Título', placeholder:'Título'}), artist = el('input', {type:'text', 'aria-label':'Artista', placeholder:'Artista (opcional)'});
-  var ta = el('textarea', {class:'paste', spellcheck:'false', autocapitalize:'off', autocomplete:'off', 'aria-label':'Cifrado', placeholder:'Am          G\nHoy me voy de aquí\n\no en ChordPro:\n[Am]Hoy me [G]voy de aquí'});
+  var ta = el('textarea', {class:'paste', spellcheck:'false', autocapitalize:'off', autocomplete:'off', 'aria-label':'Cifrado', placeholder:'Am          G\nHoy me voy de aquí\n\no con corchetes:\n[Am]Hoy me [G]voy de aquí'});
   if (s) { title.value = s.title; artist.value = s.artist || ''; ta.value = s.src || s.lines.map(lineToText).join('\n'); }
   var save = function(){
     var txt = ta.value; if (!txt.trim()) { toast('Pega primero el cifrado.'); return; }
@@ -2302,7 +2326,7 @@ function renderPaste(v, s){
   put(v, el('div', {class:'card'},
     el('a', {class:'btn sm ghost', href: s ? '#tocar/' + s.id : '#tocar'}, s ? '← Volver a la canción' : '← Canciones'),
     el('h1', null, s ? 'Volver a pegar el texto' : 'Pegar una canción'),
-    el('p', {class:'muted'}, 'Copia el cifrado de donde lo sacas, con los acordes en una línea y la letra en la de abajo, y pégalo aquí tal cual: los espacios dicen dónde cae cada acorde. También sirve ChordPro, con el acorde entre corchetes antes de su sílaba.'),
+    el('p', {class:'muted'}, 'Copia el cifrado de donde lo sacas, con los acordes en una línea y la letra en la de abajo, y pégalo aquí tal cual: los espacios dicen dónde cae cada acorde. También sirve escribir el acorde entre corchetes justo antes de su sílaba, como [Am]Hoy.'),
     s ? el('p', {class:'small muted'}, 'Las líneas que cambies cuentan como corregidas en el registro de la F0.') : null,
     el('div', {class:'grid2'}, el('label', {class:'f'}, 'Título', title), el('label', {class:'f'}, 'Artista', artist)),
     el('label', {class:'f'}, 'Cifrado', ta),
@@ -2428,19 +2452,23 @@ function renderSong(v, s){
     metro = el('details', {class:'opts', open: State.settings.songMetroOpen ? true : null, ontoggle:function(ev){ if (!!State.settings.songMetroOpen !== ev.target.open) { State.settings.songMetroOpen = ev.target.open; saveSettings(); } }},
       el('summary', {id:'song-metro-sum'}, 'Metrónomo · ' + Metro.bpm + ' BPM' + (Metro.running ? ' · sonando' : '')), mw);
   }
+  var setSum = [keyTxt ? 'Tono ' + keyTxt : 'Tono original', C ? 'cejilla ' + C : 'sin cejilla', 'letra ' + SONG_SIZES[songSizeI()] + ' px', 'metrónomo ' + Metro.bpm + (Metro.running ? ' (sonando)' : ''), Rec.state === 'rec' ? 'grabando' : ''].filter(Boolean).join(' · ');
   var head = el('div', {class:'card sv-ctl'},
     el('div', {class:'row', style:'justify-content:space-between'}, el('a', {class:'btn sm ghost', href:'#tocar'}, '← Canciones'),
       el('div', {class:'row', style:'gap:8px'}, el('a', {class:'btn sm', href:'#herramientas', title:'Abre el afinador. Para volver, la canción queda como la última en Tocar.'}, 'Afinar'),
       el('button', {class:'btn sm' + (Song.editing ? ' primary' : ''), type:'button', onclick:function(){ Song.editing = !Song.editing; Song.editLine = -1; renderTocar(); }}, Song.editing ? 'Listo' : 'Corregir'))),
     el('div', null, el('h1', null, s.title), s.artist ? el('p', {class:'muted'}, s.artist) : null),
     Song.note ? el('div', {class:'hint ok'}, Song.note, ' ', el('button', {class:'btn sm ghost', type:'button', onclick:function(){ Song.note = null; renderTocar(); }}, 'Entendido')) : null,
+    el('details', {class:'sv-set', open: State.settings.songSetOpen ? true : null, ontoggle:function(ev){ if (!!State.settings.songSetOpen !== ev.target.open) { State.settings.songSetOpen = ev.target.open; saveSettings(); } }},
+      el('summary', null, el('span', {class:'sv-sum'}, setSum)),
+      el('div', {class:'sv-ctl', style:'margin-top:10px'},
     el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Tono'), step('Tono', tonoVal, function(){ set(function(){ s.transpose = T <= -11 ? 0 : T - 1; }); }, function(){ set(function(){ s.transpose = T >= 11 ? 0 : T + 1; }); }), keyTxt ? el('span', {class:'small muted'}, keyTxt) : null),
     el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Cejilla'), step('Cejilla', C ? 'Traste ' + C : 'Sin cejilla', function(){ set(function(){ s.capo = Math.max(0, C - 1); }); }, function(){ set(function(){ s.capo = Math.min(9, C + 1); }); }),
       sugTxt ? el('button', {class:'btn sm', type:'button', onclick:function(){ set(function(){ s.capo = sug; }); }}, 'Usar la sugerida') : null, sugTxt ? el('span', {class:'small muted'}, sugTxt) : null),
     C ? el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}), el('span', {class:'small'}, capoTxt), el('label', {class:'check small'}, chk(s.showSounding, function(x){ set(function(){ s.showSounding = x; }); }), 'Mostrar también el acorde que suena')) : null,
     el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Letra'), step('Tamaño de la letra', SONG_SIZES[songSizeI()] + ' px', function(){ State.settings.songSizeI = Math.max(0, songSizeI() - 1); saveSettings(); renderTocar(); }, function(){ State.settings.songSizeI = Math.min(SONG_SIZES.length - 1, songSizeI() + 1); saveSettings(); renderTocar(); })),
     metro,
-    el('details', {class:'opts', open: (Rec.state === 'rec' || Rec.takes.length) ? true : null}, el('summary', null, Rec.state === 'rec' ? '● Grabando' : 'Grabarte tocando'), el('div', {style:'margin-top:8px'}, Rec.view())),
+    el('details', {class:'opts', open: (Rec.state === 'rec' || Rec.takes.length) ? true : null}, el('summary', null, Rec.state === 'rec' ? '● Grabando' : 'Grabarte tocando'), el('div', {style:'margin-top:8px'}, Rec.view())))),
     strip.childNodes.length ? strip : null);
   var bar = el('div', {class:'sv-bar'});
   Song.playBtn = el('button', {class:'btn primary', type:'button', onclick:function(){ Song.toggleScroll(); }});
@@ -2499,7 +2527,7 @@ function renderAll(){
 }
 function paintNotation(){ document.querySelectorAll('#notation button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.n === State.settings.notation ? 'true' : 'false'); }); }
 document.querySelectorAll('#notation button').forEach(function(b){ b.addEventListener('click', function(){ State.settings.notation = b.dataset.n; paintNotation(); saveSettings(); Chords.render(); Fret.render(); Ear.render(); renderAll(); }); });
-window.addEventListener('hashchange', renderAll);
+window.addEventListener('hashchange', function(){ renderAll(); window.scrollTo(0, 0); }); /* cada pantalla nueva empieza arriba */
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
 document.addEventListener('keydown', function(e){
   var t = e.target, tag = t && t.tagName;
