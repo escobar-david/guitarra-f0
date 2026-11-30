@@ -308,6 +308,15 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sv-edit{font-size:1rem}
 .sv-edit textarea{font-family:var(--font-mono);min-height:64px}
 .sv-bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;align-items:stretch}
+/* Video de YouTube en la canción: queda fijo arriba mientras la letra baja */
+.yt-card{display:grid;gap:8px;padding:10px 12px}
+.yt-card.pin{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.yt-frame{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-ctl{display:grid;gap:6px}
+.yt-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.yt-row .btn.sm{min-height:38px;padding-inline:10px}
+.yt-msg{display:grid;gap:8px}
 .sv-bar .btn{min-height:60px;min-width:56px;font-size:1.25rem;padding:6px 10px}
 .sv-play{display:grid;flex:1 1 auto;max-width:260px}
 /* En la canción el metrónomo es solo el clic: la escalera es de Practicar */
@@ -396,6 +405,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li>La pantalla no se apaga mientras la canción está abierta. Un día cuenta como día con Tocar si tuviste una canción abierta al menos 1 minuto.</li>
           <li><strong>Metrónomo:</strong> ábrelo arriba de los diagramas y pulsa <em>▶ Clic</em>. Cada canción guarda su tempo, así que la próxima vez lo encuentras listo. Si sales de la app o se bloquea la pantalla, el clic se detiene y te avisa al volver, porque en segundo plano el navegador le hace perder el pulso. Mientras suena, el botón <em>■ Parar el clic</em> queda sobre la barra de abajo. Al salir de la canción, el clic se detiene.</li>
           <li><strong>Afinar:</strong> el botón de arriba abre el afinador en Herramientas. Para volver, en Tocar la canción aparece como la última que abriste.</li>
+          <li><strong>Video de YouTube:</strong> pega el enlace al pegar la canción, o después en <em>Ajustes</em> → <em>Video</em>. El video queda arriba de la letra y, con <em>Fijo</em> marcado, se queda ahí mientras la letra baja. El selector de porcentaje lo pone más lento sin cambiar el tono, y <em>⟲ 5 s</em> vuelve un poco atrás. Marca <em>A</em> al empezar la parte difícil y <em>B</em> al terminarla: con <em>Loop</em> marcado, se repite sola; <em>Borrar</em> quita el tramo. La velocidad y el tramo quedan guardados en la canción. El tono del video no se puede cambiar, porque YouTube no lo permite; si el guitarrista afinó más abajo, usa <em>Tono</em> para que tus acordes suenen igual que el video. Necesita internet, y no funciona en la página de Claude ni con los videos cuyo dueño no deja verlos fuera de YouTube: en esos casos sale un botón para abrirlo en YouTube.</li>
           <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
           <li><strong>Respaldo:</strong> en la versión web y en la local, tus canciones quedan solo en ese navegador, y si se borran sus datos se pierden. Al final de la lista de canciones, <em>Respaldar mis canciones</em> descarga un archivo con todas; guárdalo en Drive, en un correo o en el computador. Con <em>Recuperar desde un respaldo</em> eliges ese archivo, en el mismo teléfono o en otro: no se duplican y, si una cambió, queda la más reciente. En iPhone, agrega la página a la pantalla de inicio para que Safari no borre sus datos.</li>
           <li>Todavía no están tu grabación de la canción con loops ni "practicar esta parte": llegan en los próximos días.</li>
@@ -2275,6 +2285,105 @@ function pasteSummary(P, song){
   var nl = function(n, one, many){ return n + ' ' + (n === 1 ? one : many); };
   return 'Listo: ' + nl(Object.keys(seen).length, 'acorde', 'acordes distintos') + ', cada uno sobre su sílaba' + (st.tab ? ', y ' + nl(st.tab, 'tablatura', 'tablaturas') : '') + '.' + (approx.length ? ' Con diagrama aproximado: ' + approx.join(', ') + '.' : '') + ' Si algo quedó mal, pulsa Corregir y toca la línea.';
 }
+/* ---------- Video de YouTube de la canción ----------
+   Usa el reproductor oficial de YouTube: el video se ve y se escucha tal cual, con su velocidad y un loop A–B.
+   El tono no se puede cambiar: YouTube no deja que otra página toque el sonido de su reproductor. */
+var YT_RATES = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1];
+function ytParse(u){
+  u = String(u || '').trim(); if (/^[A-Za-z0-9_-]{11}$/.test(u)) return u;
+  var m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+function ytUrl(id){ return 'https://www.youtube.com/watch?v=' + id; }
+var Yt = {
+  box:null, frame:null, ctl:null, msg:null, player:null, ready:false, song:null, vid:null, iv:null, apiP:null, failed:false,
+  api: function(){
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (this.apiP) return this.apiP; var self = this;
+    this.apiP = new Promise(function(res, rej){
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function(){ if (typeof prev === 'function') { try { prev(); } catch(e){} } res(); };
+      var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+      sc.onerror = function(){ sc.remove(); self.apiP = null; rej(new Error('sin YouTube')); };
+      document.head.append(sc);
+    });
+    return this.apiP;
+  },
+  /* El recuadro se arma una vez por canción y no se rehace con el resto de la vista: si saliera de la página, el video partiría de cero. */
+  holder: function(s){
+    var y = s.yt;
+    if (!y || !y.id) { this.stop(); return null; }
+    if (IN_CLAUDE) { this.stop(); return el('div', {class:'card yt-card'}, el('p', {class:'small', style:'margin:0'}, 'En la página de Claude no se pueden ver videos de YouTube. Se ven en la versión web y en la local.'), el('div', {class:'row'}, el('a', {class:'btn sm', href:ytUrl(y.id), target:'_blank', rel:'noopener'}, 'Abrir en YouTube'))); }
+    if (this.box && this.song === s && this.vid === y.id) { this.paint(); return this.box; }
+    this.stop(); var self = this, target = el('div');
+    this.song = s; this.vid = y.id; this.ready = false; this.failed = false;
+    this.frame = el('div', {class:'yt-frame'}, target);
+    this.msg = el('div', {class:'yt-msg', hidden:true});
+    this.ctl = el('div', {class:'yt-ctl'});
+    this.box = el('div', {class:'card yt-card'}, this.frame, this.msg, this.ctl);
+    this.api().then(function(){
+      if (self.song !== s || self.vid !== y.id) return;
+      var pv = {playsinline:1, rel:0}; if (/^https?:$/.test(location.protocol)) pv.origin = location.origin;
+      if (y.A != null) pv.start = Math.floor(y.A);
+      self.player = new YT.Player(target, {videoId:y.id, width:'100%', height:'100%', playerVars:pv, events:{
+        onReady: function(){ self.ready = true; self.applyRate(); self.paint(); },
+        onStateChange: function(e){ if (e.data === 1) { self.applyRate(); self.watch(); } else self.unwatch(); self.paint(); },
+        /* Si cambias la velocidad desde el menú del video, también queda guardada */
+        onPlaybackRateChange: function(e){ if (self.song && self.song.yt && typeof e.data === 'number') { self.song.yt.rate = e.data; saveSongSoon(self.song); } self.paint(); },
+        onError: function(e){ self.fail(e.data); }
+      }});
+    }).catch(function(){ if (self.song === s) self.fail('red'); });
+    this.paint(); return this.box;
+  },
+  applyRate: function(){ var p = this.player, r = (this.song && this.song.yt && this.song.yt.rate) || 1; if (!this.ready || !p) return; try { if (Math.abs(p.getPlaybackRate() - r) > 0.001) p.setPlaybackRate(r); } catch(e){} },
+  setRate: function(r){
+    var self = this, y = this.song.yt, p = this.player; if (!this.ready || !p) return;
+    y.rate = r; p.setPlaybackRate(r); saveSongSoon(this.song);
+    setTimeout(function(){ if (!self.ready || self.player !== p) return; var a = p.getPlaybackRate(); if (Math.abs(a - r) > 0.001) { y.rate = a; saveSongSoon(self.song); toast('Este video no permite ' + Math.round(r * 100) + ' %. Quedó en ' + Math.round(a * 100) + ' %.'); } self.paint(); }, 500);
+  },
+  t: function(){ try { return this.player.getCurrentTime() || 0; } catch(e){ return 0; } },
+  playing: function(){ try { return this.ready && this.player.getPlayerState() === 1; } catch(e){ return false; } },
+  /* Loop A–B: al llegar a B vuelve a A */
+  watch: function(){
+    var self = this; this.unwatch();
+    this.iv = setInterval(function(){ var y = self.song && self.song.yt; if (!y || !self.ready) return; if (y.loop !== false && y.A != null && y.B != null && y.B > y.A && self.t() >= y.B) self.player.seekTo(y.A, true); }, 120);
+  },
+  unwatch: function(){ clearInterval(this.iv); this.iv = null; },
+  pause: function(){ try { if (this.ready) this.player.pauseVideo(); } catch(e){} },
+  stop: function(){
+    this.unwatch(); if (this.player) { try { this.player.destroy(); } catch(e){} }
+    if (this.box) this.box.remove();
+    this.player = null; this.ready = false; this.box = this.frame = this.ctl = this.msg = null; this.song = null; this.vid = null; this.failed = false;
+  },
+  fail: function(code){
+    var self = this, s = this.song; if (!this.box) return; this.failed = true; this.unwatch();
+    var why = code === 'red' ? 'No se pudo cargar YouTube. Revisa la conexión a internet.' : code === 101 || code === 150 ? 'Este video no se puede ver fuera de YouTube: su dueño no lo permite o ya no está disponible.' : code === 100 ? 'Este video no existe o es privado.' : code === 2 ? 'El enlace no parece de un video.' : 'Este video no se puede ver aquí.';
+    this.frame.hidden = true; this.msg.hidden = false; this.ctl.textContent = '';
+    put(this.msg, el('p', {class:'small', style:'margin:0'}, why), el('div', {class:'row'}, el('a', {class:'btn sm', href:ytUrl(this.vid), target:'_blank', rel:'noopener'}, 'Abrir en YouTube'),
+      code === 'red' ? el('button', {class:'btn sm', type:'button', onclick:function(){ self.stop(); if (Song.cur === s) renderTocar(); }}, 'Reintentar') : null));
+    this.box.classList.remove('pin');
+  },
+  paint: function(){
+    if (!this.ctl || this.failed) return; var self = this, y = this.song.yt, ok = this.ready && !!this.player, n = this.ctl;
+    this.box.classList.toggle('pin', State.settings.ytPin !== false);
+    n.textContent = '';
+    var save = function(){ saveSongSoon(self.song); self.paint(); };
+    var cur = ok ? this.player.getPlaybackRate() : (y.rate || 1), rates = YT_RATES.slice(); if (rates.indexOf(cur) < 0) { rates.push(cur); rates.sort(function(a, b){ return a - b; }); }
+    var speed = sel(rates.map(function(r){ return [r, Math.round(r * 100) + ' %']; }), cur, function(v){ self.setRate(+v); }, {'aria-label':'Velocidad del video', title:'Velocidad del video', style:'width:auto', disabled:!ok});
+    var hasAB = y.A != null || y.B != null;
+    put(n,
+      el('div', {class:'yt-row'},
+        el('button', {class:'btn sm primary', type:'button', disabled:!ok, 'aria-label': this.playing() ? 'Pausar el video' : 'Reproducir el video', style:'min-width:48px', onclick:function(){ self.playing() ? self.player.pauseVideo() : self.player.playVideo(); }}, this.playing() ? '⏸' : '▶'),
+        el('button', {class:'btn sm', type:'button', disabled:!ok, 'aria-label':'Atrás 5 segundos', onclick:function(){ self.player.seekTo(Math.max(0, self.t() - 5), true); }}, '⟲ 5 s'),
+        el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el inicio del tramo', onclick:function(){ y.A = self.t(); if (y.B != null && y.B <= y.A) y.B = null; save(); }}, 'A ' + (y.A == null ? '' : mmss(y.A))),
+        el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el final del tramo', onclick:function(){ var x = self.t(); if (y.A != null && x > y.A) { y.B = x; save(); } else toast('Marca primero el inicio (A).'); }}, 'B ' + (y.B == null ? '' : mmss(y.B)))),
+      el('div', {class:'yt-row'}, speed,
+        el('label', {class:'check small', title:'Al llegar a B vuelve a A'}, chk(y.loop !== false, function(v){ y.loop = v; save(); }), 'Loop'),
+        el('label', {class:'check small', title:'El video se queda arriba mientras la letra baja'}, chk(State.settings.ytPin !== false, function(v){ State.settings.ytPin = v; saveSettings(); self.paint(); }), 'Fijo'),
+        hasAB ? el('button', {class:'btn sm ghost', type:'button', 'aria-label':'Borrar el tramo A–B', onclick:function(){ y.A = null; y.B = null; save(); }}, 'Borrar') : null));
+  }
+};
+
 var Song = {
   cur:null, editing:false, editLine:-1, note:null, scrollOn:false, raf:null, last:0, acc:0, speedI:3, t0:null, iv:null, wake:null, bar:null, playBtn:null,
   open: function(s){
@@ -2290,7 +2399,7 @@ var Song = {
   close: function(){
     if (!this.cur) return; this.flush(); this.stopScroll(); clearInterval(this.iv); this.iv = null;
     Metro.onBpm = null; if (Metro.running && !(Runner.s && !Runner.done())) Metro.stop();
-    this.cur = null; this.t0 = null; this.note = null; this.bar = null; this.playBtn = null;
+    this.cur = null; this.t0 = null; this.note = null; this.bar = null; this.playBtn = null; this.ytEdit = false; Yt.stop();
     document.body.classList.remove('reading'); if (this.wake) { try { this.wake.release(); } catch(e){} this.wake = null; }
   },
   keepAwake: function(){ var self = this; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ self.wake = w; }).catch(function(){}); } catch(e){} },
@@ -2318,7 +2427,7 @@ var Song = {
   paintBar: function(){ var b = this.playBtn; if (!b || !b.isConnected) return; b.textContent = ''; b.append(this.cd ? 'Empieza en ' + this.cd + '…' : (this.scrollOn ? '⏸ Pausa' : '▶ Desplazar'), el('small', null, 'velocidad ' + (this.speedI + 1) + ' de ' + SCROLL_SPEEDS.length)); }
 };
 function renderTocar(){
-  var v = $('#v-tocar'); v.textContent = '';
+  var v = $('#v-tocar'); Array.prototype.slice.call(v.childNodes).forEach(function(n){ if (n !== Yt.box) n.remove(); }); /* el video sigue sonando si solo cambia el tono, la letra, etc. */
   if (!State.loaded) { v.append(el('div', {class:'card'}, el('h1', null, 'Tocar'), el('p', {class:'muted'}, 'Cargando tus canciones…'))); return; }
   var p = location.hash.replace('#', '').split('/'), id = p[1] || '', sub = p[2] || '';
   if (id === 'nueva') { Song.close(); return renderPaste(v, null); }
@@ -2432,17 +2541,20 @@ function backupCard(){
 function renderPaste(v, s){
   var title = el('input', {type:'text', 'aria-label':'Título', placeholder:'Título'}), artist = el('input', {type:'text', 'aria-label':'Artista', placeholder:'Artista (opcional)'});
   var ta = el('textarea', {class:'paste', spellcheck:'false', autocapitalize:'off', autocomplete:'off', 'aria-label':'Cifrado', placeholder:'Am          G\nHoy me voy de aquí\n\no con corchetes:\n[Am]Hoy me [G]voy de aquí'});
-  if (s) { title.value = s.title; artist.value = s.artist || ''; ta.value = s.src || s.lines.map(lineToText).join('\n'); }
+  var ytIn = el('input', {type:'text', 'aria-label':'Video de YouTube', placeholder:'Enlace del video (opcional)', inputmode:'url', autocapitalize:'off', autocomplete:'off'});
+  if (s) { title.value = s.title; artist.value = s.artist || ''; ta.value = s.src || s.lines.map(lineToText).join('\n'); if (s.yt) ytIn.value = ytUrl(s.yt.id); }
   var save = function(){
     var txt = ta.value; if (!txt.trim()) { toast('Pega primero el cifrado.'); return; }
+    var yv = ytIn.value.trim(), yid = yv ? ytParse(yv) : null; if (yv && !yid) { toast('Ese enlace no parece de un video de YouTube.'); return; }
+    var setYt = function(x){ if (!yid) delete x.yt; else if (!x.yt || x.yt.id !== yid) x.yt = {id:yid, rate:1, A:null, B:null, loop:true}; };
     if (s) {
       var old = {}; String(s.src || '').split('\n').forEach(function(l){ old[l.trim()] = 1; });
       var changed = txt.split('\n').filter(function(l){ return l.trim() && !old[l.trim()]; }).length;
-      var P = parseSong(txt); s.src = txt; s.lines = P.lines; s.fixes = (s.fixes || 0) + changed; s.title = title.value.trim() || s.title; s.artist = artist.value.trim();
+      var P = parseSong(txt); s.src = txt; s.lines = P.lines; s.fixes = (s.fixes || 0) + changed; s.title = title.value.trim() || s.title; s.artist = artist.value.trim(); setYt(s);
       saveSong(s); Song.note = pasteSummary(P, s); location.hash = '#tocar/' + s.id; return;
     }
     var r = songFromText(txt, title.value, artist.value);
-    State.songs.push(r.song); saveSong(r.song); Song.note = pasteSummary(r.parsed, r.song); location.hash = '#tocar/' + r.song.id;
+    setYt(r.song); State.songs.push(r.song); saveSong(r.song); Song.note = pasteSummary(r.parsed, r.song); location.hash = '#tocar/' + r.song.id;
   };
   put(v, el('div', {class:'card'},
     el('a', {class:'btn sm ghost', href: s ? '#tocar/' + s.id : '#tocar'}, s ? '← Volver a la canción' : '← Canciones'),
@@ -2451,6 +2563,7 @@ function renderPaste(v, s){
     s ? el('p', {class:'small muted'}, 'Las líneas que cambies cuentan como corregidas en el registro de la F0.') : null,
     el('div', {class:'grid2'}, el('label', {class:'f'}, 'Título', title), el('label', {class:'f'}, 'Artista', artist)),
     el('label', {class:'f'}, 'Cifrado', ta),
+    el('label', {class:'f'}, 'Video de YouTube con el que la practicas', ytIn),
     el('div', {class:'row'}, el('button', {class:'btn primary xl', type:'button', onclick:save}, s ? 'Guardar y volver' : 'Guardar y tocar'))));
 }
 /* Diagrama grande de un acorde de la letra; se cierra con un toque */
@@ -2581,7 +2694,20 @@ function renderSong(v, s){
     metro = el('details', {class:'opts', open: State.settings.songMetroOpen ? true : null, ontoggle:function(ev){ if (!!State.settings.songMetroOpen !== ev.target.open) { State.settings.songMetroOpen = ev.target.open; saveSettings(); } }},
       el('summary', {id:'song-metro-sum'}, 'Metrónomo · ' + Metro.bpm + ' BPM' + (Metro.running ? ' · sonando' : '')), mw);
   }
-  var setSum = [keyTxt ? 'Tono ' + keyTxt : 'Tono original', C ? 'cejilla ' + C : 'sin cejilla', 'letra ' + SONG_SIZES[songSizeI()] + ' px', 'metrónomo ' + Metro.bpm + (Metro.running ? ' (sonando)' : ''), Rec.state === 'rec' ? 'grabando' : ''].filter(Boolean).join(' · ');
+  /* Video de YouTube de la canción */
+  var ytRow;
+  if (s.yt && !Song.ytEdit) ytRow = el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Video'), el('span', {class:'small muted'}, 'De YouTube'),
+    el('button', {class:'btn sm', type:'button', onclick:function(){ Song.ytEdit = true; renderTocar(); }}, 'Cambiar'),
+    el('button', {class:'btn sm', type:'button', onclick:function(){ delete s.yt; saveSong(s); renderTocar(); toast('Quitaste el video de esta canción.'); }}, 'Quitar'));
+  else {
+    var ytIn = el('input', {type:'text', 'aria-label':'Enlace de YouTube', placeholder:'Pega el enlace de YouTube', inputmode:'url', autocapitalize:'off', autocomplete:'off', style:'flex:1 1 180px;min-width:0'}); if (s.yt) ytIn.value = ytUrl(s.yt.id);
+    var ytAdd = function(){ var id = ytParse(ytIn.value); if (!id) { toast('Ese enlace no parece de un video de YouTube.'); return; } if (!s.yt || s.yt.id !== id) s.yt = {id:id, rate:1, A:null, B:null, loop:true}; Song.ytEdit = false; saveSong(s); renderTocar(); };
+    ytIn.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); ytAdd(); } });
+    ytRow = el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Video'), ytIn, el('button', {class:'btn sm', type:'button', onclick:ytAdd}, s.yt ? 'Guardar' : 'Agregar'),
+      Song.ytEdit ? el('button', {class:'btn sm ghost', type:'button', onclick:function(){ Song.ytEdit = false; renderTocar(); }}, 'Cancelar') : null,
+      s.yt ? null : el('span', {class:'small muted', style:'flex-basis:100%'}, 'El video con el que practicas esta canción. Se ve arriba de la letra, más lento si quieres y con loop A–B.'));
+  }
+  var setSum = [keyTxt ? 'Tono ' + keyTxt : 'Tono original', C ? 'cejilla ' + C : 'sin cejilla', 'letra ' + SONG_SIZES[songSizeI()] + ' px', 'metrónomo ' + Metro.bpm + (Metro.running ? ' (sonando)' : ''), s.yt ? 'video' : '', Rec.state === 'rec' ? 'grabando' : ''].filter(Boolean).join(' · ');
   var head = el('div', {class:'card sv-ctl'},
     el('div', {class:'row', style:'justify-content:space-between'}, el('a', {class:'btn sm ghost', href:'#tocar'}, '← Canciones'),
       el('div', {class:'row', style:'gap:8px'}, el('a', {class:'btn sm', href:'#herramientas', title:'Abre el afinador. Para volver, la canción queda como la última en Tocar.'}, 'Afinar'),
@@ -2596,9 +2722,9 @@ function renderSong(v, s){
       sugTxt ? el('button', {class:'btn sm', type:'button', onclick:function(){ set(function(){ s.capo = sug; }); }}, 'Usar la sugerida') : null, sugTxt ? el('span', {class:'small muted'}, sugTxt) : null),
     C ? el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}), el('span', {class:'small'}, capoTxt), el('label', {class:'check small'}, chk(s.showSounding, function(x){ set(function(){ s.showSounding = x; }); }), 'Mostrar también el acorde que suena')) : null,
     el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Letra'), step('Tamaño de la letra', SONG_SIZES[songSizeI()] + ' px', function(){ State.settings.songSizeI = Math.max(0, songSizeI() - 1); saveSettings(); renderTocar(); }, function(){ State.settings.songSizeI = Math.min(SONG_SIZES.length - 1, songSizeI() + 1); saveSettings(); renderTocar(); })),
+    ytRow,
     metro,
-    el('details', {class:'opts', open: (Rec.state === 'rec' || Rec.takes.length) ? true : null}, el('summary', null, Rec.state === 'rec' ? '● Grabando' : 'Grabarte tocando'), el('div', {style:'margin-top:8px'}, Rec.view())))),
-    strip.childNodes.length ? strip : null);
+    el('details', {class:'opts', open: (Rec.state === 'rec' || Rec.takes.length) ? true : null}, el('summary', null, Rec.state === 'rec' ? '● Grabando' : 'Grabarte tocando'), el('div', {style:'margin-top:8px'}, Rec.view())))));
   var bar = el('div', {class:'sv-bar'});
   Song.playBtn = el('button', {class:'btn primary', type:'button', onclick:function(){ Song.toggleScroll(); }});
   put(bar, el('button', {class:'btn', type:'button', 'aria-label':'Página anterior', onclick:function(){ Song.page(-1); }}, '▲'),
@@ -2610,7 +2736,8 @@ function renderSong(v, s){
   var body = songBody(s, names);
   body.addEventListener('click', function(ev){ if (Song.editing) return; var c = ev.target.closest && ev.target.closest('.c[data-k]'); if (!c) return; ev.stopPropagation(); showChordPop(c.getAttribute('data-k')); });
   var stopClic = el('button', {id:'song-clic', class:'btn song-clic', type:'button', hidden: !Metro.running, onclick:function(){ Metro.stop(); }}, '■ Parar el clic · ' + Metro.bpm);
-  put(v, head, Song.editing ? songEditCard(s) : null, el('div', {class:'card'}, body), bar, busy ? null : stopClic);
+  var yb = Yt.holder(s), rest = [Song.editing ? songEditCard(s) : null, el('div', {class:'card'}, strip.childNodes.length ? strip : null, body), bar, busy ? null : stopClic];
+  if (yb && yb.parentNode === v) { v.insertBefore(head, yb); put(v, rest); } else put(v, head, yb, rest);
   Song.paintBar(); fitChords(body);
 }
 /* Un acorde que pasa por encima de la palabra siguiente no puede salirse por el borde derecho. Si se sale, se corre a la
