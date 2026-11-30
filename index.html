@@ -424,7 +424,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
         <ol>
           <li><strong>Anota cómo practicabas antes</strong> en Practicar: cuántos días practicaste en las últimas 2 semanas y cómo eliges qué practicar. Se hace una sola vez. Después queda visible en Practicar, junto a los días que llevas en la F0, y puedes editarla.</li>
           <li><strong>Pega 3 o 4 canciones tuyas</strong> en Tocar, desde donde las sacas hoy.</li>
-          <li><strong>Revisa tu objetivo</strong> en Practicar → Objetivo. Trae un ejemplo: blues en La. Si tu objetivo es otro, cambia los pasos.</li>
+          <li><strong>Revisa tu objetivo</strong> en Practicar → Objetivo. Trae un ejemplo: frasear como Gilmour sobre la base de Comfortably Numb, en Si menor. Si tu objetivo es otro, cambia los pasos.</li>
           <li><strong>Cada día</strong>, toca y practica como te nazca: abre una canción en Tocar, o en Practicar elige los minutos que tienes, pulsa Empezar y sigue los bloques.</li>
           <li><strong>Los días 7 y 14</strong>, haz la revisión semanal en Practicar → Registro.</li>
         </ol>
@@ -1082,7 +1082,24 @@ function saveRouteSoon(){ if (State.route && State.route.example) delete State.r
 function mk(id, name, area, state, tool, meta, chords, strings, notes){
   return {id:id, name:name, area:area, state:state, tool:tool, meta:meta, chords:chords, strings:strings, notes:notes, last:null, lastClean:null, metDays:[], reviews:0};
 }
+/* El ejemplo que trae la app: frasear como Gilmour en Si menor. El de blues queda para las pruebas. */
 function exampleRoute(){
+  return {
+    goal:'Frasear como Gilmour sobre la base de Comfortably Numb', tonic:11, mode:'menor', earMode:'grado', example:true,
+    items:[
+      mk('g1','Pentatónica de Si menor, posición 1 (traste 7)','Escalas','Pendiente','metro',80,'','','Es la misma forma que la de La, dos trastes más arriba. La escalera sube hasta 80 BPM.'),
+      mk('g2','Notas del diapasón: cuerdas 3 y 2','Diapasón','Pendiente','diapason',null,'','3 2','Ahí están casi todos los bends de Gilmour: saber qué nota tocas y a cuál llegas.'),
+      mk('g3','Bending de 1 tono afinado (cuerdas 2 y 3)','Técnica','Pendiente','afinador',null,'','','Que llegue justo a la nota, ni más ni menos. Contrólalo con el afinador.'),
+      mk('g4','Bend previo: subir sin tocar, tocar y bajar','Técnica','Pendiente','afinador',null,'','','Sube la cuerda en silencio, tócala y baja lento hasta la nota de abajo. Revisa con el afinador que llegue a las dos notas.'),
+      mk('g5','Vibrato lento y ancho sobre una nota con bend','Técnica','Pendiente','audio',null,'','','Grábate y compáralo con el video: el vibrato de Gilmour es lento y parejo.'),
+      mk('g6','La base: Bm, A, G y Em con rasgueo lento','Acordes','Pendiente','acordes',null,'Bm A G Em','','Para tenerla en el cuerpo antes de improvisar encima. Confirma los acordes con tu video.'),
+      mk('g7','Notas destino: termina cada frase en la nota del acorde','Improvisación','Pendiente','audio',null,'Bm A G Em','','Si sobre Bm, La sobre A, Sol sobre G, Mi sobre Em.'),
+      mk('g8','Una frase del solo sacada de tu video','Improvisación','Pendiente','audio',null,'','','En Tocar, con el video de la canción: marca 2 compases con A y B, ponlo al 75 % y cópiala hasta que salga.'),
+      mk('g9','Toma: 2 vueltas improvisando con pocas notas','Improvisación','Pendiente','audio',null,'Bm A G Em','','Una frase, una pausa del mismo largo. Grábala y escúchala con las preguntas guía.')
+    ]
+  };
+}
+function bluesRoute(){
   return {
     goal:'Improvisar sobre un blues en La con frases con sentido', tonic:9, mode:'mayor', earMode:'acorde', example:true,
     items:[
@@ -1858,7 +1875,7 @@ function renderHoy(){
   if (!route.items.length) {
     v.append(el('div', {class:'card'}, el('h1', null, 'Sesión de hoy'),
       el('p', null, 'La sesión se arma con los pasos de tu objetivo. Todavía no hay ninguno.'),
-      el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ State.route = exampleRoute(); saveRoute(); renderAll(); }}, 'Cargar un ejemplo: blues'), el('a', {class:'btn', href:'#ruta'}, 'Escribir mi objetivo'), el('a', {class:'btn ghost', href:'#guia'}, 'Ver la guía'))));
+      el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ State.route = exampleRoute(); saveRoute(); renderAll(); }}, 'Cargar el ejemplo: Gilmour'), el('a', {class:'btn', href:'#ruta'}, 'Escribir mi objetivo'), el('a', {class:'btn ghost', href:'#guia'}, 'Ver la guía'))));
     return;
   }
   var mins = minsChoice(), plan = planSession(mins, route, today());
@@ -2037,7 +2054,7 @@ function renderRuta(){
   goal.addEventListener('input', function(){ r.goal = goal.value; saveRouteSoon(); });
   goal.addEventListener('change', function(){ renderRuta(); });
   var known = items.filter(function(i){ return i.state === 'Dominado'; }).length;
-  if (r.example) v.append(el('div', {class:'hint'}, 'Este es un objetivo de ejemplo: improvisar sobre un blues en La. Cámbialo por el tuyo, o déjalo si te sirve. ', el('button', {class:'btn sm', type:'button', onclick:function(){ delete r.example; saveRoute(); renderRuta(); }}, 'Me sirve, es mío')));
+  if (r.example) v.append(el('div', {class:'hint'}, 'Este es un objetivo de ejemplo: frasear como Gilmour sobre la base de Comfortably Numb. Cámbialo por el tuyo, o déjalo si te sirve. ', el('button', {class:'btn sm', type:'button', onclick:function(){ delete r.example; saveRoute(); renderRuta(); }}, 'Me sirve, es mío')));
   var ajSum = noteName(r.tonic) + ' ' + (r.mode === 'menor' ? 'menor' : 'mayor') + ' · oído: ' + (r.earMode === 'acorde' ? 'I, IV o V' : 'grado de una nota');
   v.append(el('div', {class:'card'},
     el('p', {class:'small muted', style:'margin:0'}, 'Tu objetivo'),
@@ -2062,7 +2079,7 @@ function renderRuta(){
   var done = items.filter(function(i){ return i.state === 'Dominado'; });
   var addBtn = el('button', {class:'btn primary', type:'button', onclick:function(){ var it = mk(uid('i'), 'Nuevo paso', 'Escalas', 'Pendiente', 'metro', null, '', '', ''); r.items.push(it); routeOpen = it.id; saveRoute(); renderRuta(); }}, 'Agregar paso');
   v.append(el('div', {class:'card'},
-    items.length ? null : el('p', {class:'muted'}, 'Todavía no hay pasos. Agrega el primero, o mira el ejemplo de blues más abajo.'),
+    items.length ? null : el('p', {class:'muted'}, 'Todavía no hay pasos. Agrega el primero, o carga el ejemplo más abajo.'),
     grp('Ahora', now.length > 1 ? 'El primero es lo nuevo de tu próxima sesión. Los demás entran en los repasos hasta que los sepas.' : null, now),
     grp('Por delante', 'En este orden. Para cambiarlo, toca un paso y usa ↑ ↓.', ahead),
     grp('Ya lo sabes', 'Vuelven solos en los repasos: a los 3, 7, 14 y 30 días.', done),
@@ -2108,7 +2125,7 @@ function routeFileCard(){
   var exBtn = el('button', {class:'btn', type:'button', onclick:function(){
     if (r.items.length && !confirmExample) { confirmExample = true; exBtn.textContent = 'Reemplaza tu objetivo actual. ¿Seguro?'; exBtn.classList.add('bad'); setTimeout(function(){ if (confirmExample) { confirmExample = false; renderRuta(); } }, 5000); return; }
     confirmExample = false; routeOpen = null; State.route = exampleRoute(); saveRoute(); renderAll(); toast('Ejemplo cargado.');
-  }}, 'Cargar el ejemplo: blues');
+  }}, 'Cargar el ejemplo: Gilmour');
   return el('details', {class:'card opts', open: np ? true : null}, el('summary', null, el('strong', null, 'Guardar, cargar o ver el ejemplo')),
     el('p', {class:'small muted'}, 'Tu objetivo se guarda solo en este navegador, pero hay uno a la vez. Para conservarlo antes de cambiarlo, o llevarlo a otro teléfono, guárdalo en un archivo; trae los pasos y su avance.'),
     el('div', {class:'row'},
@@ -2116,7 +2133,7 @@ function routeFileCard(){
       el('button', {class:'btn', type:'button', onclick:function(){ file.click(); }}, 'Cargar un objetivo'), file),
     confirmBox,
     el('p', {class:'small muted'}, 'Cargar acepta un archivo de objetivo o un registro descargado desde Practicar → Registro.'),
-    el('p', {class:'small muted', style:'margin:0'}, 'El ejemplo es un objetivo ya armado: improvisar sobre un blues en La, con 11 pasos. Sirve para ver cómo funciona.'),
+    el('p', {class:'small muted', style:'margin:0'}, 'El ejemplo es un objetivo ya armado: frasear como Gilmour sobre la base de Comfortably Numb (Si menor), con 9 pasos.'),
     el('div', {class:'row'}, exBtn));
 }
 /* BPM limpio de un paso, el mejor de cada día con sesión, en orden: así se ve si avanza */
