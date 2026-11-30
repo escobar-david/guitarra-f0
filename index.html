@@ -192,6 +192,9 @@ body.running .toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 .tool-slot{display:grid;gap:16px;min-width:0}
 .tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;min-width:0}
 .tool-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+/* Para qué sirve la herramienta: una frase al principio, solo en la pestaña Herramientas (en la sesión ya lo dice el bloque) */
+.tool-what{margin:0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:.9375rem;color:var(--ink)}
+#v-hoy .tool-what{display:none}
 .opts summary{cursor:pointer;font-size:.875rem;color:var(--muted);padding:4px 0}
 .rec{display:grid;gap:8px}
 .take{display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
@@ -314,6 +317,7 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tool-acc > summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:1.0625rem}
 .tool-acc .tool{border:0;border-radius:0 0 14px 14px;padding:0 16px 16px}
 .tool-acc .tool-h h3{display:none}
+.tool-acc .tool-h:has(> h3:only-child){display:none}
 details.guide > summary{cursor:pointer;list-style-position:inside}
 details.guide > summary h2{display:inline}
 .chord-pop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,20,30,.45);padding:16px}
@@ -1473,6 +1477,7 @@ var Fret = {
       ctl.append(el('button', {class:'btn ghost', type:'button', onclick:function(){ self.stop(); }}, 'Pausa'));
     }
     n.append(el('div', {class:'tool-h'}, el('h3', null, 'Toca la nota'), MIC_OK ? Tools.micButton() : null),
+      el('p', {class:'tool-what'}, el('strong', null, 'Para aprenderte las notas del mástil. '), 'Aparece una nota y una cuerda: encuéntrala y tócala. Mide cuánto tardas; la meta es menos de 2 segundos.'),
       el('details', {class:'opts', open: this.optsOpen ? true : null, ontoggle:function(ev){ self.optsOpen = ev.target.open; }},
         el('summary', null, 'Cuerdas ' + this.strings.slice().sort(function(a, b){ return b - a; }).join(', ') + (this.naturals ? ' · solo naturales' : ' · con alteraciones')),
         el('div', {class:'stack', style:'margin-top:8px'}, strSel, el('label', {class:'check small'}, chk(this.naturals, function(v){ self.naturals = v; self.render(); }), 'Solo notas naturales'))),
@@ -1538,7 +1543,9 @@ var Ear = {
       el('button', {class:'btn', type:'button', disabled:!this.target || this.revealed, onclick:function(){ self.revealed = true; self.render(); }}, 'Mostrar'));
     var res = el('div', {class:'ctl'});
     if (this.target && this.revealed && !this.target.scored) res.append(el('button', {class:'btn good', type:'button', onclick:function(){ self.mark(true); }}, 'Acerté'), el('button', {class:'btn bad', type:'button', onclick:function(){ self.mark(false); }}, 'Fallé'));
-    n.append(el('div', {class:'tool-h'}, el('h3', null, earName(r)), modeSel),
+    n.append(el('div', {class:'tool-h'}, el('h3', null, earName(r))),
+      el('p', {class:'tool-what'}, el('strong', null, 'Para sacar canciones de oído. '), 'Suena algo en una tonalidad y tú adivinas qué es, tocándolo en la guitarra. Después ves si acertaste.'),
+      el('div', {class:'row'}, el('span', {class:'small muted'}, 'Ejercicio:'), modeSel),
       el('p', {class:'muted'}, earDetail(r)), ctl,
       el('p', {class:'answer'}, this.revealed ? (this.heard ? 'Lo tocaste ✓ ' : '') + this.answerText() : (this.playing ? 'Escucha…' : (this.target ? 'Responde tocando y pulsa Mostrar.' : ''))),
       res,
@@ -1588,7 +1595,8 @@ var Player = {
     var has = !!a.src;
     var speed = sel([[0.5,'50 %'],[0.6,'60 %'],[0.7,'70 %'],[0.75,'75 %'],[0.8,'80 %'],[0.9,'90 %'],[1,'100 %']], a.playbackRate || 1, function(v){ a.playbackRate = +v; }, {'aria-label':'Velocidad', style:'width:auto'});
     put(n,
-      el('div', {class:'tool-h'}, el('h3', null, 'Audio y retos'), el('span', {class:'small muted'}, this.fileName || 'Sin grabación')),
+      el('div', {class:'tool-h'}, el('h3', null, 'Audio y retos'), this.fileName ? el('span', {class:'small muted'}, this.fileName) : null),
+      el('p', {class:'tool-what'}, el('strong', null, 'Para tocar encima de algo. '), 'Repite un tramo de una grabación o de una base, más lento si hace falta. O improvisa sobre una nota de fondo (el bordón), o con un reto que te saque de lo de siempre.'),
       file,
       el('div', {class:'row'},
         el('button', {class:'btn primary', type:'button', disabled:!has, onclick:function(){ a.paused ? a.play() : a.pause(); }}, a.paused ? '▶ Reproducir' : '⏸ Pausa'),
