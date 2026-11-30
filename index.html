@@ -118,6 +118,8 @@ main{padding-top:20px}
 .btn.good{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
 .btn.bad{background:var(--no);border-color:var(--no);color:var(--on-no)}
 .btn.ghost{background:transparent}
+/* Al pedir confirmación el botón se pone rojo entero, también si era "ghost" (antes quedaba texto blanco sobre blanco) */
+.btn.ghost.bad{background:var(--no);border-color:var(--no);color:var(--on-no)}
 /* Acción que borra: se ve como botón, con borde y texto rojos, y se vuelve roja entera al pedir confirmación */
 .btn.danger{border-color:var(--no);color:var(--no);border-width:2px}
 .btn.danger.bad{color:var(--on-no)}
@@ -1998,7 +2000,7 @@ function renderEnd(v){
     el('h3', null, '¿Cómo te fue?'), feelButtons(function(){ renderHoy(); }), el('label', {class:'f'}, 'Nota (opcional)', note),
     el('div', {class:'ctl'},
       el('button', {class:'btn primary xl', type:'button', onclick:function(){ if (!s.howItWent) { toast('Elige cómo te fue: es un toque.'); return; } Runner.close(); toast('Sesión guardada.'); }}, 'Guardar sesión'),
-      confirmBtn('Descartar esta sesión', '¿Descartar? Se borra y se deshace su avance', function(){ Runner.restart(); }))));
+      confirmBtn('Descartar esta sesión', 'Toca otra vez para descartarla', function(){ Runner.restart(); }, 'danger'))));
 }
 
 /* ---------- Vista: Ruta ---------- */
