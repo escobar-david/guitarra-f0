@@ -251,6 +251,20 @@ body.running .toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 .it-h{display:grid;grid-template-columns:36px minmax(0,1fr) 170px;gap:8px;align-items:center}
 .it-n{font-family:var(--font-mono);color:var(--muted);text-align:center}
 .it-g{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.st-g{display:grid;gap:8px}
+.st-g + .st-g{margin-top:14px}
+.st-g h2{margin:0;font-size:1.05rem}
+.st-list{display:grid;gap:8px}
+.st{display:grid;gap:8px}
+.st-row{display:grid;grid-template-columns:28px minmax(0,1fr) 20px;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:52px}
+.st-row:hover{border-color:var(--accent)}
+.st-row.next{border-color:var(--accent);background:var(--accent-soft)}
+.st-t{display:grid;gap:2px;min-width:0}
+.st-ic{font-size:1.1rem;text-align:center;color:var(--accent)}
+.st-go{color:var(--muted);text-align:center}
+.obj-prog{display:grid;gap:4px}
+.obj-prog .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.obj-prog .bar i{display:block;height:100%;background:var(--accent)}
 .it-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.it-h{grid-template-columns:28px minmax(0,1fr)}.it-h select{grid-column:2}}
 
@@ -471,8 +485,8 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
         <summary><h2>El objetivo y sus pasos</h2></summary>
         <ul>
           <li>Es la lista de pasos de tu objetivo, en orden. Cambia el orden con ↑ y ↓.</li>
-          <li>Cada paso tiene cuatro estados: <strong>Pendiente</strong> → <strong>Aprendiendo</strong> (al practicarlo) → <strong>Consolidando</strong> (criterio cumplido un día) → <strong>Dominado</strong> (cumplido en 2 días distintos).</li>
-          <li>El bloque Algo nuevo toma el primer paso en Aprendiendo o, si no hay, en Pendiente. El Repaso toma los que están en Consolidando o Dominado cuando les toca. Lo dominado vuelve a los 3, 7, 14 y 30 días.</li>
+          <li>Los pasos se ven en tres grupos: <strong>Ahora</strong> (lo nuevo de tu próxima sesión y lo que estás afirmando), <strong>Por delante</strong> (lo que falta, en orden) y <strong>Ya lo sabes</strong>. Cada paso pasa por <strong>Por empezar</strong> → <strong>Aprendiendo</strong> (al practicarlo) → <strong>Afirmando</strong> (cumpliste su meta un día) → <strong>Ya lo sé</strong> (la cumpliste en 2 días distintos). Toca un paso para ver o cambiar sus detalles.</li>
+          <li>El bloque Algo nuevo toma el primer paso que estás aprendiendo o, si no hay, el primero por empezar. El Repaso toma los que estás afirmando o ya sabes, cuando les toca. Lo que ya sabes vuelve a los 3, 7, 14 y 30 días.</li>
           <li><strong>Guardar o cargar un objetivo:</strong> al final de Objetivo, <em>Guardar este objetivo</em> descarga un archivo con el objetivo, sus pasos y su avance. Con <em>Cargar un objetivo</em> eliges un archivo guardado; antes de reemplazar el actual, la app te muestra cuál cambia por cuál. Sigue habiendo un objetivo a la vez.</li>
           <li><strong>Herramienta</strong> es lo que se abre en el bloque. <strong>BPM meta</strong> fija el criterio con el metrónomo. <strong>Cuerdas</strong> es para Toca la nota.</li>
         </ul>
@@ -565,6 +579,8 @@ var TEMPLATE = [
 var BLOCK = {}; TEMPLATE.forEach(function(b){ BLOCK[b.k] = b; });
 var AREAS = ['Diapasón','Escalas','Acordes','Ritmo','Canciones','Improvisación','Oído','Técnica'];
 var STATES = ['Pendiente','Aprendiendo','Consolidando','Dominado'];
+/* Cómo se ven los estados en pantalla; en los datos siguen con su nombre de siempre */
+var STATE_LBL = {Pendiente:'Por empezar', Aprendiendo:'Aprendiendo', Consolidando:'Afirmando', Dominado:'Ya lo sé'};
 var TOOLS = {metro:'Metrónomo', acordes:'Acordes', diapason:'Toca la nota', oido:'Oído', audio:'Audio y retos', afinador:'Afinador', ninguna:'Ninguna'};
 var CONSIGNAS = [
   'Deja 2 compases de silencio entre frases.',
@@ -1977,28 +1993,70 @@ function renderEnd(v){
 }
 
 /* ---------- Vista: Ruta ---------- */
-var confirmExample = false;
+var confirmExample = false, routeOpen = null;
+/* Próximo repaso de un paso que ya sabes: la última vez + 3, 7, 14 o 30 días */
+function nextReview(it){ return it.last ? addDays(it.last, INTERVALS[Math.min(it.reviews || 0, INTERVALS.length - 1)]) : null; }
+function nextNew(items){ return items.filter(function(i){ return i.state === 'Aprendiendo'; })[0] || items.filter(function(i){ return i.state === 'Pendiente'; })[0] || null; }
+function lowFirst(t){ return /^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); }
+/* Una línea en palabras simples: en qué vas con ese paso */
+function stepStatus(it, isNext){
+  var out = [], hist = bpmHistory(it.id), meta = lowFirst(critText({tool:it.tool, meta:it.meta}));
+  if (hist.length > 1) out.push(hist.slice(-4).join(' → ') + ' BPM' + (it.meta ? ', meta ' + it.meta : ''));
+  else if (it.lastClean) out.push(it.lastClean + ' BPM' + (it.meta ? ', meta ' + it.meta : ''));
+  var met = (it.metDays || []).length;
+  if (it.state === 'Dominado') { var nr = nextReview(it); out.push(!nr ? 'Entra en los repasos' : (nr <= today() ? 'Le toca repaso' : 'Repaso el ' + fmtDate(nr))); }
+  else if (it.state === 'Consolidando') out.push(met ? 'Cumpliste la meta ' + met + (met === 1 ? ' día' : ' días') + ': un día más y ya lo sabes' : 'Un día más cumpliendo la meta y ya lo sabes');
+  else if (it.state === 'Aprendiendo') out.push((it.last ? 'Última vez ' + fmtDate(it.last) + ' · ' : '') + 'Meta: ' + meta);
+  else if (isNext) out.push('Todavía sin practicar · Meta: ' + meta);
+  return out.join(' · ');
+}
+function stepRow(it, i, isNext){
+  var open = routeOpen === it.id, st = stepStatus(it, isNext);
+  var icon = it.state === 'Dominado' ? '✓' : (it.state === 'Pendiente' ? '○' : '●');
+  var row = el('button', {class:'st-row' + (isNext ? ' next' : ''), type:'button', 'aria-expanded': open ? 'true' : 'false', onclick:function(){ routeOpen = open ? null : it.id; renderRuta(); }},
+    el('span', {class:'st-ic', 'aria-hidden':'true'}, icon),
+    el('span', {class:'st-t'}, el('strong', null, it.name || 'Paso sin nombre'), isNext ? el('span', {class:'small'}, 'Lo nuevo de tu próxima sesión') : null, st ? el('span', {class:'small muted'}, st) : null),
+    el('span', {class:'st-go', 'aria-hidden':'true'}, open ? '▾' : '›'));
+  return el('div', {class:'st'}, row, open ? itemCard(it, i) : null);
+}
 function renderRuta(){
   var v = $('#v-ruta'); v.textContent = ''; if (!State.loaded) return; v.append(practNav('ruta'));
-  var r = State.route;
-  var goal = el('input', {type:'text', 'aria-label':'Objetivo'}); goal.value = r.goal || '';
+  var r = State.route, items = r.items || [], nx = nextNew(items);
+  var goal = el('input', {type:'text', 'aria-label':'Nombre del objetivo', placeholder:'Ej.: tocar 5 canciones con cejilla'}); goal.value = r.goal || '';
   goal.addEventListener('input', function(){ r.goal = goal.value; saveRouteSoon(); });
-  var list = el('div', {class:'items'});
-  r.items.forEach(function(it, i){ list.append(itemCard(it, i)); });
-  var exBtn = el('button', {class:'btn', type:'button', onclick:function(){
-    if (r.items.length && !confirmExample) { confirmExample = true; exBtn.textContent = 'Reemplaza tu objetivo actual. ¿Seguro?'; exBtn.classList.add('bad'); setTimeout(function(){ confirmExample = false; renderRuta(); }, 5000); return; }
-    confirmExample = false; State.route = exampleRoute(); saveRoute(); renderAll(); toast('Ejemplo cargado.');
-  }}, 'Cargar un ejemplo: blues');
+  goal.addEventListener('change', function(){ renderRuta(); });
+  var known = items.filter(function(i){ return i.state === 'Dominado'; }).length;
   if (r.example) v.append(el('div', {class:'hint'}, 'Este es un objetivo de ejemplo: improvisar sobre un blues en La. Cámbialo por el tuyo, o déjalo si te sirve. ', el('button', {class:'btn sm', type:'button', onclick:function(){ delete r.example; saveRoute(); renderRuta(); }}, 'Me sirve, es mío')));
-  v.append(el('div', {class:'card'}, el('h1', null, 'Objetivo'),
-    el('p', {class:'muted'}, 'Los pasos de tu objetivo, en orden. Cada sesión trae como nuevo el primer paso que estás aprendiendo o que falta, y repasa lo que ya consolidaste cuando le toca: a los 3, 7, 14 y 30 días.'),
-    el('label', {class:'f'}, 'Objetivo', goal),
-    el('div', {class:'it-g'},
-      el('label', {class:'f'}, 'Tonalidad', sel(NOTES_ES.map(function(x, k){ return [k, noteName(k)]; }), r.tonic, function(x){ r.tonic = +x; saveRouteSoon(); Ear.render(); })),
-      el('label', {class:'f'}, 'Modo', sel([['mayor','Mayor'],['menor','Menor']], r.mode, function(x){ r.mode = x; saveRouteSoon(); Ear.render(); })),
-      el('label', {class:'f'}, 'Ejercicio de oído', sel([['grado','Grado de una nota'],['acorde','Acorde: I, IV o V']], r.earMode || 'grado', function(x){ r.earMode = x; saveRouteSoon(); Ear.render(); })))),
-    list,
-    el('div', {class:'row'}, el('button', {class:'btn primary', type:'button', onclick:function(){ r.items.push(mk(uid('i'), 'Nuevo paso', 'Escalas', 'Pendiente', 'metro', null, '', '', '')); saveRoute(); renderRuta(); }}, 'Agregar paso'), exBtn));
+  var ajSum = noteName(r.tonic) + ' ' + (r.mode === 'menor' ? 'menor' : 'mayor') + ' · oído: ' + (r.earMode === 'acorde' ? 'I, IV o V' : 'grado de una nota');
+  v.append(el('div', {class:'card'},
+    el('p', {class:'small muted', style:'margin:0'}, 'Tu objetivo'),
+    r.goal ? el('h1', {style:'margin:0'}, r.goal) : el('label', {class:'f'}, '¿Qué quieres poder tocar?', goal),
+    items.length ? el('div', {class:'obj-prog'}, el('div', {class:'bar', role:'progressbar', 'aria-label':'Pasos que ya sabes', 'aria-valuemin':'0', 'aria-valuemax':String(items.length), 'aria-valuenow':String(known)}, el('i', {style:'width:' + Math.round(known / items.length * 100) + '%'})),
+      el('span', {class:'small'}, known + ' de ' + items.length + (items.length === 1 ? ' paso' : ' pasos') + ' ya los sabes')) : null,
+    el('p', {class:'small', style:'margin:0'}, 'Tu sesión saca de aquí lo que toca: el paso nuevo que estás aprendiendo y los repasos del día. ', el('a', {href:'#hoy'}, 'Ir a la sesión')),
+    el('details', {class:'opts'}, el('summary', null, el('strong', null, 'Ajustes'), ' ', el('span', {class:'muted'}, ajSum)),
+      el('div', {class:'stack', style:'margin-top:8px'},
+        r.goal ? el('label', {class:'f'}, 'Nombre del objetivo', goal) : null,
+        el('div', {class:'it-g'},
+          el('label', {class:'f'}, 'Tonalidad', sel(NOTES_ES.map(function(x, k){ return [k, noteName(k)]; }), r.tonic, function(x){ r.tonic = +x; saveRouteSoon(); Ear.render(); renderRuta(); })),
+          el('label', {class:'f'}, 'Modo', sel([['mayor','Mayor'],['menor','Menor']], r.mode, function(x){ r.mode = x; saveRouteSoon(); Ear.render(); renderRuta(); })),
+          el('label', {class:'f'}, 'Ejercicio de oído', sel([['grado','Grado de una nota'],['acorde','Acorde: I, IV o V']], r.earMode || 'grado', function(x){ r.earMode = x; saveRouteSoon(); Ear.render(); renderRuta(); }))),
+        el('p', {class:'small muted', style:'margin:0'}, 'La tonalidad y el ejercicio de oído los usan Oído y Acordes durante la sesión.')))));
+  /* Pasos agrupados por lo que significan para ti; dentro de cada grupo, en el orden del objetivo */
+  var idx = function(it){ return items.indexOf(it); };
+  var grp = function(title, note, list){ if (!list.length) return null; return el('section', {class:'st-g'}, el('h2', null, title), note ? el('p', {class:'small muted', style:'margin:0'}, note) : null, el('div', {class:'st-list'}, list.map(function(it){ return stepRow(it, idx(it), it === nx); }))); };
+  var now = items.filter(function(i){ return i === nx || i.state === 'Aprendiendo' || i.state === 'Consolidando'; });
+  now.sort(function(a, b){ return a === nx ? -1 : (b === nx ? 1 : idx(a) - idx(b)); });
+  var ahead = items.filter(function(i){ return i.state === 'Pendiente' && i !== nx; });
+  var done = items.filter(function(i){ return i.state === 'Dominado'; });
+  var addBtn = el('button', {class:'btn primary', type:'button', onclick:function(){ var it = mk(uid('i'), 'Nuevo paso', 'Escalas', 'Pendiente', 'metro', null, '', '', ''); r.items.push(it); routeOpen = it.id; saveRoute(); renderRuta(); }}, 'Agregar paso');
+  v.append(el('div', {class:'card'},
+    items.length ? null : el('p', {class:'muted'}, 'Todavía no hay pasos. Agrega el primero, o mira el ejemplo de blues más abajo.'),
+    grp('Ahora', now.length > 1 ? 'El primero es lo nuevo de tu próxima sesión. Los demás entran en los repasos hasta que los sepas.' : null, now),
+    grp('Por delante', 'En este orden. Para cambiarlo, toca un paso y usa ↑ ↓.', ahead),
+    grp('Ya lo sabes', 'Vuelven solos en los repasos: a los 3, 7, 14 y 30 días.', done),
+    items.length ? el('p', {class:'small muted', style:'margin:0'}, 'Un paso queda en ', el('em', null, 'Ya lo sé'), ' cuando cumples su meta en 2 días distintos. Toca un paso para ver o cambiar sus detalles.') : null,
+    el('div', {class:'row'}, addBtn)));
   v.append(routeFileCard());
 }
 /* Guardar el objetivo con sus pasos en un archivo, y cargar uno guardado. Sigue habiendo un solo objetivo activo. */
@@ -2035,13 +2093,20 @@ function routeFileCard(){
       busy ? el('span', {class:'small'}, 'Termina la sesión en curso antes de cambiar de objetivo.') :
         el('button', {class:'btn danger', type:'button', onclick:function(){ State.route = np; routePending = null; saveRoute(); renderAll(); toast('Objetivo cargado.'); }}, 'Reemplazar'),
       el('button', {class:'btn', type:'button', onclick:function(){ routePending = null; renderRuta(); }}, 'Cancelar'))) : null;
-  return el('div', {class:'card'}, el('h2', null, 'Guardar o cargar un objetivo'),
+  var r = State.route;
+  var exBtn = el('button', {class:'btn', type:'button', onclick:function(){
+    if (r.items.length && !confirmExample) { confirmExample = true; exBtn.textContent = 'Reemplaza tu objetivo actual. ¿Seguro?'; exBtn.classList.add('bad'); setTimeout(function(){ if (confirmExample) { confirmExample = false; renderRuta(); } }, 5000); return; }
+    confirmExample = false; routeOpen = null; State.route = exampleRoute(); saveRoute(); renderAll(); toast('Ejemplo cargado.');
+  }}, 'Cargar el ejemplo: blues');
+  return el('details', {class:'card opts', open: np ? true : null}, el('summary', null, el('strong', null, 'Guardar, cargar o ver el ejemplo')),
     el('p', {class:'small muted'}, 'Tu objetivo se guarda solo en este navegador, pero hay uno a la vez. Para conservarlo antes de cambiarlo, o llevarlo a otro teléfono, guárdalo en un archivo; trae los pasos y su avance.'),
     el('div', {class:'row'},
       el('button', {class:'btn', type:'button', onclick:saveRouteFile}, IS_LOCAL ? 'Guardar este objetivo' : 'Copiar este objetivo'),
       el('button', {class:'btn', type:'button', onclick:function(){ file.click(); }}, 'Cargar un objetivo'), file),
     confirmBox,
-    el('p', {class:'small muted'}, 'Cargar acepta un archivo de objetivo o un registro descargado desde Practicar → Registro.'));
+    el('p', {class:'small muted'}, 'Cargar acepta un archivo de objetivo o un registro descargado desde Practicar → Registro.'),
+    el('p', {class:'small muted', style:'margin:0'}, 'El ejemplo es un objetivo ya armado: improvisar sobre un blues en La, con 11 pasos. Sirve para ver cómo funciona.'),
+    el('div', {class:'row'}, exBtn));
 }
 /* BPM limpio de un paso, el mejor de cada día con sesión, en orden: así se ve si avanza */
 function bpmHistory(id){
@@ -2062,17 +2127,19 @@ function itemCard(it, i){
   if (it.last) info.push('Última vez ' + fmtDate(it.last));
   var hist = bpmHistory(it.id);
   if (hist.length > 1) info.push('BPM limpio ' + hist.slice(-6).join(' → ')); else if (it.lastClean) info.push('BPM limpio ' + it.lastClean);
-  if (it.metDays && it.metDays.length) info.push('Criterio en ' + it.metDays.length + (it.metDays.length === 1 ? ' día' : ' días'));
+  if (it.metDays && it.metDays.length) info.push('Meta cumplida en ' + it.metDays.length + (it.metDays.length === 1 ? ' día' : ' días'));
   if (it.state === 'Dominado') info.push('Próximo repaso a ' + INTERVALS[Math.min(it.reviews || 0, 3)] + ' días');
   return el('article', {class:'it'},
-    el('div', {class:'it-h'}, el('span', {class:'it-n'}, i + 1), name, sel(STATES, it.state, function(x){ it.state = x; saveRouteSoon(); }, {'aria-label':'Estado'})),
+    el('div', {class:'it-h'}, el('span', {class:'it-n'}, i + 1), name, sel(STATES.map(function(x){ return [x, STATE_LBL[x]]; }), it.state, function(x){ it.state = x; saveRoute(); renderRuta(); }, {'aria-label':'Estado'})),
     el('div', {class:'it-g'},
-      el('label', {class:'f'}, 'Área', sel(AREAS, it.area, function(x){ it.area = x; saveRouteSoon(); })),
       el('label', {class:'f'}, 'Herramienta', sel(Object.keys(TOOLS).filter(function(k){ return k !== 'cierre'; }).map(function(k){ return [k, TOOLS[k]]; }), it.tool, function(x){ it.tool = x; saveRouteSoon(); })),
       el('label', {class:'f'}, 'BPM meta', num(it.meta, function(x){ it.meta = x; })),
       el('label', {class:'f'}, 'Acordes', txt(it.chords, 'A7 D7 E7', function(x){ it.chords = x; })),
       el('label', {class:'f'}, 'Cuerdas (Toca la nota)', txt(it.strings, '6 5', function(x){ it.strings = x; }))),
     el('label', {class:'f'}, 'Notas', notes),
+    el('details', {class:'opts'}, el('summary', null, 'Más'), el('div', {class:'it-g', style:'margin-top:8px'},
+      el('label', {class:'f'}, 'Área', sel(AREAS, it.area, function(x){ it.area = x; saveRouteSoon(); })),
+      el('p', {class:'small muted', style:'margin:0;align-self:end'}, 'El repaso evita repetir la misma área dos veces en un día.'))),
     el('div', {class:'it-f'}, el('span', {class:'small muted'}, info.join(' · ') || 'Sin práctica todavía'),
       el('div', {class:'row'}, el('button', {class:'btn sm', type:'button', 'aria-label':'Subir', onclick:function(){ mv(-1); }}, '↑'), el('button', {class:'btn sm', type:'button', 'aria-label':'Bajar', onclick:function(){ mv(1); }}, '↓'), del)));
 }
