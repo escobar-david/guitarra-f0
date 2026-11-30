@@ -302,6 +302,9 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .cstrip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .cf{margin:0;display:grid;justify-items:center;gap:0;flex:0 0 auto}
 .cf .cd{width:92px;height:118px}
+.cnames{position:sticky;top:var(--yth,0px);z-index:3;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px -4px 4px;padding:6px 4px;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 -10px 0 var(--surface)}
+.cnames .btn.sm{flex:0 0 auto;min-height:36px;padding-inline:12px;font-weight:700;color:var(--accent)}
+.yt-chords{display:none}
 .song{--fs:24px;font-size:var(--fs);line-height:1.25;display:grid;gap:.2em;padding-bottom:45vh;overflow-wrap:anywhere}
 .song .ln{display:flex;flex-wrap:wrap;column-gap:.32em;row-gap:.1em;align-items:flex-end}
 .song .w{display:inline-flex;align-items:flex-end}
@@ -339,6 +342,11 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   #v-tocar.yt-side > *{grid-column:1}
   #v-tocar.yt-side > .yt-card{grid-column:2;grid-row:1 / span var(--ytspan,1)}
   #v-tocar.yt-side > .yt-card.pin{top:calc(env(safe-area-inset-top,0px) + 12px)}
+  /* Los diagramas van bajo el video; si no caben, esa parte se desliza sola sin mover la letra */
+  #v-tocar.yt-side > .yt-card{max-height:calc(100vh - 24px);grid-template-rows:auto auto auto minmax(0,1fr)}
+  #v-tocar.yt-side .yt-chords:not(:empty){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow-y:auto;min-height:0;padding-top:8px;border-top:1px solid var(--line)}
+  #v-tocar.yt-side .yt-chords .cd{width:100%;height:auto;max-width:84px}
+  #v-tocar.yt-side .song-card > .cstrip, #v-tocar.yt-side .song-card > .cnames{display:none}
 }
 /* Teléfono y ventanas angostas: al bajar por la letra, el video fijo se achica a una franja */
 .yt-card.mini{grid-template-columns:min(44%,240px) minmax(0,1fr);align-items:start;gap:10px;padding:8px}
@@ -433,7 +441,8 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li>La pantalla no se apaga mientras la canción está abierta. Un día cuenta como día con Tocar si tuviste una canción abierta al menos 1 minuto.</li>
           <li><strong>Metrónomo:</strong> ábrelo arriba de los diagramas y pulsa <em>▶ Clic</em>. Cada canción guarda su tempo, así que la próxima vez lo encuentras listo. Si sales de la app o se bloquea la pantalla, el clic se detiene y te avisa al volver, porque en segundo plano el navegador le hace perder el pulso. Mientras suena, el botón <em>■ Parar el clic</em> queda sobre la barra de abajo. Al salir de la canción, el clic se detiene.</li>
           <li><strong>Afinar:</strong> el botón de arriba abre el afinador en Herramientas. Para volver, en Tocar la canción aparece como la última que abriste.</li>
-          <li><strong>Video de YouTube:</strong> pega el enlace al pegar la canción, o después en <em>Ajustes</em> → <em>Video</em>. En el computador el video va a la derecha de la letra; en el teléfono, arriba. Con <em>Fijo</em> marcado se queda a la vista mientras la letra baja, y en el teléfono se achica a una franja con los botones principales (sube hasta arriba para verlo grande). El selector de porcentaje lo pone más lento sin cambiar el tono, y <em>⟲ 5 s</em> vuelve un poco atrás. Marca <em>A</em> al empezar la parte difícil y <em>B</em> al terminarla: con <em>Loop</em> marcado, se repite sola; <em>Borrar</em> quita el tramo. El botón <em>⋯</em> del video sirve para <em>Cambiar video</em> (pegas otro enlace), <em>Ocultar</em> (deja de verse hasta que lo muestres o vuelvas a abrir la canción) o <em>Quitar video</em> (lo desvincula de la canción; pide un segundo toque). La velocidad y el tramo quedan guardados en la canción. El tono del video no se puede cambiar, porque YouTube no lo permite; si el guitarrista afinó más abajo, usa <em>Tono</em> para que tus acordes suenen igual que el video. Necesita internet, y no funciona en la página de Claude ni con los videos cuyo dueño no deja verlos fuera de YouTube: en esos casos sale un botón para abrirlo en YouTube.</li>
+          <li><strong>Acordes a la vista:</strong> bajo los diagramas hay una fila con los nombres de los acordes que se queda fija arriba mientras bajas por la letra (debajo del video si está fijo). Si son muchos, deslízala hacia el lado. Toca un nombre para ver su diagrama grande. En el computador, con video, los diagramas van en la columna de la derecha, bajo el video.</li>
+          <li><strong>Video de YouTube:</strong> pega el enlace al pegar la canción, o después en <em>Ajustes</em> → <em>Video</em>. En el computador el video va a la derecha de la letra, con los diagramas de los acordes debajo; en el teléfono, arriba. Con <em>Fijo</em> marcado se queda a la vista mientras la letra baja, y en el teléfono se achica a una franja con los botones principales (sube hasta arriba para verlo grande). El selector de porcentaje lo pone más lento sin cambiar el tono, y <em>⟲ 5 s</em> vuelve un poco atrás. Marca <em>A</em> al empezar la parte difícil y <em>B</em> al terminarla: con <em>Loop</em> marcado, se repite sola; <em>Borrar</em> quita el tramo. El botón <em>⋯</em> del video sirve para <em>Cambiar video</em> (pegas otro enlace), <em>Ocultar</em> (deja de verse hasta que lo muestres o vuelvas a abrir la canción) o <em>Quitar video</em> (lo desvincula de la canción; pide un segundo toque). La velocidad y el tramo quedan guardados en la canción. El tono del video no se puede cambiar, porque YouTube no lo permite; si el guitarrista afinó más abajo, usa <em>Tono</em> para que tus acordes suenen igual que el video. Necesita internet, y no funciona en la página de Claude ni con los videos cuyo dueño no deja verlos fuera de YouTube: en esos casos sale un botón para abrirlo en YouTube.</li>
           <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
           <li><strong>Respaldo:</strong> en la versión web y en la local, tus canciones quedan solo en ese navegador, y si se borran sus datos se pierden. Al final de la lista de canciones, <em>Respaldar mis canciones</em> descarga un archivo con todas; guárdalo en Drive, en un correo o en el computador. Con <em>Recuperar desde un respaldo</em> eliges ese archivo, en el mismo teléfono o en otro: no se duplican y, si una cambió, queda la más reciente. En iPhone, agrega la página a la pantalla de inicio para que Safari no borre sus datos.</li>
           <li>Todavía no están tu grabación de la canción con loops ni "practicar esta parte": llegan en los próximos días.</li>
@@ -2404,7 +2413,8 @@ var Yt = {
     this.frame = el('div', {class:'yt-frame'}, target);
     this.msg = el('div', {class:'yt-msg', hidden:true});
     this.ctl = el('div', {class:'yt-ctl'});
-    this.box = el('div', {class:'card yt-card'}, this.frame, this.msg, this.ctl);
+    this.chords = el('div', {class:'yt-chords', role:'list', 'aria-label':'Acordes de la canción'});
+    this.box = el('div', {class:'card yt-card'}, this.frame, this.msg, this.ctl, this.chords);
     this.api().then(function(){
       if (self.song !== s || self.vid !== y.id) return;
       var pv = {playsinline:1, rel:0}; if (/^https?:$/.test(location.protocol)) pv.origin = location.origin;
@@ -2445,6 +2455,8 @@ var Yt = {
     if (want && !b.classList.contains('mini')) { this.fullH = b.offsetHeight; b.classList.add('mini'); }
     else if (!want && b.classList.contains('mini')) { b.classList.remove('mini'); b.style.marginBottom = ''; }
     if (b.classList.contains('mini')) b.style.marginBottom = Math.max(0, this.fullH - b.offsetHeight) + 'px';
+    /* La fila de acordes se pega justo debajo del video cuando este está fijo arriba */
+    var v = b.parentNode; if (v && v.style) v.style.setProperty('--yth', (want ? Math.floor(b.getBoundingClientRect().bottom) : 0) + 'px');
   },
   unwatch: function(){ clearInterval(this.iv); this.iv = null; this.count(); },
   /* Para el Registro: segundos con el video sonando, por día (s.ytDays), igual que s.days para la canción abierta */
@@ -2457,7 +2469,8 @@ var Yt = {
   stop: function(){
     this.unwatch(); if (this.player) { try { this.player.destroy(); } catch(e){} }
     if (this.box) this.box.remove();
-    this.player = null; this.ready = false; this.box = this.frame = this.ctl = this.msg = null; this.song = null; this.vid = null; this.failed = false; this.more = false; this.off = false;
+    var v = $('#v-tocar'); if (v) v.style.removeProperty('--yth');
+    this.player = null; this.ready = false; this.box = this.frame = this.ctl = this.msg = this.chords = null; this.song = null; this.vid = null; this.failed = false; this.more = false; this.off = false;
   },
   fail: function(code){
     var self = this, s = this.song; if (!this.box) return; this.failed = true; this.unwatch();
@@ -2793,13 +2806,16 @@ function renderSong(v, s){
   var capoTxt = C ? 'Tocas formas de ' + (key ? keyLabel(key, T - C) : '…') + '; suena en ' + (key ? keyLabel(key, T) : '…') + '.' : '';
   var sugTxt = sug === C ? null : (sug ? 'Sugerida: traste ' + sug + (key ? ', formas de ' + keyLabel(key, T - sug) : '') : 'Sugerida: sin cejilla');
   /* Diagramas: uno por forma distinta, en el orden en que aparecen */
-  var strip = el('div', {class:'cstrip', role:'list', 'aria-label':'Acordes de la canción'}), seen = {};
+  var strip = el('div', {class:'cstrip', role:'list', 'aria-label':'Acordes de la canción'}), seen = {}, ckeys = [];
+  var cfig = function(key, sh){ var f = el('figure', {class:'cf', role:'listitem'}, chordSVG(key, sh.frets)); if (sh.approx || sh.noBass) f.append(el('figcaption', {class:'small muted'}, sh.noBass ? 'sin el bajo' : 'aprox.')); return f; };
   songChordToks(s).forEach(function(t){
     var n = names(t); if (!n) return; var key = n.shape.replace(/^\((.*)\)$/, '$1'); if (seen[key]) return; seen[key] = 1;
     var sh = shapeFor(parseSym(key)); if (!sh) return;
-    var f = el('figure', {class:'cf', role:'listitem'}, chordSVG(key, sh.frets)); if (sh.approx || sh.noBass) f.append(el('figcaption', {class:'small muted'}, sh.noBass ? 'sin el bajo' : 'aprox.'));
-    strip.append(f);
+    ckeys.push([key, sh]); strip.append(cfig(key, sh));
   });
+  /* Fila fija con los nombres: queda a la vista al bajar (debajo del video si está fijo). Si son muchos, se desliza hacia el lado. Toca uno para ver su diagrama. */
+  var cbar = ckeys.length ? el('div', {class:'cnames', role:'list', 'aria-label':'Acordes de la canción: toca uno para ver su diagrama'},
+    ckeys.map(function(x){ return el('button', {class:'btn sm', type:'button', role:'listitem', onclick:function(){ showChordPop(x[0]); }}, displayName(x[0])); })) : null;
   /* Metrónomo: el tempo queda guardado en la canción */
   var busy = Runner.s && !Runner.done(), metro = null;
   if (!busy) {
@@ -2850,9 +2866,13 @@ function renderSong(v, s){
   var body = songBody(s, names);
   body.addEventListener('click', function(ev){ if (Song.editing) return; var c = ev.target.closest && ev.target.closest('.c[data-k]'); if (!c) return; ev.stopPropagation(); showChordPop(c.getAttribute('data-k')); });
   var stopClic = el('button', {id:'song-clic', class:'btn song-clic', type:'button', hidden: !Metro.running, onclick:function(){ Metro.stop(); }}, '■ Parar el clic · ' + Metro.bpm);
-  var yb = Yt.holder(s), rest = [Song.editing ? songEditCard(s) : null, el('div', {class:'card'}, strip.childNodes.length ? strip : null, body), bar, busy ? null : stopClic];
+  var yb = Yt.holder(s), rest = [Song.editing ? songEditCard(s) : null, el('div', {class:'card song-card'}, strip.childNodes.length ? strip : null, cbar, body), bar, busy ? null : stopClic];
   if (yb && yb.parentNode === v) { v.insertBefore(head, yb); put(v, rest); } else put(v, head, yb, rest);
-  if (yb && yb === Yt.box) { yb.style.setProperty('--ytspan', Math.max(1, v.children.length - 1)); v.classList.toggle('yt-side', !Yt.off); Yt.fit(); }
+  if (yb && yb === Yt.box) {
+    yb.style.setProperty('--ytspan', Math.max(1, v.children.length - 1)); v.classList.toggle('yt-side', !Yt.off);
+    /* En el PC los diagramas van bajo el video, en la columna de la derecha */
+    Yt.chords.textContent = ''; ckeys.forEach(function(x){ Yt.chords.append(cfig(x[0], x[1])); }); Yt.fit();
+  }
   Song.paintBar(); fitChords(body);
 }
 /* Un acorde que pasa por encima de la palabra siguiente no puede salirse por el borde derecho. Si se sale, se corre a la
