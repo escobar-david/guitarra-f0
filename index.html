@@ -2093,6 +2093,8 @@ function computeF0(){
   pDays.concat(tDays).forEach(function(d){ uni[d] = 1; });
   var days = Object.keys(uni).length, both = pDays.filter(function(d){ return sd[d]; }).length;
   var nl = 0, fx = 0; (State.songs || []).forEach(function(s){ nl += s.nLines || 0; fx += s.fixes || 0; });
+  var ytSec = 0, ytD = {}; (State.songs || []).forEach(function(s){ Object.keys(s.ytDays || {}).forEach(function(k){ if (!inW(k)) return; ytSec += s.ytDays[k] || 0; ytD[k] = (ytD[k] || 0) + (s.ytDays[k] || 0); }); });
+  var ytDays = Object.keys(ytD).filter(function(k){ return ytD[k] >= 60; }).length;
   var done = allEntries(function(b, e){ return !!e.result; });
   var items = done.filter(function(x){ return x.e.kind === 'item' || (x.e.alts && x.e.alts.length); });
   var changed = items.filter(function(x){ return x.e.result === 'Cambiado'; }).length;
@@ -2106,7 +2108,7 @@ function computeF0(){
     return {k:t.k, hecho:xs.filter(function(x){ return x.e.result === 'Hecho'; }).length, cambiado:xs.filter(function(x){ return x.e.result === 'Cambiado'; }).length, saltado:xs.filter(function(x){ return x.e.result === 'Saltado'; }).length,
       plan:xs.reduce(function(a, x){ return a + x.e.plannedMin; }, 0), real:xs.reduce(function(a, x){ return a + (x.e.realSec || 0) / 60; }, 0)};
   });
-  return {start:start, days:days, daysPractice:pDays.length, daysPlay:tDays.length, daysBoth:both, songs:(State.songs || []).length, fixRate: nl ? fx / nl : null, nFix:fx, nLinesSongs:nl,
+  return {start:start, days:days, daysPractice:pDays.length, daysPlay:tDays.length, daysBoth:both, songs:(State.songs || []).length, ytMin:Math.round(ytSec / 60), ytDays:ytDays, fixRate: nl ? fx / nl : null, nFix:fx, nLinesSongs:nl,
     dayN: start ? daysBetween(start, today()) + 1 : 0, changeRate: items.length ? changed / items.length : null, nItems:items.length,
     cleanRate: reps.length ? clean / reps.length : null, nReps:reps.length, fretMed: median(ft), fretFast: ft.length ? ft.filter(function(t){ return t < 2000; }).length / ft.length : null, nFret:ft.length,
     detTotal: auto + missed, detOk: auto - wrong, earRate: et ? eo / et : null, nEar:et, ttp: median(ttp), perBlock:perBlock};
@@ -2131,6 +2133,7 @@ function renderRegistro(){
       el('div', {class:'kpis'},
         kpi(F.days + ' / 14', 'Días con el prototipo, en cualquier modo'),
         kpi(F.daysPlay + ' · ' + F.daysPractice + ' · ' + F.daysBoth, 'Días con Tocar · con Practicar · con los dos'),
+        kpi(F.ytMin + ' min', 'Con el video de YouTube sonando (' + F.ytDays + ' de ' + F.daysPlay + (F.daysPlay === 1 ? ' día' : ' días') + ' con Tocar)'),
         kpi(pct(F.fixRate), 'Líneas corregidas (' + F.nFix + ' de ' + F.nLinesSongs + ', ' + F.songs + (F.songs === 1 ? ' canción)' : ' canciones)')),
         kpi(pct(F.changeRate), '"Otra opción" (' + F.nItems + ' pasos)'),
         kpi(pct(F.cleanRate), 'Limpias en Nuevo (' + F.nReps + ' rep.)'),
@@ -2223,7 +2226,7 @@ function resetAll(alsoBaseline){
   if (!first) State.route.items.forEach(function(it){ it.last = null; it.lastClean = null; it.metDays = []; it.reviews = 0; });
   saveRoute();
   State.sessions.slice().forEach(deleteSession); State.reviews.slice().forEach(deleteReview);
-  Song.close(); (State.songs || []).forEach(function(s){ s.days = {}; s.fixes = 0; s.nLines = countLines(s.lines); saveSong(s); });
+  Song.close(); (State.songs || []).forEach(function(s){ s.days = {}; s.ytDays = {}; s.fixes = 0; s.nLines = countLines(s.lines); saveSong(s); });
   if (alsoBaseline && State.settings.baseline) { delete State.settings.baseline; saveSettings(); }
   toast(first && !hadOld ? 'Registro borrado. Los pasos volvieron a como estaban al empezar.' : 'Registro borrado. Revisa los estados en Practicar → Objetivo: algunas sesiones eran de antes de poder deshacer su avance.');
   renderAll();
@@ -2298,7 +2301,7 @@ function ytParse(u){
 }
 function ytUrl(id){ return 'https://www.youtube.com/watch?v=' + id; }
 var Yt = {
-  box:null, frame:null, ctl:null, msg:null, player:null, ready:false, song:null, vid:null, iv:null, apiP:null, failed:false, more:false, off:false,
+  box:null, frame:null, ctl:null, msg:null, player:null, ready:false, song:null, vid:null, iv:null, apiP:null, failed:false, more:false, off:false, pt0:null,
   api: function(){
     if (window.YT && window.YT.Player) return Promise.resolve();
     if (this.apiP) return this.apiP; var self = this;
@@ -2347,10 +2350,16 @@ var Yt = {
   playing: function(){ try { return this.ready && this.player.getPlayerState() === 1; } catch(e){ return false; } },
   /* Loop A–B: al llegar a B vuelve a A */
   watch: function(){
-    var self = this; this.unwatch();
+    var self = this; this.unwatch(); this.pt0 = Date.now();
     this.iv = setInterval(function(){ var y = self.song && self.song.yt; if (!y || !self.ready) return; if (y.loop !== false && y.A != null && y.B != null && y.B > y.A && self.t() >= y.B) self.player.seekTo(y.A, true); }, 120);
   },
-  unwatch: function(){ clearInterval(this.iv); this.iv = null; },
+  unwatch: function(){ clearInterval(this.iv); this.iv = null; this.count(); },
+  /* Para el Registro: segundos con el video sonando, por día (s.ytDays), igual que s.days para la canción abierta */
+  count: function(){
+    var s = this.song, t0 = this.pt0; this.pt0 = null; if (!s || t0 == null) return;
+    var sec = Math.round((Date.now() - t0) / 1000); if (sec <= 0) return;
+    var d = today(); s.ytDays = s.ytDays || {}; s.ytDays[d] = (s.ytDays[d] || 0) + Math.min(sec, 1800); saveSong(s);
+  },
   pause: function(){ try { if (this.ready) this.player.pauseVideo(); } catch(e){} },
   stop: function(){
     this.unwatch(); if (this.player) { try { this.player.destroy(); } catch(e){} }
@@ -2816,6 +2825,8 @@ document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'hidden' && Runner.s && !Runner.s.finished) { var e = Runner.cur(); if (e) e.realSec = Math.round(Runner.elapsed()); saveSession(Runner.s); }
   if (document.visibilityState === 'visible' && Runner.s && !Runner.s.finished) Runner.keepAwake();
   if (document.visibilityState === 'hidden') Song.pause(); else Song.resume();
+  /* Si cierras la página con el video sonando, guarda lo que llevaba; si sigue sonando, sigue contando */
+  if (document.visibilityState === 'hidden' && Yt.pt0 != null) { Yt.count(); Yt.pt0 = Date.now(); }
   /* En segundo plano el navegador frena los temporizadores y el clic pierde el pulso: mejor detenerlo y decirlo */
   if (document.visibilityState === 'hidden' && Metro.running) { Metro.stop(); Metro.cut = true; }
   else if (document.visibilityState === 'visible' && Metro.cut) { Metro.cut = false; toast('El clic se detuvo porque saliste de la app o se bloqueó la pantalla. Tócalo de nuevo para seguir.'); }
