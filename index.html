@@ -375,6 +375,15 @@ details.guide > summary h2{display:inline}
 .song-clic{position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:7;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .sv-play .btn{font-size:1.0625rem;display:grid;gap:0;line-height:1.15}
 .sv-play .btn small{font-size:.75rem;font-weight:500;opacity:.85}
+/* En el teléfono: botones de los lados más angostos y el texto del medio en una línea por renglón, sin cortarse */
+.sv-play .btn > *, .sv-play .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:480px){
+  .sv-bar{gap:6px;padding-inline:max(8px,env(safe-area-inset-left,0px))}
+  .sv-bar .btn{min-width:46px;padding-inline:6px}
+  .sv-play{min-width:0}
+  .sv-play .btn{font-size:1rem;padding-inline:8px}
+}
+@media (max-width:359px){ .sv-bar .btn{min-width:42px;padding-inline:4px} .sv-play .btn{font-size:.9375rem;padding-inline:6px} }
 .door h2{font-size:1.25rem}
 .guide{max-width:820px}
 .guide ul,.guide ol{margin:0;padding-left:1.25rem;display:grid;gap:8px}
@@ -2570,7 +2579,7 @@ var Song = {
   },
   stopScroll: function(){ this.scrollOn = false; clearTimeout(this.cdT); this.cd = 0; cancelAnimationFrame(this.raf); this.paintBar(); },
   speed: function(d){ this.speedI = Math.max(0, Math.min(SCROLL_SPEEDS.length - 1, this.speedI + d)); State.settings.scrollI = this.speedI; saveSettings(); if (this.cur) { this.cur.scrollI = this.speedI; saveSongSoon(this.cur); } this.paintBar(); },
-  paintBar: function(){ var b = this.playBtn; if (!b || !b.isConnected) return; b.textContent = ''; b.append(this.cd ? 'Empieza en ' + this.cd + '…' : (this.scrollOn ? '⏸ Pausa' : '▶ Desplazar'), el('small', null, 'velocidad ' + (this.speedI + 1) + ' de ' + SCROLL_SPEEDS.length)); }
+  paintBar: function(){ var b = this.playBtn; if (!b || !b.isConnected) return; b.textContent = ''; b.append(this.cd ? 'Empieza en ' + this.cd + '…' : (this.scrollOn ? '⏸ Pausa' : '▶ Desplazar'), el('small', null, (window.matchMedia && matchMedia('(max-width:359px)').matches ? 'vel. ' : 'velocidad ') + (this.speedI + 1) + ' de ' + SCROLL_SPEEDS.length)); }
 };
 function renderTocar(){
   var v = $('#v-tocar'); v.classList.remove('yt-side'); Array.prototype.slice.call(v.childNodes).forEach(function(n){ if (n !== Yt.box) n.remove(); }); /* el video sigue sonando si solo cambia el tono, la letra, etc. */
