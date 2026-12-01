@@ -864,7 +864,7 @@ function shapeFor(x){
 }
 
 /* Lector de cifrados: "acordes sobre la letra", ChordPro, secciones, líneas solo de acordes y tablaturas. */
-var SEC_RX = /^\s*[\[(]?\s*(intro(?:ducci[oó]n)?|verso|estrofa|coro|estribillo|pre-?coro|precoro|puente|solo|interludio|instrumental|outro|final|coda|riff|chorus|verse|bridge|pre-?chorus)(\s*\d+)?(?:\s*\(?[x×]\s?\d+\)?)?\s*(?:[\])]\s*:?|:|$)\s*(.*)$/i;
+var SEC_RX = /^\s*[\[(]?\s*(intro(?:ducci[oó]n)?|verso|estrofa|coro|estribillo|pre-?coro|precoro|puente|solo|interludio|inter|instrumental|outro|final|coda|riff|chorus|verse|bridge|pre-?chorus)(\s*\d+)?(?:\s*\(?[x×]\s?\d+\)?)?\s*(?:[\])]\s*:?|:|$)\s*(.*)$/i;
 var NOISE_RX = /^(\|+:?|:?\|+|[-–—.…→%*~]+|\(?[x×]\s?\d+\)?|\(?\d+\s?[x×]\)?|N\.?C\.?|\/+|\(|\))$/i;
 function expandTabs(s){ var out = ''; for (var i = 0; i < s.length; i++) { var ch = s.charAt(i); if (ch === '\t') out += '        '.slice(0, 8 - (out.length % 8)); else out += ch; } return out; }
 function lineToks(s){
@@ -872,6 +872,8 @@ function lineToks(s){
   for (var i = 0; i < out.length - 1; i++) {
     var a = out[i], b = out[i + 1];
     if (b.col === a.col + a.s.length + 1 && /^(DO|RE|MI|FA|SOL|LA|SI|Do|Re|Mi|Fa|Sol|La|Si)[#b♯♭]?$/.test(a.s) && /^(m|min|maj7?|dim7?|aug|sus[24]?|m?7|m?6|m?9|add9)$/.test(b.s)) { a.s += b.s; out.splice(i + 1, 1); }
+    /* "F #": el sostenido quedó separado por un espacio */
+    else if (b.col === a.col + a.s.length + 1 && /^([A-G]|DO|RE|MI|FA|SOL|LA|SI|Do|Re|Mi|Fa|Sol|La|Si)$/.test(a.s) && /^[#♯](m|m7|7|maj7)?$/.test(b.s)) { a.s += b.s; out.splice(i + 1, 1); }
   }
   return out;
 }
@@ -880,6 +882,9 @@ function isChordLine(s){
   for (var i = 0; i < toks.length; i++) {
     var t = toks[i];
     if (NOISE_RX.test(t.s)) { out.push(t); continue; }
+    /* Barras de repetición pegadas al acorde: "//B", "F#//" */
+    var rm = /^(\/{2,}|\|+:?)?(.*?)(\/{2,}|:?\|+)?$/.exec(t.s);
+    if (rm && (rm[1] || rm[3]) && rm[2]) t = {col: t.col, s: rm[2]}; /* el acorde queda donde empiezan las barras */
     var parts = splitChordTok(t.s); if (!parts) return null;
     /* grp: acordes que venían pegados; sobre la letra van juntos en la misma sílaba porque no traen posición propia. */
     parts.forEach(function(p){ out.push({col: t.col + p.off, s: p.s, grp: parts.length > 1 ? t.col : null}); n++; });
