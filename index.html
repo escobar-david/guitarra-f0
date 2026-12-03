@@ -470,7 +470,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
           <li><strong>Respaldo:</strong> en la versión web y en la local, tus canciones quedan solo en ese navegador, y si se borran sus datos se pierden. Al final de la lista de canciones, <em>Respaldar mis canciones</em> descarga un archivo con todas; guárdalo en Drive, en un correo o en el computador. Con <em>Recuperar desde un respaldo</em> eliges ese archivo, en el mismo teléfono o en otro: no se duplican y, si una cambió, queda la más reciente. En iPhone, agrega la página a la pantalla de inicio para que Safari no borre sus datos.</li>
           <li><strong>Audio de la canción y loops con nombre:</strong> en <em>Ajustes</em> → <em>Audio</em> puedes cargar tu mp3 o base (queda recordada en este navegador), o pulsar <em>Usar en esta canción</em> sobre una toma que hayas grabado. Tanto en tu audio como en el video de YouTube, marca <em>A</em> al empezar la parte difícil y <em>B</em> al terminarla, pulsa <em>+ Guardar loop</em>, ponle nombre (por ejemplo, <em>Solo</em> o <em>Puente</em>, o toca uno de los nombres rápidos) y pulsa <em>Guardar</em>; <em>Cancelar</em> lo cierra. Al tocar un loop guardado se abren sus opciones; la <em>×</em> o volver a tocarlo las pliega. Queda guardado en la canción para abrirlo en un toque cualquier otro día, y con <em>A −0,2s / +0,2s</em> ajustas fino dónde entra.</li>
-          <li><strong>Practicar esta parte (el puente):</strong> con un loop guardado elegido, pulsa <em>Practicar esta parte</em>. Se abre la escalera de velocidad sobre ese mismo tramo (empieza en 70 % o en el 85 % de tu última velocidad limpia; 3 limpias seguidas suben 4 %, un fallo baja 4 %) y guarda tu <strong>velocidad limpia</strong> de cada día en la canción. Si además pulsas <em>Llevar a mi sesión</em>, esa parte entra como paso en tu Objetivo para practicarla dentro de tu Sesión de hoy.</li>
+          <li><strong>Practicar esta parte (el puente):</strong> con un loop guardado elegido, pulsa <em>Practicar esta parte</em>. Se abre la práctica por repeticiones sobre ese mismo tramo, partiendo en la velocidad que estés usando (100 % si no la bajaste; cada fallo la baja 4 % y 3 limpias seguidas la suben 4 %) y guarda tu <strong>velocidad limpia</strong> de cada día en la canción. Si además pulsas <em>Llevar a mi sesión</em>, esa parte entra como paso en tu Objetivo para practicarla dentro de tu Sesión de hoy.</li>
         </ul>
       </details>
       <details class="card guide">
@@ -2786,7 +2786,7 @@ function renderLoopsUI(s, src, ctrl){
         el('button', {class:'btn sm ' + (practicing ? '' : 'primary'), type:'button', onclick:function(){
           if (practicing) LoopPrac.close(); else LoopPrac.open(s, active, ctrl);
           ctrl.repaint();
-        }}, practicing ? 'Cerrar escalera' : 'Practicar esta parte'),
+        }}, practicing ? 'Cerrar práctica' : 'Practicar esta parte'),
         moved ? el('button', {class:'btn sm', type:'button', onclick:function(){ active.start = round1(A); active.end = round1(B); active.rate = ctrl.getRate() || active.rate || 1; saveSong(s); toast('Tramo de "' + active.name + '" actualizado.'); ctrl.repaint(); }}, 'Actualizar A–B') : null,
         el('button', {class:'btn sm ghost', type:'button', title:'Ajustar inicio −0,2 s', onclick:function(){ active.start = Math.max(0, round1(active.start - 0.2)); ctrl.setAB(active.start, active.end); saveSongSoon(s); ctrl.repaint(); }}, 'A −0,2s'),
         el('button', {class:'btn sm ghost', type:'button', title:'Ajustar inicio +0,2 s', onclick:function(){ if (active.start + 0.3 < active.end) { active.start = round1(active.start + 0.2); ctrl.setAB(active.start, active.end); saveSongSoon(s); ctrl.repaint(); } }}, 'A +0,2s')),
@@ -2847,9 +2847,10 @@ var LoopPrac = {
   songId:null, loopId:null, L:null, msg:null,
   isOn: function(s, lp){ return !!(s && lp && this.songId === s.id && this.loopId === lp.id && this.L); },
   open: function(s, lp, ctrl){
-    var it = lp.routeItemId ? findItem(lp.routeItemId) : null;
+    var it = lp.routeItemId ? findItem(lp.routeItemId) : null, maxP = (it && it.meta) || 100;
+    var initP = Math.max(50, Math.min(maxP, Math.round((ctrl.getRate() || 1) * 100)));
     this.songId = s.id; this.loopId = lp.id; this.msg = null;
-    this.L = newLadder(startPct(it, lp), 50, (it && it.meta) || 100);
+    this.L = newLadder(initP, 50, maxP);
     lp.rate = this.L.bpm / 100;
     ctrl.selectLoop(lp);
     ctrl.setRate(this.L.bpm / 100, true);
