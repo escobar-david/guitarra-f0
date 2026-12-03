@@ -2850,7 +2850,7 @@ var LoopPrac = {
   open: function(s, lp, ctrl){
     var it = lp.routeItemId ? findItem(lp.routeItemId) : null, maxP = (it && it.meta) || 100;
     var initP = Math.max(50, Math.min(maxP, Math.round((ctrl.getRate() || 1) * 100)));
-    this.song = s.id; this.loopId = lp.id; this.msg = null;
+    this.songId = s.id; this.loopId = lp.id; this.msg = null;
     this.L = newLadder(initP, 50, maxP);
     lp.rate = this.L.bpm / 100;
     ctrl.selectLoop(lp);
