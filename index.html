@@ -1866,7 +1866,7 @@ var LoopTool = {
   setPct: function(p){
     if (!this.L) return;
     p = Math.max(this.L.min || 50, Math.min(this.L.max || 100, Math.round(p)));
-    this.L.bpm = p; if (this.lp) { this.lp.rate = p / 100; if (this.song) saveSongSoon(this.song); }
+    this.L.bpm = p; if (this.lp) { this.lp.rate = p / 100; if (this.song) saveSong(this.song); }
     this.applyRate(); this.render();
   },
   step: function(ok){
@@ -2649,8 +2649,9 @@ var EXAMPLE_SONG = [
 function songSizeI(){ var i = State.settings.songSizeI; return i >= 0 && i < SONG_SIZES.length ? i : 3; }
 function findSong(id){ return (State.songs || []).find(function(s){ return s.id === id; }) || null; }
 function saveSong(s, keepDate){ if (!findSong(s.id)) return Promise.resolve(); if (!saveSong.asked && !s.example) { saveSong.asked = true; askPersist(); } if (!keepDate || !s.updatedAt) s.updatedAt = new Date().toISOString(); var c = clone(s); return serial('can-' + s.id, function(){ return Store.put('canciones', c); }); }
-var songTimer = null;
-function saveSongSoon(s){ clearTimeout(songTimer); songTimer = setTimeout(function(){ saveSong(s); }, 600); }
+var songTimer = null, songPending = null;
+function saveSongSoon(s){ songPending = s; clearTimeout(songTimer); songTimer = setTimeout(function(){ var p = songPending; songPending = null; if (p) saveSong(p); }, 600); }
+function flushSongSave(){ clearTimeout(songTimer); var p = songPending; songPending = null; if (p) saveSong(p); }
 function deleteSong(s){ AudioStore.del(s.id); State.songs = State.songs.filter(function(x){ return x.id !== s.id; }); return serial('can-' + s.id, function(){ return Store.remove('canciones', s.id); }); }
 function lastSong(){ return (State.songs || []).slice().sort(function(a, b){ return (a.lastOpened || a.createdAt || '') < (b.lastOpened || b.createdAt || '') ? 1 : -1; })[0] || null; }
 function countLines(lines){ return lines.filter(function(l){ return l.t === 'ly' || l.t === 'ch'; }).length; }
@@ -2849,11 +2850,12 @@ var LoopPrac = {
   open: function(s, lp, ctrl){
     var it = lp.routeItemId ? findItem(lp.routeItemId) : null, maxP = (it && it.meta) || 100;
     var initP = Math.max(50, Math.min(maxP, Math.round((ctrl.getRate() || 1) * 100)));
-    this.songId = s.id; this.loopId = lp.id; this.msg = null;
+    this.song = s.id; this.loopId = lp.id; this.msg = null;
     this.L = newLadder(initP, 50, maxP);
     lp.rate = this.L.bpm / 100;
     ctrl.selectLoop(lp);
     ctrl.setRate(this.L.bpm / 100, true);
+    saveSong(s);
   },
   close: function(){ this.songId = null; this.loopId = null; this.L = null; this.msg = null; },
   step: function(s, lp, ctrl, ok){
@@ -2867,7 +2869,7 @@ var LoopPrac = {
     else this.msg = null;
     var st = ladderStats(this.L);
     if (st.bpmClean != null) syncLoopClean(s, lp, st.bpmClean, true);
-    else saveSongSoon(s);
+    saveSong(s);
     ctrl.repaint();
   },
   view: function(s, lp, ctrl){
@@ -2879,7 +2881,7 @@ var LoopPrac = {
     var histTxt = ds.length > 1 ? ' · historial ' + ds.slice(-4).map(function(k){ return lp.cleanByDay[k]; }).join(' → ') + ' %' : '';
     var stepPct = function(d){
       L.bpm = Math.max(L.min || 50, Math.min(L.max || 100, L.bpm + d));
-      lp.rate = L.bpm / 100; ctrl.setRate(L.bpm / 100, true); saveSongSoon(s); ctrl.repaint();
+      lp.rate = L.bpm / 100; ctrl.setRate(L.bpm / 100, true); saveSong(s); ctrl.repaint();
     };
     return el('div', {class:'lp-prac'},
       el('div', {class:'row', style:'justify-content:space-between'},
@@ -2953,7 +2955,14 @@ var SongAudio = {
     this.paint(); return this.box;
   },
   applyRate: function(){ var a = this.audio, r = (this.song && this.song.audio && this.song.audio.rate) || 1; if (a && Math.abs(a.playbackRate - r) > 0.002) a.playbackRate = r; },
-  setRate: function(r){ if (!this.song || !this.song.audio) return; r = Math.max(0.4, Math.min(1.25, Math.round(r * 100) / 100)); this.song.audio.rate = r; if (this.audio) this.audio.playbackRate = r; saveSongSoon(this.song); this.paint(); },
+  setRate: function(r, quiet){
+    if (!this.song || !this.song.audio) return;
+    r = Math.max(0.4, Math.min(1.25, Math.round(r * 100) / 100));
+    this.song.audio.rate = r;
+    if (!quiet) { var lp = this.activeId ? findLoop(this.song, this.activeId) : null; if (lp) lp.rate = r; }
+    if (this.audio) this.audio.playbackRate = r;
+    saveSong(this.song); this.paint();
+  },
   t: function(){ return this.audio ? (this.audio.currentTime || 0) : 0; },
   playing: function(){ return !!(this.audio && this.audio.src && !this.audio.paused); },
   watch: function(){
@@ -3001,7 +3010,7 @@ var SongAudio = {
       getSaveOpen: function(){ return self.saveOpen; },
       setSaveOpen: function(v){ self.saveOpen = !!v; },
       getRate: function(){ return au ? (au.rate || 1) : 1; },
-      setRate: function(r){ self.setRate(r); },
+      setRate: function(r, quiet){ self.setRate(r, quiet); },
       playing: function(){ return self.playing(); },
       toggle: function(){ if (!self.audio || !self.url) return; if (self.playing()) self.pause(); else { if (au && au.A != null && (self.t() < au.A || (au.B != null && self.t() >= au.B))) self.audio.currentTime = au.A; self.audio.play(); } },
       selectLoop: function(lp){
@@ -3027,7 +3036,6 @@ var SongAudio = {
     if (rates.indexOf(cur) < 0) { rates.push(cur); rates.sort(function(a, b){ return a - b; }); }
     var speed = sel(rates.map(function(r){ return [r, Math.round(r * 100) + ' %']; }), cur, function(v){
       self.setRate(+v);
-      var lp = self.activeId ? findLoop(s, self.activeId) : null; if (lp) { lp.rate = +v; saveSongSoon(s); }
     }, {'aria-label':'Velocidad del audio', title:'Velocidad sin cambiar el tono', style:'width:auto', disabled:!ok});
     this.pos = el('input', {type:'range', min:'0', max:String(this.audio && this.audio.duration || 0), step:'0.05', value:String(this.t()), 'aria-label':'Posición en el audio', style:'flex:1 1 140px', disabled:!ok});
     this.pos.addEventListener('input', function(){ if (self.audio) self.audio.currentTime = +self.pos.value; });
@@ -3103,8 +3111,16 @@ var Yt = {
       self.player = new YT.Player(target, {videoId:y.id, width:'100%', height:'100%', playerVars:pv, events:{
         onReady: function(){ self.ready = true; self.applyRate(); self.paint(); },
         onStateChange: function(e){ if (e.data === 1) { if (SongAudio.playing()) SongAudio.pause(); self.applyRate(); self.watch(); } else self.unwatch(); self.paint(); },
-        /* Si cambias la velocidad desde el menú del video, también queda guardada */
-        onPlaybackRateChange: function(e){ if (self.song && self.song.yt && typeof e.data === 'number') { self.song.yt.rate = e.data; saveSongSoon(self.song); } self.paint(); },
+        /* Si cambias la velocidad desde el menú del video, también queda guardada en el video y en el loop activo */
+        onPlaybackRateChange: function(e){
+          if (self.song && self.song.yt && typeof e.data === 'number' && !self._snapping) {
+            self.song.yt.rate = e.data;
+            var lp = self.activeId ? findLoop(self.song, self.activeId) : null;
+            if (lp && !LoopPrac.isOn(self.song, lp)) lp.rate = e.data;
+            saveSong(self.song);
+          }
+          self.paint();
+        },
         onError: function(e){ self.fail(e.data); }
       }});
     }).catch(function(){ if (self.song === s) self.fail('red'); });
@@ -3112,14 +3128,26 @@ var Yt = {
   },
   applyRate: function(){ var p = this.player, r = (this.song && this.song.yt && this.song.yt.rate) || 1; if (!this.ready || !p) return; try { if (Math.abs(p.getPlaybackRate() - r) > 0.001) p.setPlaybackRate(r); } catch(e){} },
   setRate: function(r, quiet){
-    var self = this, y = this.song.yt, p = this.player; if (!this.ready || !p) { if (y) { y.rate = r; saveSongSoon(this.song); } return; }
+    var self = this, y = this.song && this.song.yt, p = this.player;
+    var lp = !quiet && this.activeId ? findLoop(this.song, this.activeId) : null;
+    if (lp) lp.rate = r;
+    if (!this.ready || !p) { if (y) { y.rate = r; saveSong(this.song); } return; }
     var avail = null; try { avail = p.getAvailablePlaybackRates && p.getAvailablePlaybackRates(); } catch(e){}
     var send = r;
     if (avail && avail.length && quiet) {
       send = avail.reduce(function(best, x){ return Math.abs(x - r) < Math.abs(best - r) ? x : best; }, avail[0]);
     }
-    y.rate = r; p.setPlaybackRate(send); saveSongSoon(this.song);
-    setTimeout(function(){ if (!self.ready || self.player !== p) return; var a = p.getPlaybackRate(); if (!quiet && Math.abs(a - r) > 0.001) { y.rate = a; saveSongSoon(self.song); toast('Este video no permite ' + Math.round(r * 100) + ' %. Quedó en ' + Math.round(a * 100) + ' %.'); } self.paint(); }, 500);
+    y.rate = r; this._snapping = !!quiet; p.setPlaybackRate(send); saveSong(this.song);
+    setTimeout(function(){
+      self._snapping = false;
+      if (!self.ready || self.player !== p) return;
+      var a = p.getPlaybackRate();
+      if (!quiet && Math.abs(a - r) > 0.001) {
+        y.rate = a; if (lp) lp.rate = a; saveSong(self.song);
+        toast('Este video no permite ' + Math.round(r * 100) + ' %. Quedó en ' + Math.round(a * 100) + ' %.');
+      }
+      self.paint();
+    }, 500);
   },
   t: function(){ try { return this.player.getCurrentTime() || 0; } catch(e){ return 0; } },
   playing: function(){ try { return this.ready && this.player.getPlayerState() === 1; } catch(e){ return false; } },
@@ -3673,7 +3701,7 @@ window.addEventListener('resize', function(){ if (Yt.box) Yt.fit(); });
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'hidden' && Runner.s && !Runner.s.finished) { var e = Runner.cur(); if (e) e.realSec = Math.round(Runner.elapsed()); saveSession(Runner.s); }
   if (document.visibilityState === 'visible' && Runner.s && !Runner.s.finished) Runner.keepAwake();
-  if (document.visibilityState === 'hidden') Song.pause(); else Song.resume();
+  if (document.visibilityState === 'hidden') { flushSongSave(); Song.pause(); } else Song.resume();
   /* Si cierras la página con el video o el audio sonando, guarda lo que llevaba; si sigue sonando, sigue contando */
   if (document.visibilityState === 'hidden' && Yt.pt0 != null) { Yt.count(); Yt.pt0 = Date.now(); }
   if (document.visibilityState === 'hidden' && SongAudio.pt0 != null) { SongAudio.count(); SongAudio.pt0 = Date.now(); }
@@ -3682,6 +3710,8 @@ document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'hidden' && Metro.running) { Metro.stop(); Metro.cut = true; }
   else if (document.visibilityState === 'visible' && Metro.cut) { Metro.cut = false; toast('El clic se detuvo porque saliste de la app o se bloqueó la pantalla. Tócalo de nuevo para seguir.'); }
 });
+
+window.addEventListener('pagehide', flushSongSave);
 
 /* Varias pestañas: aviso, y en la versión local se sincronizan cuando otra pestaña cambia algo. */
 function watchOtherTabs(){
