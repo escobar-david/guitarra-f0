@@ -337,6 +337,7 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .yt-more{padding:6px 0;border-block:1px solid var(--line)}
 .yt-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .yt-row .btn.sm{min-height:38px;padding-inline:10px}
+.yt-posrow .yt-pos{flex:1 1 140px;min-width:0;height:32px;margin:0;touch-action:none}
 .yt-msg{display:grid;gap:8px}
 /* PC: el video va en una columna a la derecha y la letra usa el resto, así no la tapa */
 @media (min-width:980px){
@@ -466,7 +467,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Metrónomo:</strong> ábrelo arriba de los diagramas y pulsa <em>▶ Clic</em>. Cada canción guarda su tempo, así que la próxima vez lo encuentras listo. Si sales de la app o se bloquea la pantalla, el clic se detiene y te avisa al volver, porque en segundo plano el navegador le hace perder el pulso. Mientras suena, el botón <em>■ Parar el clic</em> queda sobre la barra de abajo. Al salir de la canción, el clic se detiene.</li>
           <li><strong>Afinar:</strong> el botón de arriba abre el afinador en Herramientas. Para volver, en Tocar la canción aparece como la última que abriste.</li>
           <li><strong>Acordes a la vista:</strong> bajo los diagramas hay una fila con los nombres de los acordes que se queda fija arriba mientras bajas por la letra (debajo del video si está fijo). Si son muchos, deslízala hacia el lado. Toca un nombre para ver su diagrama grande. En el computador, con video, los diagramas van en la columna de la derecha, bajo el video.</li>
-          <li><strong>Video de YouTube:</strong> pega el enlace al pegar la canción, o después en <em>Ajustes</em> → <em>Video</em>. En el computador el video va a la derecha de la letra, con los diagramas de los acordes debajo; en el teléfono, arriba. Con <em>Fijo</em> marcado se queda a la vista mientras la letra baja, y en el teléfono se achica a una franja con los botones principales (sube hasta arriba para verlo grande). El selector de porcentaje lo pone más lento sin cambiar el tono, y <em>⟲ 5 s</em> vuelve un poco atrás. Marca <em>A</em> al empezar la parte difícil y <em>B</em> al terminarla: con <em>Loop</em> marcado, se repite sola; <em>Borrar</em> quita el tramo. El botón <em>⋯</em> del video sirve para <em>Cambiar video</em> (pegas otro enlace), <em>Ocultar</em> (deja de verse hasta que lo muestres o vuelvas a abrir la canción) o <em>Quitar video</em> (lo desvincula de la canción; pide un segundo toque). La velocidad y el tramo quedan guardados en la canción. El tono del video no se puede cambiar, porque YouTube no lo permite; si el guitarrista afinó más abajo, usa <em>Tono</em> para que tus acordes suenen igual que el video. Necesita internet, y no funciona en la página de Claude ni con los videos cuyo dueño no deja verlos fuera de YouTube: en esos casos sale un botón para abrirlo en YouTube.</li>
+          <li><strong>Video de YouTube:</strong> pega el enlace al pegar la canción, o después en <em>Ajustes</em> → <em>Video</em>. En el computador el video va a la derecha de la letra, con los diagramas de los acordes debajo; en el teléfono, arriba. Con <em>Fijo</em> marcado se queda a la vista mientras la letra baja, y en el teléfono se achica a una franja con los botones principales (sube hasta arriba para verlo grande). La barra bajo los botones lleva el video a cualquier momento con el dedo. El selector de porcentaje lo pone más lento sin cambiar el tono, y <em>⟲ 5 s</em> vuelve un poco atrás. Marca <em>A</em> al empezar la parte difícil y <em>B</em> al terminarla: con <em>Loop</em> marcado, se repite sola; <em>Borrar</em> quita el tramo. El botón <em>⋯</em> del video sirve para <em>Cambiar video</em> (pegas otro enlace), <em>Ocultar</em> (deja de verse hasta que lo muestres o vuelvas a abrir la canción) o <em>Quitar video</em> (lo desvincula de la canción; pide un segundo toque). La velocidad y el tramo quedan guardados en la canción. El tono del video no se puede cambiar, porque YouTube no lo permite; si el guitarrista afinó más abajo, usa <em>Tono</em> para que tus acordes suenen igual que el video. Necesita internet, y no funciona en la página de Claude ni con los videos cuyo dueño no deja verlos fuera de YouTube: en esos casos sale un botón para abrirlo en YouTube.</li>
           <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
           <li><strong>Respaldo:</strong> en la versión web y en la local, tus canciones quedan solo en ese navegador, y si se borran sus datos se pierden. Al final de la lista de canciones, <em>Respaldar mis canciones</em> descarga un archivo con todas; guárdalo en Drive, en un correo o en el computador. Con <em>Recuperar desde un respaldo</em> eliges ese archivo, en el mismo teléfono o en otro: no se duplican y, si una cambió, queda la más reciente. En iPhone, agrega la página a la pantalla de inicio para que Safari no borre sus datos.</li>
           <li><strong>Audio de la canción y loops con nombre:</strong> en <em>Ajustes</em> → <em>Audio</em> puedes cargar tu mp3 o base (queda recordada en este navegador), o pulsar <em>Usar en esta canción</em> sobre una toma que hayas grabado. Tanto en tu audio como en el video de YouTube, marca <em>A</em> al empezar la parte difícil y <em>B</em> al terminarla, pulsa <em>+ Guardar loop</em>, ponle nombre (por ejemplo, <em>Solo</em> o <em>Puente</em>, o toca uno de los nombres rápidos) y pulsa <em>Guardar</em>; <em>Cancelar</em> lo cierra. Al tocar un loop guardado se abren sus opciones; la <em>×</em> o volver a tocarlo las pliega. Queda guardado en la canción para abrirlo en un toque cualquier otro día, y con <em>A −0,2s / +0,2s</em> ajustas fino dónde entra.</li>
@@ -1214,6 +1215,25 @@ function planSession(mins, route, day){
 
 /* ---------- Escalera de tempo (6.4) ---------- */
 function newLadder(bpm, min, max){ return {bpm:bpm, min:min || 20, max:max || 300, streak:0, failStreak:0, reps:[], ups:0}; }
+/* Velocidades permitidas (en %) dentro de [lo, hi]: algunos videos de YouTube solo aceptan unas pocas (ej. 50, 75, 100).
+   Devuelve null si no hay lista o si es tan fina que el 4 % ya cabe (pasos de 5 % o menos). */
+function rateSteps(avail, lo, hi){
+  if (!avail || !avail.length) return null;
+  var st = avail.map(function(r){ return Math.round(r * 100); }).filter(function(p){ return p >= lo && p <= hi; });
+  st = st.filter(function(p, i){ return st.indexOf(p) === i; }).sort(function(a, b){ return a - b; });
+  if (!st.length) return null;
+  for (var i = 1; i < st.length; i++) if (st[i] - st[i - 1] > 5) return st;
+  return null;
+}
+function snapStep(steps, p){ return steps.reduce(function(b, x){ return Math.abs(x - p) < Math.abs(b - p) ? x : b; }, steps[0]); }
+/* Siguiente velocidad permitida hacia arriba (dir 1) o hacia abajo (dir -1); si no hay lista, devuelve p tal cual. */
+function stepToward(L, p, dir){
+  if (!L.steps || !L.steps.length) return p;
+  var st = L.steps;
+  if (dir > 0) { for (var i = 0; i < st.length; i++) if (st[i] > L.bpm) return st[i]; return L.bpm; }
+  for (var j = st.length - 1; j >= 0; j--) if (st[j] < L.bpm) return st[j];
+  return L.bpm;
+}
 function ladderStep(L, ok){
   var lo = L.min || 20, hi = L.max || 300;
   L.reps.push({bpm:L.bpm, ok:ok});
@@ -1221,14 +1241,22 @@ function ladderStep(L, ok){
     L.streak++; L.failStreak = 0;
     if (L.streak >= 3) {
       var up = Math.round(L.bpm * 1.04); if (up <= L.bpm && L.bpm < hi) up = L.bpm + 1;
+      if (L.steps && L.steps.length) up = stepToward(L, up, 1);
       L.bpm = Math.min(hi, up); L.streak = 0; L.ups++; return 'up';
     }
     return 'ok';
   }
   L.streak = 0; L.failStreak++;
   var dn = Math.round(L.bpm * 0.96); if (dn >= L.bpm && L.bpm > lo) dn = L.bpm - 1;
+  if (L.steps && L.steps.length) dn = stepToward(L, dn, -1);
   L.bpm = Math.max(lo, dn);
   return L.failStreak >= 2 ? 'isolate' : 'down';
+}
+/* Ajusta una escalera a las velocidades que el video acepta, para que lo guardado sea lo que de verdad sonó. */
+function ladderUseSteps(L, avail){
+  var st = rateSteps(avail, L.min || 20, L.max || 300);
+  if (!st) { delete L.steps; return false; }
+  L.steps = st; L.bpm = snapStep(st, L.bpm); return true;
 }
 function ladderStats(L){
   var clean = 0, by = {}, best = null;
@@ -1827,7 +1855,7 @@ var LoopTool = {
           var pv = {playsinline:1, rel:0, start:Math.floor(lp.start || 0)};
           if (/^https?:$/.test(location.protocol)) pv.origin = location.origin;
           self.ytPlayer = new YT.Player(target, {videoId:song.yt.id, width:'100%', height:'100%', playerVars:pv, events:{
-            onReady: function(){ self.ytReady = true; self.applyRate(); self.render(); },
+            onReady: function(){ self.ytReady = true; self.useYtSteps(); self.applyRate(); self.render(); },
             onStateChange: function(ev){ if (ev.data === 1) { self.applyRate(); self.watchYt(); } else self.unwatchYt(); self.render(); },
             onError: function(){ self.ytFailed = true; self.unwatchYt(); self.render(); }
           }});
@@ -1863,8 +1891,14 @@ var LoopTool = {
       this.ytPlayer.setPlaybackRate(send);
     } catch(e){}
   },
+  useYtSteps: function(){
+    if (!this.L || !this.ytPlayer) return;
+    var avail = null; try { avail = this.ytPlayer.getAvailablePlaybackRates && this.ytPlayer.getAvailablePlaybackRates(); } catch(e){}
+    if (ladderUseSteps(this.L, avail) && this.lp) { this.lp.rate = this.L.bpm / 100; if (this.entry) Runner.onLadder(this.entry); }
+  },
   setPct: function(p){
     if (!this.L) return;
+    if (this.L.steps && this.L.steps.length) p = stepToward(this.L, p, p > this.L.bpm ? 1 : -1);
     p = Math.max(this.L.min || 50, Math.min(this.L.max || 100, Math.round(p)));
     this.L.bpm = p; if (this.lp) { this.lp.rate = p / 100; if (this.song) saveSong(this.song); }
     this.applyRate(); this.render();
@@ -2763,7 +2797,7 @@ function renderLoopsUI(s, src, ctrl){
     var doSave = function(){
       var nm = inp.value.trim() || ('Parte ' + (list.length + 1));
       var secMatch = (s.lines || []).some(function(L){ return L.t === 'sec' && L.x && L.x.trim().toLowerCase() === nm.toLowerCase(); }) ? nm : null;
-      var lp = {id:uid('l'), name:nm, src:src, start:round1(A), end:round1(B), rate:ctrl.getRate() || 1, blockId:null, secLabel:secMatch, routeItemId:null, cleanByDay:{}, lastClean:null};
+      var lp = {id:uid('l'), name:nm, src:src, start:round1(A), end:round1(B), rate:ctrl.getRate() || 1, blockId:null, secLabel:secMatch, routeItemId:null, cleanByDay:{}, lastClean:null, updatedAt:Date.now()};
       ensureLoops(s).push(lp); ctrl.activeId = lp.id; ctrl.setSaveOpen(false); saveSong(s); toast('Loop "' + nm + '" guardado en la canción.'); ctrl.repaint();
     };
     inp.addEventListener('keydown', function(e){
@@ -2788,9 +2822,9 @@ function renderLoopsUI(s, src, ctrl){
           if (practicing) LoopPrac.close(); else LoopPrac.open(s, active, ctrl);
           ctrl.repaint();
         }}, practicing ? 'Cerrar práctica' : 'Practicar esta parte'),
-        moved ? el('button', {class:'btn sm', type:'button', onclick:function(){ active.start = round1(A); active.end = round1(B); active.rate = ctrl.getRate() || active.rate || 1; saveSong(s); toast('Tramo de "' + active.name + '" actualizado.'); ctrl.repaint(); }}, 'Actualizar A–B') : null,
-        el('button', {class:'btn sm ghost', type:'button', title:'Ajustar inicio −0,2 s', onclick:function(){ active.start = Math.max(0, round1(active.start - 0.2)); ctrl.setAB(active.start, active.end); saveSongSoon(s); ctrl.repaint(); }}, 'A −0,2s'),
-        el('button', {class:'btn sm ghost', type:'button', title:'Ajustar inicio +0,2 s', onclick:function(){ if (active.start + 0.3 < active.end) { active.start = round1(active.start + 0.2); ctrl.setAB(active.start, active.end); saveSongSoon(s); ctrl.repaint(); } }}, 'A +0,2s')),
+        moved ? el('button', {class:'btn sm', type:'button', onclick:function(){ active.start = round1(A); active.end = round1(B); active.rate = ctrl.getRate() || active.rate || 1; active.updatedAt = Date.now(); saveSong(s); toast('Tramo de "' + active.name + '" actualizado.'); ctrl.repaint(); }}, 'Actualizar A–B') : null,
+        el('button', {class:'btn sm ghost', type:'button', title:'Ajustar inicio −0,2 s', onclick:function(){ active.start = Math.max(0, round1(active.start - 0.2)); active.updatedAt = Date.now(); ctrl.setAB(active.start, active.end); saveSongSoon(s); ctrl.repaint(); }}, 'A −0,2s'),
+        el('button', {class:'btn sm ghost', type:'button', title:'Ajustar inicio +0,2 s', onclick:function(){ if (active.start + 0.3 < active.end) { active.start = round1(active.start + 0.2); active.updatedAt = Date.now(); ctrl.setAB(active.start, active.end); saveSongSoon(s); ctrl.repaint(); } }}, 'A +0,2s')),
       el('div', {class:'row'},
         confirmBtn('Borrar', '¿Borrar "' + active.name + '"?', function(){
           if (practicing) LoopPrac.close();
@@ -2852,14 +2886,18 @@ var LoopPrac = {
     var initP = Math.max(50, Math.min(maxP, Math.round((ctrl.getRate() || 1) * 100)));
     this.songId = s.id; this.loopId = lp.id; this.msg = null;
     this.L = newLadder(initP, 50, maxP);
+    this.useSteps(ctrl);
     lp.rate = this.L.bpm / 100;
     ctrl.selectLoop(lp);
     ctrl.setRate(this.L.bpm / 100, true);
     saveSong(s);
   },
   close: function(){ this.songId = null; this.loopId = null; this.L = null; this.msg = null; },
+  /* En YouTube, la escalera solo usa las velocidades que el video acepta (si el reproductor aún no estaba listo, lo intenta de nuevo en cada paso). */
+  useSteps: function(ctrl){ if (this.L && !this.L.steps && ctrl.availRates) ladderUseSteps(this.L, ctrl.availRates()); },
   step: function(s, lp, ctrl, ok){
     if (!this.L) return;
+    this.useSteps(ctrl);
     var r = ladderStep(this.L, ok);
     lp.rate = this.L.bpm / 100;
     ctrl.setRate(this.L.bpm / 100, true);
@@ -2880,7 +2918,9 @@ var LoopPrac = {
     var ds = Object.keys(lp.cleanByDay || {}).sort();
     var histTxt = ds.length > 1 ? ' · historial ' + ds.slice(-4).map(function(k){ return lp.cleanByDay[k]; }).join(' → ') + ' %' : '';
     var stepPct = function(d){
-      L.bpm = Math.max(L.min || 50, Math.min(L.max || 100, L.bpm + d));
+      self.useSteps(ctrl);
+      var p = L.steps && L.steps.length ? stepToward(L, L.bpm + d, d) : L.bpm + d;
+      L.bpm = Math.max(L.min || 50, Math.min(L.max || 100, p));
       lp.rate = L.bpm / 100; ctrl.setRate(L.bpm / 100, true); saveSong(s); ctrl.repaint();
     };
     return el('div', {class:'lp-prac'},
@@ -3110,7 +3150,7 @@ var Yt = {
       if (y.A != null) pv.start = Math.floor(y.A);
       self.player = new YT.Player(target, {videoId:y.id, width:'100%', height:'100%', playerVars:pv, events:{
         onReady: function(){ self.ready = true; self.applyRate(); self.paint(); },
-        onStateChange: function(e){ if (e.data === 1) { if (SongAudio.playing()) SongAudio.pause(); self.applyRate(); self.watch(); } else self.unwatch(); self.paint(); },
+        onStateChange: function(e){ if (e.data === 1) { if (SongAudio.playing()) SongAudio.pause(); self.applyRate(); self.watch(); } else self.unwatch(); if (!self.dragging) self.paint(); },
         /* Si cambias la velocidad desde el menú del video, también queda guardada en el video y en el loop activo */
         onPlaybackRateChange: function(e){
           if (self.song && self.song.yt && typeof e.data === 'number' && !self._snapping) {
@@ -3154,11 +3194,17 @@ var Yt = {
   /* Loop A–B: al llegar a B vuelve a A */
   watch: function(){
     var self = this; this.unwatch(); this.pt0 = Date.now();
-    this.iv = setInterval(function(){ var y = self.song && self.song.yt; if (!y || !self.ready) return; if (y.loop !== false && y.A != null && y.B != null && y.B > y.A && self.t() >= y.B) self.player.seekTo(y.A, true); }, 120);
+    this.iv = setInterval(function(){ var y = self.song && self.song.yt; if (!y || !self.ready) return; self.updatePos(); if (y.loop !== false && y.A != null && y.B != null && y.B > y.A && self.t() >= y.B) self.player.seekTo(y.A, true); }, 120);
   },
   /* Franja chica: solo en pantallas angostas, con Fijo, cuando la letra ya subió y no está abierto el menú ⋯.
      El espacio que deja se rellena con margen, para que la letra no salte al achicarse. */
   fullH: 0,
+  /* Barra de posición propia: la de YouTube en el teléfono es diminuta, se esconde y en la franja fija no se puede usar */
+  updatePos: function(){
+    if (!this.pos || this.dragging || !this.ready || !this.player) return;
+    var d = 0, t = this.t(); try { d = this.player.getDuration() || 0; } catch(e){}
+    this.pos.max = String(d); this.pos.value = String(t); this.tm.textContent = mmss(t) + ' / ' + mmss(d);
+  },
   fit: function(){
     var b = this.box; if (!b) return;
     var want = false;
@@ -3200,6 +3246,7 @@ var Yt = {
       getSaveOpen: function(){ return self.saveOpen; },
       setSaveOpen: function(v){ self.saveOpen = !!v; },
       getRate: function(){ return y ? (y.rate || 1) : 1; },
+      availRates: function(){ try { return self.ready && self.player && self.player.getAvailablePlaybackRates ? self.player.getAvailablePlaybackRates() : null; } catch(e){ return null; } },
       setRate: function(r, quiet){ self.setRate(r, quiet); },
       playing: function(){ return self.playing(); },
       toggle: function(){ if (!self.ready || !self.player) return; if (self.playing()) self.player.pauseVideo(); else { if (y && y.A != null && (self.t() < y.A || (y.B != null && self.t() >= y.B))) self.player.seekTo(y.A, true); self.player.playVideo(); } },
@@ -3232,6 +3279,16 @@ var Yt = {
     var save = function(){ saveSongSoon(self.song); self.paint(); };
     var cur = ok ? this.player.getPlaybackRate() : (y.rate || 1), rates = YT_RATES.slice(); if (rates.indexOf(cur) < 0) { rates.push(cur); rates.sort(function(a, b){ return a - b; }); }
     var speed = sel(rates.map(function(r){ return [r, Math.round(r * 100) + ' %']; }), cur, function(v){ self.setRate(+v); }, {'aria-label':'Velocidad del video', title:'Velocidad del video', style:'width:auto', disabled:!ok});
+    var dur = 0; if (ok) { try { dur = this.player.getDuration() || 0; } catch(e){} }
+    this.pos = el('input', {type:'range', class:'yt-pos', min:'0', max:String(dur), step:'0.1', value:String(ok ? this.t() : 0), 'aria-label':'Posición en el video', disabled:!ok});
+    this.tm = el('span', {class:'mono small muted'}, mmss(ok ? this.t() : 0) + ' / ' + mmss(dur));
+    var seekTo = function(final){ var v = +self.pos.value; self.tm.textContent = mmss(v) + ' / ' + mmss(+self.pos.max); try { self.player.seekTo(v, final); } catch(e){} };
+    this.pos.addEventListener('input', function(){ self.dragging = true; seekTo(false); });
+    var endDrag = function(ev){ if (!self.dragging && !(ev && ev.type === 'change')) return; seekTo(true); self.dragging = false; self.paint(); };
+    this.pos.addEventListener('change', endDrag);
+    this.pos.addEventListener('pointerup', endDrag);
+    this.pos.addEventListener('pointercancel', endDrag);
+    this.pos.addEventListener('touchend', endDrag);
     var hasAB = y.A != null || y.B != null, fullAB = y.A != null && y.B != null && y.B > y.A;
     var matchSavedYt = fullAB && songLoopsFor(this.song, 'yt').some(function(l){ return Math.abs(l.start - y.A) < 0.25 && Math.abs(l.end - y.B) < 0.25; });
     put(n,
@@ -3241,6 +3298,7 @@ var Yt = {
         el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el inicio del tramo', onclick:function(){ y.A = round1(self.t()); if (y.B != null && y.B <= y.A) y.B = null; save(); }}, 'A ' + (y.A == null ? '' : mmss(y.A))),
         el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el final del tramo', onclick:function(){ var x = round1(self.t()); if (y.A != null && x > y.A) { y.B = x; save(); } else toast('Marca primero el inicio (A).'); }}, 'B ' + (y.B == null ? '' : mmss(y.B))),
         el('button', {class:'btn sm' + (this.more ? ' primary' : ''), type:'button', style:'margin-left:auto;min-width:40px', 'aria-label':'Cambiar, ocultar o quitar el video', 'aria-expanded': this.more ? 'true' : 'false', title:'Cambiar, ocultar o quitar el video', onclick:function(){ self.more = !self.more; self.paint(); }}, '⋯')),
+      el('div', {class:'yt-row yt-posrow'}, this.pos, this.tm),
       this.more ? el('div', {class:'yt-row yt-more'},
         el('button', {class:'btn sm', type:'button', onclick:function(){ self.more = false; Song.ytEdit = true; State.settings.songSetOpen = true; saveSettings(); renderTocar(); var i = document.querySelector('input[aria-label="Enlace de YouTube"]'); if (i) { i.scrollIntoView({block:'center'}); i.focus(); i.select(); } }}, 'Cambiar video'),
         el('button', {class:'btn sm', type:'button', onclick:function(){ self.pause(); self.more = false; self.off = true; self.paint(); }}, 'Ocultar'),
