@@ -17,6 +17,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.mode === 'navigate') {
+    // Solo la página de la app: otras páginas bajo la misma dirección (como /s4/) van directo a la red
+    const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+    if (rel !== '' && rel !== 'index.html') return;
     e.respondWith(fetch(req).then((res) => {
       const copy = res.clone(); caches.open(CACHE).then((c) => c.put('index.html', copy)); return res;
     }).catch(() => caches.match('index.html').then((r) => r || caches.match('./'))));
