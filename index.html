@@ -352,10 +352,14 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   #v-tocar.yt-side .song-card > .cstrip, #v-tocar.yt-side .song-card > .cnames{display:none}
 }
 /* Teléfono y ventanas angostas: al bajar por la letra, el video fijo se achica a una franja */
-.yt-card.mini{grid-template-columns:min(44%,240px) minmax(0,1fr);align-items:start;gap:10px;padding:8px}
-.yt-card.mini .yt-ctl{gap:6px}
-.yt-card.mini .yt-r2, .yt-card.mini .yt-loops{display:none}
-.yt-card.mini .yt-row .btn.sm{min-height:36px;padding-inline:8px}
+.yt-card.mini{grid-template-columns:min(40%,180px) minmax(0,1fr);align-items:center;gap:6px 8px;padding:6px 8px}
+/* Franja baja: video chico a la izquierda, ▶ / 5 s / A / B en dos filas al lado y la barra de posición abajo a todo el ancho */
+.yt-card.mini .yt-ctl{display:contents}
+.yt-card.mini .yt-frame{grid-column:1;grid-row:1}
+.yt-card.mini .yt-btns{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.yt-card.mini .yt-posrow{grid-column:1 / -1;flex-wrap:nowrap}
+.yt-card.mini .yt-r2, .yt-card.mini .yt-loops, .yt-card.mini .yt-menu{display:none}
+.yt-card.mini .yt-row .btn.sm{min-height:36px;padding-inline:4px;font-size:.9rem;white-space:nowrap}
 /* Loops guardados con nombre y puente "Practicar esta parte" */
 .au-card{display:grid;gap:8px;padding:12px}
 .au-card.pin{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.14)}
@@ -3292,12 +3296,12 @@ var Yt = {
     var hasAB = y.A != null || y.B != null, fullAB = y.A != null && y.B != null && y.B > y.A;
     var matchSavedYt = fullAB && songLoopsFor(this.song, 'yt').some(function(l){ return Math.abs(l.start - y.A) < 0.25 && Math.abs(l.end - y.B) < 0.25; });
     put(n,
-      el('div', {class:'yt-row'},
+      el('div', {class:'yt-row yt-btns'},
         el('button', {class:'btn sm primary', type:'button', disabled:!ok, 'aria-label': this.playing() ? 'Pausar el video' : 'Reproducir el video', style:'min-width:48px', onclick:function(){ self.playing() ? self.player.pauseVideo() : self.player.playVideo(); }}, this.playing() ? '⏸' : '▶'),
         el('button', {class:'btn sm', type:'button', disabled:!ok, 'aria-label':'Atrás 5 segundos', onclick:function(){ self.player.seekTo(Math.max(0, self.t() - 5), true); }}, '⟲ 5 s'),
         el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el inicio del tramo', onclick:function(){ y.A = round1(self.t()); if (y.B != null && y.B <= y.A) y.B = null; save(); }}, 'A ' + (y.A == null ? '' : mmss(y.A))),
         el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el final del tramo', onclick:function(){ var x = round1(self.t()); if (y.A != null && x > y.A) { y.B = x; save(); } else toast('Marca primero el inicio (A).'); }}, 'B ' + (y.B == null ? '' : mmss(y.B))),
-        el('button', {class:'btn sm' + (this.more ? ' primary' : ''), type:'button', style:'margin-left:auto;min-width:40px', 'aria-label':'Cambiar, ocultar o quitar el video', 'aria-expanded': this.more ? 'true' : 'false', title:'Cambiar, ocultar o quitar el video', onclick:function(){ self.more = !self.more; self.paint(); }}, '⋯')),
+        el('button', {class:'btn sm yt-menu' + (this.more ? ' primary' : ''), type:'button', style:'margin-left:auto;min-width:40px', 'aria-label':'Cambiar, ocultar o quitar el video', 'aria-expanded': this.more ? 'true' : 'false', title:'Cambiar, ocultar o quitar el video', onclick:function(){ self.more = !self.more; self.paint(); }}, '⋯')),
       el('div', {class:'yt-row yt-posrow'}, this.pos, this.tm),
       this.more ? el('div', {class:'yt-row yt-more'},
         el('button', {class:'btn sm', type:'button', onclick:function(){ self.more = false; Song.ytEdit = true; State.settings.songSetOpen = true; saveSettings(); renderTocar(); var i = document.querySelector('input[aria-label="Enlace de YouTube"]'); if (i) { i.scrollIntoView({block:'center'}); i.focus(); i.select(); } }}, 'Cambiar video'),
