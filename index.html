@@ -335,6 +335,7 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .yt-frame{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
 .yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .yt-ctl{display:grid;gap:6px}
+.yt-extra{display:grid;gap:8px;padding:10px 12px}
 .yt-card.off .yt-frame{display:none}
 .yt-more{padding:6px 0;border-block:1px solid var(--line)}
 .yt-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -3166,6 +3167,9 @@ var Yt = {
     this.ctl = el('div', {class:'yt-ctl'});
     this.chords = el('div', {class:'yt-chords', role:'list', 'aria-label':'Acordes de la canción'});
     this.box = el('div', {class:'card yt-card'}, this.frame, this.msg, this.ctl, this.chords);
+    /* En el teléfono, velocidad, Loop, Fijo, loops y práctica van en un recuadro normal bajo el video:
+       así lo que queda fijo arriba nunca es más alto que la pantalla */
+    this.extra = el('div', {class:'card yt-extra', hidden:true});
     this.api().then(function(){
       if (self.song !== s || self.vid !== y.id) return;
       var pv = {playsinline:1, rel:0}; if (/^https?:$/.test(location.protocol)) pv.origin = location.origin;
@@ -3245,8 +3249,10 @@ var Yt = {
   },
   fit: function(){
     var b = this.box; if (!b) return;
+    var narrow = !(window.matchMedia && matchMedia('(min-width:980px)').matches);
+    if (this.narrow != null && narrow !== this.narrow && !this.failed) { this.paint(); return; } /* pasó de teléfono a PC o al revés */
     var want = false;
-    if (b.isConnected && b.classList.contains('pin') && !this.more && !this.saveOpen && !this.failed && !(window.matchMedia && matchMedia('(min-width:980px)').matches)) {
+    if (b.isConnected && b.classList.contains('pin') && !this.failed && narrow) {
       var top = parseFloat(getComputedStyle(b).top) || 0, r = b.getBoundingClientRect();
       /* Se achica al pegarse arriba y vuelve a crecer solo cuando el video bajó un poco más (24 px), para que no alterne */
       want = window.scrollY > 0 && (b.classList.contains('mini') ? r.top <= top + 24 : (r.top <= top + 1 && r.top >= top - 1));
@@ -3272,7 +3278,8 @@ var Yt = {
     this.unwatch(); if (this.player) { try { this.player.destroy(); } catch(e){} }
     if (this.box) this.box.remove();
     var v = $('#v-tocar'); if (v) v.style.removeProperty('--yth');
-    this.player = null; this.ready = false; this.box = this.frame = this.ctl = this.msg = this.chords = null; this.song = null; this.vid = null; this.activeId = null; this.saveOpen = false; this.failed = false; this.more = false; this.off = false;
+    if (this.extra) this.extra.remove();
+    this.player = null; this.ready = false; this.box = this.frame = this.ctl = this.msg = this.chords = this.extra = null; this.song = null; this.vid = null; this.activeId = null; this.saveOpen = false; this.failed = false; this.more = false; this.off = false;
   },
   ctrlAdapter: function(){
     var self = this, y = this.song && this.song.yt;
@@ -3301,10 +3308,10 @@ var Yt = {
   fail: function(code){
     var self = this, s = this.song; if (!this.box) return; this.failed = true; this.unwatch();
     var why = code === 'red' ? 'No se pudo cargar YouTube. Revisa la conexión a internet.' : code === 101 || code === 150 ? 'Este video no se puede ver fuera de YouTube: su dueño no lo permite o ya no está disponible.' : code === 100 ? 'Este video no existe o es privado.' : code === 2 ? 'El enlace no parece de un video.' : 'Este video no se puede ver aquí.';
-    this.frame.hidden = true; this.msg.hidden = false; this.ctl.textContent = '';
+    this.frame.hidden = true; this.msg.hidden = false; this.ctl.textContent = ''; if (this.extra) { this.extra.textContent = ''; this.extra.hidden = true; }
     put(this.msg, el('p', {class:'small', style:'margin:0'}, why), el('div', {class:'row'}, el('a', {class:'btn sm', href:ytUrl(this.vid), target:'_blank', rel:'noopener'}, 'Abrir en YouTube'),
       code === 'red' ? el('button', {class:'btn sm', type:'button', onclick:function(){ self.stop(); if (Song.cur === s) renderTocar(); }}, 'Reintentar') : null));
-    this.box.classList.remove('pin');
+    this.box.classList.remove('pin', 'mini'); this.box.style.marginBottom = '';
   },
   paint: function(){
     if (!this.ctl || this.failed) return; var self = this, y = this.song.yt, ok = this.ready && !!this.player, n = this.ctl;
@@ -3312,6 +3319,8 @@ var Yt = {
     this.box.classList.toggle('off', this.off);
     var v = this.box.parentNode; if (v && v.id === 'v-tocar') v.classList.toggle('yt-side', !this.off);
     n.textContent = '';
+    var narrow = this.narrow = !(window.matchMedia && matchMedia('(min-width:980px)').matches), ex = this.extra;
+    if (ex) { ex.textContent = ''; ex.hidden = true; }
     /* Oculto hasta que lo muestres o vuelvas a abrir la canción */
     if (this.off) { n.append(el('div', {class:'yt-row'}, el('span', {class:'small muted'}, 'Video oculto'), el('button', {class:'btn sm', type:'button', style:'margin-left:auto', onclick:function(){ self.off = false; self.paint(); }}, 'Mostrar el video'))); this.fit(); return; }
     var save = function(){ saveSongSoon(self.song); self.paint(); };
@@ -3342,7 +3351,8 @@ var Yt = {
         el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el inicio del tramo', onclick:function(){ y.A = round1(self.t()); if (y.B != null && y.B <= y.A) y.B = null; save(); }}, 'A ' + (y.A == null ? '' : mmss(y.A))),
         el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el final del tramo', onclick:function(){ var x = round1(self.t()); if (y.A != null && x > y.A) { y.B = x; save(); } else toast('Marca primero el inicio (A).'); }}, 'B ' + (y.B == null ? '' : mmss(y.B))),
         el('button', {class:'btn sm yt-menu' + (this.more ? ' primary' : ''), type:'button', style:'margin-left:auto;min-width:40px', 'aria-label':'Cambiar, ocultar o quitar el video', 'aria-expanded': this.more ? 'true' : 'false', title:'Cambiar, ocultar o quitar el video', onclick:function(){ self.more = !self.more; self.paint(); }}, '⋯')),
-      el('div', {class:'yt-row yt-posrow'}, this.pos, this.tm),
+      el('div', {class:'yt-row yt-posrow'}, this.pos, this.tm));
+    var extras = [
       this.more ? el('div', {class:'yt-row yt-more'},
         el('button', {class:'btn sm', type:'button', onclick:function(){ self.more = false; Song.ytEdit = true; State.settings.songSetOpen = true; saveSettings(); renderTocar(); var i = document.querySelector('input[aria-label="Enlace de YouTube"]'); if (i) { i.scrollIntoView({block:'center'}); i.focus(); i.select(); } }}, 'Cambiar video'),
         el('button', {class:'btn sm', type:'button', onclick:function(){ self.pause(); self.more = false; self.off = true; self.paint(); }}, 'Ocultar'),
@@ -3352,7 +3362,8 @@ var Yt = {
         el('label', {class:'check small', title:'El video se queda arriba mientras la letra baja'}, chk(State.settings.ytPin !== false, function(v){ State.settings.ytPin = v; saveSettings(); self.paint(); }), 'Fijo'),
         fullAB && !matchSavedYt && !this.saveOpen ? el('button', {class:'btn sm', type:'button', onclick:function(){ self.saveOpen = true; self.paint(); }}, '+ Guardar loop') : null,
         hasAB ? el('button', {class:'btn sm ghost', type:'button', 'aria-label':'Borrar el tramo A–B', onclick:function(){ y.A = null; y.B = null; self.activeId = null; self.saveOpen = false; save(); }}, 'Limpiar A–B') : null),
-      renderLoopsUI(this.song, 'yt', this.ctrlAdapter()));
+      renderLoopsUI(this.song, 'yt', this.ctrlAdapter())];
+    if (narrow && ex) { put(ex, extras); ex.hidden = false; } else put(n, extras);
     /* Se mide con los controles ya puestos: medir el recuadro vacío movía la letra en cada vuelta del loop */
     this.fit();
   }
@@ -3401,7 +3412,7 @@ var Song = {
   paintBar: function(){ var b = this.playBtn; if (!b || !b.isConnected) return; b.textContent = ''; b.append(this.cd ? 'Empieza en ' + this.cd + '…' : (this.scrollOn ? '⏸ Pausa' : '▶ Desplazar'), el('small', null, (window.matchMedia && matchMedia('(max-width:359px)').matches ? 'vel. ' : 'velocidad ') + (this.speedI + 1) + ' de ' + SCROLL_SPEEDS.length)); }
 };
 function renderTocar(){
-  var v = $('#v-tocar'); v.classList.remove('yt-side'); Array.prototype.slice.call(v.childNodes).forEach(function(n){ if (n !== Yt.box && n !== SongAudio.box) n.remove(); }); /* el video o audio sigue sonando si solo cambia el tono, la letra, etc. */
+  var v = $('#v-tocar'); v.classList.remove('yt-side'); Array.prototype.slice.call(v.childNodes).forEach(function(n){ if (n !== Yt.box && n !== Yt.extra && n !== SongAudio.box) n.remove(); }); /* el video o audio sigue sonando si solo cambia el tono, la letra, etc. */
   if (!State.loaded) { v.append(el('div', {class:'card'}, el('h1', null, 'Tocar'), el('p', {class:'muted'}, 'Cargando tus canciones…'))); return; }
   var p = location.hash.replace('#', '').split('/'), id = p[1] || '', sub = p[2] || '';
   if (id === 'nueva') { Song.close(); return renderPaste(v, null); }
@@ -3728,6 +3739,7 @@ function renderSong(v, s){
   var ab = SongAudio.holder(s), yb = Yt.holder(s), rest = [Song.editing ? songEditCard(s) : null, el('div', {class:'card song-card'}, strip.childNodes.length ? strip : null, cbar, body), bar, busy ? null : stopClic];
   if (v.firstChild) v.insertBefore(head, v.firstChild); else v.append(head);
   if (yb && yb.parentNode !== v) { if (ab && ab.parentNode === v) v.insertBefore(yb, ab); else v.append(yb); }
+  if (yb && yb === Yt.box && Yt.extra && yb.nextSibling !== Yt.extra) yb.after(Yt.extra);
   if (ab && ab.parentNode !== v) v.append(ab);
   put(v, rest);
   if (yb && yb === Yt.box) {
