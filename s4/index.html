@@ -83,7 +83,7 @@
 <div class="card">
   <h2>Resultados</h2>
   <div class="muted">Copia todo y pégalo en el chat.</div>
-  <div class="row"><button class="main" id="copy">Copiar resultados</button><span id="copied" class="muted"></span></div>
+  <div class="row"><button class="main" id="copy">Copiar resultados</button><button id="clear">Borrar resultados</button><span id="copied" class="muted"></span></div>
 </div>
 
 <script>
@@ -93,14 +93,22 @@ const isCap = !!(window.Capacitor && window.Capacitor.isNativePlatform && window
 const isPwa = matchMedia('(display-mode: standalone)').matches;
 const ENV = isCap ? 'app de Capacitor' : isPwa ? 'PWA instalada' : 'pestaña del navegador';
 $('env').textContent = ENV + ' · ' + location.origin;
-const LOG = [];
+// Los resultados se guardan en el teléfono: siguen ahí aunque salgas de la app o se cierre
+const KEY = 's4-resultados';
+let LOG = [];
+try { LOG = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { LOG = []; }
 const hhmmss = () => new Date().toTimeString().slice(0, 8);
-function log(box, msg, cls) {
-  const line = hhmmss() + ' ' + msg;
-  LOG.push('[' + box.replace('Log', '') + '] ' + line);
+function show(box, line, cls) {
   const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = line;
   $(box).append(d); $(box).scrollTop = 1e9;
 }
+function log(box, msg, cls) {
+  const line = hhmmss() + ' ' + msg;
+  LOG.push({ box, line, cls: cls || '' });
+  try { localStorage.setItem(KEY, JSON.stringify(LOG)); } catch (e) {}
+  show(box, line, cls);
+}
+LOG.forEach((r) => show(r.box, r.line, r.cls));
 // En la web publicada, la prueba D es tu app de siempre, que está un nivel más arriba
 if (/github\.io$/.test(location.hostname)) $('protoLink').href = '../index.html#tocar';
 if (!isCap && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -273,8 +281,14 @@ $('gRw').onclick = async () => {
 };
 
 /* ---------- Resultados ---------- */
+let clearArmed = false;
+$('clear').onclick = () => {
+  if (!clearArmed) { clearArmed = true; $('clear').textContent = '¿Borrar? Toca otra vez'; setTimeout(() => { clearArmed = false; $('clear').textContent = 'Borrar resultados'; }, 3000); return; }
+  LOG = []; localStorage.removeItem(KEY); ['ytLog', 'mLog', 'gLog'].forEach((b) => { $(b).innerHTML = ''; });
+  clearArmed = false; $('clear').textContent = 'Borrar resultados';
+};
 $('copy').onclick = async () => {
-  const txt = 'Prueba S4 · ' + ENV + ' · ' + navigator.userAgent + '\n' + LOG.join('\n');
+  const txt = 'Prueba S4 · ' + ENV + ' · ' + navigator.userAgent + '\n' + LOG.map((r) => '[' + r.box.replace('Log', '') + '] ' + r.line).join('\n');
   try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Copiado'; }
   catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); $('copied').textContent = 'Copiado'; }
 };
