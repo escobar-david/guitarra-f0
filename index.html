@@ -388,6 +388,9 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tool-acc .tool-h:has(> h3:only-child){display:none}
 details.guide > summary{cursor:pointer;list-style-position:inside}
 details.guide > summary h2{display:inline}
+.tool-sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,30,.45)}
+.tool-sheet-card{background:var(--bg);width:100%;max-width:620px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.3)}
+.tool-sheet-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .chord-pop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,20,30,.45);padding:16px}
 .chord-pop-card{background:var(--surface);border-radius:16px;padding:18px 22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .chord-pop-card svg{width:220px;height:auto}
@@ -471,8 +474,8 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
           <li><strong>Letra:</strong> − y + cambian el tamaño, para leer a 1 m.</li>
           <li><strong>Desplazamiento:</strong> en la barra de abajo, <em>▶ Desplazar</em> cuenta 3, 2, 1 para que alcances a tomar la guitarra, y después mueve la letra sola; − y + cambian la velocidad, que queda guardada en cada canción; ▲ y ▼ saltan una pantalla.</li>
           <li>La pantalla no se apaga mientras la canción está abierta. Un día cuenta como día con Tocar si tuviste una canción abierta al menos 1 minuto.</li>
-          <li><strong>Metrónomo:</strong> ábrelo arriba de los diagramas y pulsa <em>▶ Clic</em>. Cada canción guarda su tempo, así que la próxima vez lo encuentras listo. Si sales de la app o se bloquea la pantalla, el clic se detiene y te avisa al volver, porque en segundo plano el navegador le hace perder el pulso. Mientras suena, el botón <em>■ Parar el clic</em> queda sobre la barra de abajo. Al salir de la canción, el clic se detiene.</li>
-          <li><strong>Afinar:</strong> el botón de arriba abre el afinador en Herramientas. Para volver, en Tocar la canción aparece como la última que abriste.</li>
+          <li><strong>Metrónomo:</strong> el botón <em>Metrónomo</em> de arriba lo abre encima de la canción, sin dejar la letra (<em>Cerrar</em> o tocar afuera lo esconde y el clic sigue sonando); pulsa <em>▶ Clic</em>. También está en <em>Ajustes</em>. Cada canción guarda su tempo, así que la próxima vez lo encuentras listo. Si sales de la app o se bloquea la pantalla, el clic se detiene y te avisa al volver, porque en segundo plano el navegador le hace perder el pulso. Mientras suena, el botón <em>■ Parar el clic</em> queda sobre la barra de abajo. Al salir de la canción, el clic se detiene.</li>
+          <li><strong>Afinar:</strong> el botón de arriba abre el afinador encima de la canción, sin dejar Tocar. Al cerrarlo, el micrófono se apaga si lo encendiste ahí.</li>
           <li><strong>Acordes a la vista:</strong> bajo los diagramas hay una fila con los nombres de los acordes que se queda fija arriba mientras bajas por la letra (debajo del video si está fijo). Si son muchos, deslízala hacia el lado. Toca un nombre para ver su diagrama grande. En el computador, con video, los diagramas van en la columna de la derecha, bajo el video.</li>
           <li><strong>Video de YouTube:</strong> pega el enlace al pegar la canción, o después en <em>Ajustes</em> → <em>Video</em>. En el computador el video va a la derecha de la letra, con los diagramas de los acordes debajo; en el teléfono, arriba. Con <em>Fijo</em> marcado se queda a la vista mientras la letra baja, y en el teléfono se achica a una franja con los botones principales (sube hasta arriba para verlo grande). La barra bajo los botones lleva el video a cualquier momento con el dedo. El selector de porcentaje lo pone más lento sin cambiar el tono, y <em>⟲ 5 s</em> vuelve un poco atrás. Marca <em>A</em> al empezar la parte difícil y <em>B</em> al terminarla: con <em>Loop</em> marcado, se repite sola; <em>Borrar</em> quita el tramo. El botón <em>⋯</em> del video sirve para <em>Cambiar video</em> (pegas otro enlace), <em>Ocultar</em> (deja de verse hasta que lo muestres o vuelvas a abrir la canción) o <em>Quitar video</em> (lo desvincula de la canción; pide un segundo toque). La velocidad y el tramo quedan guardados en la canción. El tono del video no se puede cambiar, porque YouTube no lo permite; si el guitarrista afinó más abajo, usa <em>Tono</em> para que tus acordes suenen igual que el video. Necesita internet, y no funciona en la página de Claude ni con los videos cuyo dueño no deja verlos fuera de YouTube: en esos casos sale un botón para abrirlo en YouTube.</li>
           <li><strong>Grabarte tocando:</strong> abre esa sección arriba de los diagramas, pulsa <em>Grabar una toma</em> y después <em>Detener</em>. Para conservar la toma, pulsa <em>Guardar en el dispositivo</em>.</li>
@@ -608,6 +611,9 @@ var WEB_URL = 'https://escobar-david.github.io/guitarra-f0/';
 if (IS_WEB && 'serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 var WHERE = IN_CLAUDE ? 'claude' : (IS_WEB ? 'web' : 'local');
 var PAGE_OPENED = Date.now();
+/* "De abrir a tocar" se mide desde que entras a Practicar, no desde que se abrió la página:
+   en el PC la pestaña queda abierta horas (tocando canciones) antes de empezar una sesión. */
+var HOY_ENTERED = Date.now(), LAST_VIEW = null;
 var MINS = [5,10,15,20,30,45];
 var INTERVALS = [3,7,14,30];
 var TEMPLATE = [
@@ -2037,7 +2043,7 @@ var Runner = {
   start: function(mins){
     var d = today();
     this.s = {id:uid('s'), date:d, minutes:mins, mode: WHERE, openedAt:new Date(PAGE_OPENED).toISOString(), startedAt:new Date().toISOString(),
-      timeToPlaySec: Math.round((Date.now() - PAGE_OPENED) / 1000), blocks: planSession(mins, State.route, d), finished:false, howItWent:null, note:'',
+      timeToPlaySec: Math.round((Date.now() - HOY_ENTERED) / 1000), ttpFrom:'practicar', blocks: planSession(mins, State.route, d), finished:false, howItWent:null, note:'',
       routeBefore: State.route.items.map(function(i){ var o = {id:i.id}; PROG.forEach(function(k){ o[k] = i[k] == null ? null : clone(i[k]); }); return o; })};
     State.sessions.push(this.s); this.bi = 0; this.ii = 0; this.begin(); saveSession(this.s); this.keepAwake(); renderHoy();
   },
@@ -2498,7 +2504,8 @@ function computeF0(){
   var clean = reps.filter(function(r){ return r.ok; }).length;
   var ft = [], auto = 0, wrong = 0, missed = 0; allEntries(function(b, e){ return !!e.fret; }).forEach(function(x){ ft = ft.concat(x.e.fret.times); auto += x.e.fret.auto; wrong += x.e.fret.wrong; missed += x.e.fret.missed; });
   var eo = 0, et = 0; allEntries(function(b, e){ return !!e.ear; }).forEach(function(x){ eo += x.e.ear.ok; et += x.e.ear.total; });
-  var ttp = State.sessions.filter(function(s){ return !s.discarded && s.timeToPlaySec != null; }).map(function(s){ return s.timeToPlaySec; });
+  /* Solo las sesiones medidas desde que entras a Practicar; las anteriores contaban desde que se abrió la página */
+  var ttp = State.sessions.filter(function(s){ return !s.discarded && s.timeToPlaySec != null && s.ttpFrom === 'practicar'; }).map(function(s){ return s.timeToPlaySec; });
   var perBlock = TEMPLATE.map(function(t){
     var xs = done.filter(function(x){ return x.b.k === t.k; });
     return {k:t.k, hecho:xs.filter(function(x){ return x.e.result === 'Hecho'; }).length, cambiado:xs.filter(function(x){ return x.e.result === 'Cambiado'; }).length, saltado:xs.filter(function(x){ return x.e.result === 'Saltado'; }).length,
@@ -2550,7 +2557,7 @@ function renderRegistro(){
         kpi(pct(F.fixRate), 'Líneas corregidas (' + F.nFix + ' de ' + F.nLinesSongs + ', ' + F.songs + (F.songs === 1 ? ' canción)' : ' canciones)')),
         kpi(pct(F.changeRate), '"Otra opción" (' + F.nItems + ' pasos)'),
         kpi(pct(F.cleanRate), 'Limpias en Nuevo (' + F.nReps + ' rep.)'),
-        kpi(F.ttp == null ? '—' : Math.round(F.ttp) + ' s', 'De abrir a tocar (mediana)'),
+        kpi(F.ttp == null ? '—' : Math.round(F.ttp) + ' s', 'De entrar a Practicar a tocar (mediana)'),
         kpi(F.fretMed == null ? '—' : (F.fretMed / 1000).toFixed(1).replace('.', ',') + ' s', 'Toca la nota: mediana (' + F.nFret + ')'),
         kpi(pct(F.earRate), 'Oído: aciertos (' + F.nEar + ')'),
         kpi(F.detTotal ? Math.round(Math.max(0, F.detOk) / F.detTotal * 100) + ' %' : '—', 'Detección bien (' + F.detTotal + ' notas con micrófono)'))),
@@ -2589,10 +2596,19 @@ function reviewCard(F){
   var skips = {}; allEntries(function(b, e, s){ return e.ref && (e.result === 'Saltado' || e.result === 'Cambiado') && s.date >= ws && s.date <= we; }).forEach(function(x){ skips[x.e.ref] = (skips[x.e.ref] || 0) + 1; });
   var worstId = Object.keys(skips).sort(function(a, b){ return skips[b] - skips[a]; })[0];
   var pd = {}; allEntries(function(b, e, s){ return (e.result === 'Hecho' || e.result === 'Cambiado') && s.date >= ws && s.date <= we; }).forEach(function(x){ pd[x.s.date] = 1; });
-  var nd = Object.keys(pd).length;
-  var data = {mejoro: bestId ? 'Más mejoró: ' + (findItem(bestId) || {name:bestId}).name + ' (+' + bestG + ' BPM)' : 'Más mejoró: sin datos de BPM', atras: worstId ? 'Se quedó atrás: ' + (findItem(worstId) || {name:worstId}).name + ' (' + skips[worstId] + ' cambios o saltos)' : 'Se quedó atrás: nada saltado', meta: 'Meta semanal: ' + nd + ' de 5 días' + (nd >= 5 ? ' ✓' : '')};
+  /* La meta cuenta los días con cualquiera de los dos modos, como el criterio de la F0 */
+  var sdays = songDays(), td = Object.keys(sdays).filter(function(d){ return d >= ws && d <= we; }), anyD = {};
+  Object.keys(pd).concat(td).forEach(function(d){ anyD[d] = 1; });
+  var nd = Object.keys(anyD).length, npd = Object.keys(pd).length;
+  /* Si no hubo escalera de tempo en las sesiones, lo que más mejoró puede ser un loop de una canción (velocidad limpia en %) */
+  var bestLp = null, bestLg = 0;
+  (State.songs || []).forEach(function(so){ (so.loops || []).forEach(function(lp){
+    var v = Object.keys(lp.cleanByDay || {}).filter(function(d){ return d >= ws && d <= we; }).map(function(d){ return lp.cleanByDay[d]; });
+    if (v.length > 1) { var g = Math.max.apply(null, v) - Math.min.apply(null, v); if (g > bestLg) { bestLg = g; bestLp = lp.name + ' (' + so.title + ')'; } }
+  }); });
+  var data = {mejoro: bestId ? 'Más mejoró: ' + (findItem(bestId) || {name:bestId}).name + ' (+' + bestG + ' BPM)' : bestLp ? 'Más mejoró: ' + bestLp + ' (+' + bestLg + ' %)' : 'Más mejoró: sin datos de velocidad', atras: worstId ? 'Se quedó atrás: ' + (findItem(worstId) || {name:worstId}).name + ' (' + skips[worstId] + ' cambios o saltos)' : 'Se quedó atrás: nada saltado', meta: 'Meta semanal: ' + nd + ' de 5 días' + (nd >= 5 ? ' ✓' : '') + ' (Tocar ' + td.length + ' · Practicar ' + npd + ')'};
   var q1 = el('textarea'), q2 = el('textarea'), q3 = el('textarea');
-  box.append(el('h3', null, 'Semana ' + week), el('ul', null, el('li', null, data.mejoro), el('li', null, data.atras), el('li', null, data.meta)),
+  box.append(el('h3', null, 'Semana ' + week), el('p', {class:'small muted'}, 'Se calcula con los datos de este dispositivo. Si también tocaste o practicaste en otro, importa antes su registro.'), el('ul', null, el('li', null, data.mejoro), el('li', null, data.atras), el('li', null, data.meta)),
     el('label', {class:'f'}, '¿Qué funcionó?', q1), el('label', {class:'f'}, '¿Qué te frustró?', q2), el('label', {class:'f'}, '¿Quieres más o menos de algo?', q3),
     el('button', {class:'btn primary', type:'button', onclick:function(){ var r = {id:'w' + week, week:week, date:today(), data:data, answers:{funciono:q1.value.trim(), frustro:q2.value.trim(), masmenos:q3.value.trim()}}; State.reviews.push(r); saveReview(r); toast('Revisión guardada.'); renderRegistro(); }}, 'Guardar revisión'));
   return box;
@@ -3382,7 +3398,7 @@ var Song = {
   pause: function(){ this.flush(); this.t0 = null; this.stopScroll(); },
   resume: function(){ if (this.cur) { this.t0 = Date.now(); this.keepAwake(); } },
   close: function(){
-    if (!this.cur) return; this.flush(); this.stopScroll(); clearInterval(this.iv); this.iv = null;
+    if (!this.cur) return; ToolSheet.hide(); this.flush(); this.stopScroll(); clearInterval(this.iv); this.iv = null;
     Metro.onBpm = null; if (Metro.running && !(Runner.s && !Runner.done())) Metro.stop();
     this.cur = null; this.t0 = null; this.note = null; this.bar = null; this.playBtn = null; this.ytEdit = false; LoopPrac.close(); SongAudio.stop(); Yt.stop();
     document.body.classList.remove('reading'); if (this.wake) { try { this.wake.release(); } catch(e){} this.wake = null; }
@@ -3552,6 +3568,29 @@ function renderPaste(v, s){
     el('div', {class:'row'}, el('button', {class:'btn primary xl', type:'button', onclick:save}, s ? 'Guardar y volver' : 'Guardar y tocar'))));
 }
 /* Diagrama grande de un acorde de la letra; se cierra con un toque */
+/* Afinador o metrónomo encima de la canción, sin dejar Tocar. Es la misma herramienta de Herramientas (un solo afinador y un solo metrónomo). */
+var ToolSheet = {
+  close:null,
+  open: function(name){
+    this.hide();
+    var self = this, micWasOn = Mic.on, slot = el('div');
+    var busy = name === 'metro' && Runner.s && !Runner.done();
+    var sheet = el('div', {class:'tool-sheet', role:'dialog', 'aria-label': name === 'metro' ? 'Metrónomo' : 'Afinador'});
+    var close = function(){
+      if (self.close !== close) return; self.close = null; sheet.remove();
+      if (name === 'afinador' && Mic.on && !micWasOn) Mic.stop(); /* apaga el micrófono solo si lo encendiste aquí */
+      if (name === 'metro' && Song.metroSlot && Song.metroSlot.isConnected) { Tools.mount('metro', Song.metroSlot); Metro.render(); }
+    };
+    sheet.addEventListener('click', function(ev){ if (ev.target === sheet) close(); });
+    put(sheet, el('div', {class:'tool-sheet-card'},
+      el('div', {class:'tool-sheet-h'}, busy ? el('span', {class:'small muted'}, 'Es el metrónomo de tu sesión en curso.') : el('span'), el('button', {class:'btn sm', type:'button', onclick:close}, 'Cerrar')),
+      slot));
+    Tools.mount(name, slot); if (name === 'metro') Metro.render();
+    document.body.append(sheet); this.close = close;
+  },
+  hide: function(){ if (this.close) this.close(); }
+};
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') ToolSheet.hide(); });
 function showChordPop(key){
   var old = document.querySelector('.chord-pop'); if (old) old.remove();
   var sh = shapeFor(parseSym(key)); if (!sh) return;
@@ -3675,10 +3714,10 @@ function renderSong(v, s){
   var cbar = ckeys.length ? el('div', {class:'cnames', role:'list', 'aria-label':'Acordes de la canción: toca uno para ver su diagrama'},
     ckeys.map(function(x){ return el('button', {class:'btn sm', type:'button', role:'listitem', onclick:function(){ showChordPop(x[0]); }}, displayName(x[0])); })) : null;
   /* Metrónomo: el tempo queda guardado en la canción */
-  var busy = Runner.s && !Runner.done(), metro = null;
+  var busy = Runner.s && !Runner.done(), metro = null; Song.metroSlot = null;
   if (!busy) {
     Metro.onBpm = function(b){ if (Song.cur === s && s.bpm !== b) { s.bpm = b; saveSongSoon(s); } };
-    var mw = el('div', {class:'sv-metro', style:'margin-top:8px'}); Tools.mount('metro', mw); Metro.render();
+    var mw = Song.metroSlot = el('div', {class:'sv-metro', style:'margin-top:8px'}); if (!ToolSheet.close) { Tools.mount('metro', mw); Metro.render(); }
     metro = el('details', {class:'opts', open: State.settings.songMetroOpen ? true : null, ontoggle:function(ev){ if (!!State.settings.songMetroOpen !== ev.target.open) { State.settings.songMetroOpen = ev.target.open; saveSettings(); } }},
       el('summary', {id:'song-metro-sum'}, 'Metrónomo · ' + Metro.bpm + ' BPM' + (Metro.running ? ' · sonando' : '')), mw);
   }
@@ -3709,7 +3748,8 @@ function renderSong(v, s){
   var setSum = [keyTxt ? 'Tono ' + keyTxt : 'Tono original', C ? 'cejilla ' + C : 'sin cejilla', 'letra ' + SONG_SIZES[songSizeI()] + ' px', 'metrónomo ' + Metro.bpm + (Metro.running ? ' (sonando)' : ''), s.audio ? 'audio' : '', s.yt ? 'video' : '', nLp ? nLp + (nLp === 1 ? ' loop' : ' loops') : '', Rec.state === 'rec' ? 'grabando' : ''].filter(Boolean).join(' · ');
   var head = el('div', {class:'card sv-ctl'},
     el('div', {class:'row', style:'justify-content:space-between'}, el('a', {class:'btn sm ghost', href:'#tocar'}, '← Canciones'),
-      el('div', {class:'row', style:'gap:8px'}, el('a', {class:'btn sm', href:'#herramientas', title:'Abre el afinador. Para volver, la canción queda como la última en Tocar.'}, 'Afinar'),
+      el('div', {class:'row', style:'gap:8px'}, el('button', {class:'btn sm', type:'button', onclick:function(){ ToolSheet.open('afinador'); }}, 'Afinar'),
+      el('button', {class:'btn sm', type:'button', onclick:function(){ ToolSheet.open('metro'); }}, 'Metrónomo'),
       el('button', {class:'btn sm' + (Song.editing ? ' primary' : ''), type:'button', onclick:function(){ Song.editing = !Song.editing; Song.editLine = -1; renderTocar(); }}, Song.editing ? 'Listo' : 'Corregir'))),
     el('div', null, el('h1', null, s.title), s.artist ? el('p', {class:'muted'}, s.artist) : null),
     Song.note ? el('div', {class:'hint ok'}, Song.note, ' ', el('button', {class:'btn sm ghost', type:'button', onclick:function(){ Song.note = null; renderTocar(); }}, 'Entendido')) : null,
@@ -3783,6 +3823,7 @@ var VIEWS = ['tocar','hoy','ruta','herramientas','registro','guia'];
 function currentView(){ var h = location.hash.replace('#', '').split('/')[0]; if (VIEWS.indexOf(h) >= 0) return h; var t = Store.lsGet('pestana', 'tocar'); return VIEWS.indexOf(t) >= 0 && t !== 'guia' ? t : 'tocar'; } /* sin pestaña en la dirección: la última que usaste */
 function renderAll(){
   var cv = currentView();
+  if (cv === 'hoy' && LAST_VIEW !== 'hoy') HOY_ENTERED = Date.now(); LAST_VIEW = cv;
   if (cv !== 'guia') Store.lsSet('pestana', cv);
   if (cv !== 'tocar') Song.close();
   document.body.classList.remove('running');
@@ -3793,7 +3834,7 @@ function renderAll(){
 }
 function paintNotation(){ document.querySelectorAll('#notation button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.n === State.settings.notation ? 'true' : 'false'); }); }
 document.querySelectorAll('#notation button').forEach(function(b){ b.addEventListener('click', function(){ State.settings.notation = b.dataset.n; paintNotation(); saveSettings(); Chords.render(); Fret.render(); Ear.render(); renderAll(); }); });
-window.addEventListener('hashchange', function(){ renderAll(); window.scrollTo(0, 0); }); /* cada pantalla nueva empieza arriba */
+window.addEventListener('hashchange', function(){ ToolSheet.hide(); renderAll(); window.scrollTo(0, 0); }); /* cada pantalla nueva empieza arriba */
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
 document.addEventListener('keydown', function(e){
   var t = e.target, tag = t && t.tagName;
