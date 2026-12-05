@@ -2778,11 +2778,13 @@ function addSongDays(s, field, sec){
   var d = today(); s[field] = s[field] || {}; s[field][d] = (s[field][d] || 0) + Math.min(Math.round(sec), 1800);
 }
 /* Caja común para guardar y elegir loops con nombre en una canción (sirve para el audio local y para el video de YouTube). */
+var LOOP_DRAFT = {};
 function renderLoopsUI(s, src, ctrl){
   var list = songLoopsFor(s, src), A = ctrl.getA(), B = ctrl.getB(), hasAB = A != null && B != null && B > A;
   var active = ctrl.activeId ? findLoop(s, ctrl.activeId) : null;
   if (active && (active.src || 'yt') !== src) active = null;
   var saveOpen = !!ctrl.getSaveOpen();
+  if (!saveOpen) delete LOOP_DRAFT[src];
   if (!list.length && !saveOpen && !active) return null;
   var box = el('div', {class:'loops-box' + (src === 'yt' ? ' yt-loops' : '')});
   if (list.length) {
@@ -2799,7 +2801,11 @@ function renderLoopsUI(s, src, ctrl){
   }
   var moved = active && hasAB && (Math.abs(active.start - A) >= 0.25 || Math.abs(active.end - B) >= 0.25);
   if (saveOpen && hasAB) {
-    var inp = el('input', {type:'text', 'aria-label':'Nombre del loop', placeholder:'Nombre (ej.: Solo, Puente)'});
+    /* El reproductor se redibuja solo (play, pausa): el nombre a medio escribir se conserva y el foco se pone una sola vez,
+       porque en el teléfono cada foco nuevo lleva la página hasta el campo */
+    var draft = LOOP_DRAFT[src] || (LOOP_DRAFT[src] = {v:'', focused:false});
+    var inp = el('input', {type:'text', 'aria-label':'Nombre del loop', placeholder:'Nombre (ej.: Solo, Puente)', value:draft.v});
+    inp.addEventListener('input', function(){ draft.v = inp.value; });
     var sugs = songSecSuggestions(s, src);
     var doSave = function(){
       var nm = inp.value.trim() || ('Parte ' + (list.length + 1));
@@ -2819,7 +2825,7 @@ function renderLoopsUI(s, src, ctrl){
       sugs.length ? el('div', {class:'lp-sec-chips'}, el('span', {class:'small muted', style:'align-self:center;margin-right:2px'}, 'Rápido:'),
         sugs.map(function(nm){ return el('button', {class:'btn sm ghost', type:'button', onclick:function(){ inp.value = nm; doSave(); }}, nm); })) : null);
     box.append(saveRow);
-    setTimeout(function(){ try { inp.focus(); } catch(e){} }, 0);
+    if (!draft.focused) { draft.focused = true; setTimeout(function(){ try { inp.focus(); } catch(e){} }, 0); }
   }
   if (active) {
     var practicing = LoopPrac.isOn(s, active);
@@ -3164,7 +3170,9 @@ var Yt = {
       if (y.A != null) pv.start = Math.floor(y.A);
       self.player = new YT.Player(target, {videoId:y.id, width:'100%', height:'100%', playerVars:pv, events:{
         onReady: function(){ self.ready = true; self.applyRate(); self.paint(); },
-        onStateChange: function(e){ if (e.data === 1) { if (SongAudio.playing()) SongAudio.pause(); self.applyRate(); self.watch(); } else self.unwatch(); if (!self.dragging) self.paint(); },
+        onStateChange: function(e){ if (e.data === 1) { if (SongAudio.playing()) SongAudio.pause(); self.applyRate(); self.watch(); } else self.unwatch();
+          /* Al volver a A, YouTube pasa por "cargando" (3): no se redibuja si el botón ▶/⏸ no cambia */
+          var on = e.data === 1 || e.data === 3; if (!self.dragging && on !== self.shownOn) { self.shownOn = on; self.paint(); } },
         /* Si cambias la velocidad desde el menú del video, también queda guardada en el video y en el loop activo */
         onPlaybackRateChange: function(e){
           if (self.song && self.song.yt && typeof e.data === 'number' && !self._snapping) {
@@ -3236,7 +3244,7 @@ var Yt = {
   fit: function(){
     var b = this.box; if (!b) return;
     var want = false;
-    if (b.isConnected && b.classList.contains('pin') && !this.more && !this.failed && !(window.matchMedia && matchMedia('(min-width:980px)').matches)) {
+    if (b.isConnected && b.classList.contains('pin') && !this.more && !this.saveOpen && !this.failed && !(window.matchMedia && matchMedia('(min-width:980px)').matches)) {
       var top = parseFloat(getComputedStyle(b).top) || 0, r = b.getBoundingClientRect();
       want = window.scrollY > 0 && r.top <= top + 1 && (b.classList.contains('mini') || r.top >= top - 1);
     }
@@ -3301,9 +3309,8 @@ var Yt = {
     this.box.classList.toggle('off', this.off);
     var v = this.box.parentNode; if (v && v.id === 'v-tocar') v.classList.toggle('yt-side', !this.off);
     n.textContent = '';
-    this.fit();
     /* Oculto hasta que lo muestres o vuelvas a abrir la canción */
-    if (this.off) { n.append(el('div', {class:'yt-row'}, el('span', {class:'small muted'}, 'Video oculto'), el('button', {class:'btn sm', type:'button', style:'margin-left:auto', onclick:function(){ self.off = false; self.paint(); }}, 'Mostrar el video'))); return; }
+    if (this.off) { n.append(el('div', {class:'yt-row'}, el('span', {class:'small muted'}, 'Video oculto'), el('button', {class:'btn sm', type:'button', style:'margin-left:auto', onclick:function(){ self.off = false; self.paint(); }}, 'Mostrar el video'))); this.fit(); return; }
     var save = function(){ saveSongSoon(self.song); self.paint(); };
     var cur = ok ? this.player.getPlaybackRate() : (y.rate || 1), rates = YT_RATES.slice(); if (rates.indexOf(cur) < 0) { rates.push(cur); rates.sort(function(a, b){ return a - b; }); }
     var speed = sel(rates.map(function(r){ return [r, Math.round(r * 100) + ' %']; }), cur, function(v){ self.setRate(+v); }, {'aria-label':'Velocidad del video', title:'Velocidad del video', style:'width:auto', disabled:!ok});
@@ -3321,11 +3328,13 @@ var Yt = {
       setTimeout(function(){ if (!self.dragging) self.paint(); }, 0);
     };
     ['change', 'pointerup', 'pointercancel', 'touchend'].forEach(function(e){ pos.addEventListener(e, endDrag); });
+    var st = -1; if (ok) { try { st = this.player.getPlayerState(); } catch(e){} }
+    var on = this.shownOn = st === 1 || st === 3;
     var hasAB = y.A != null || y.B != null, fullAB = y.A != null && y.B != null && y.B > y.A;
     var matchSavedYt = fullAB && songLoopsFor(this.song, 'yt').some(function(l){ return Math.abs(l.start - y.A) < 0.25 && Math.abs(l.end - y.B) < 0.25; });
     put(n,
       el('div', {class:'yt-row yt-btns'},
-        el('button', {class:'btn sm primary', type:'button', disabled:!ok, 'aria-label': this.playing() ? 'Pausar el video' : 'Reproducir el video', style:'min-width:48px', onclick:function(){ self.playing() ? self.player.pauseVideo() : self.player.playVideo(); }}, this.playing() ? '⏸' : '▶'),
+        el('button', {class:'btn sm primary', type:'button', disabled:!ok, 'aria-label': on ? 'Pausar el video' : 'Reproducir el video', style:'min-width:48px', onclick:function(){ self.playing() ? self.player.pauseVideo() : self.player.playVideo(); }}, on ? '⏸' : '▶'),
         el('button', {class:'btn sm', type:'button', disabled:!ok, 'aria-label':'Atrás 5 segundos', onclick:function(){ self.player.seekTo(Math.max(0, self.t() - 5), true); }}, '⟲ 5 s'),
         el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el inicio del tramo', onclick:function(){ y.A = round1(self.t()); if (y.B != null && y.B <= y.A) y.B = null; save(); }}, 'A ' + (y.A == null ? '' : mmss(y.A))),
         el('button', {class:'btn sm', type:'button', disabled:!ok, title:'Marca el final del tramo', onclick:function(){ var x = round1(self.t()); if (y.A != null && x > y.A) { y.B = x; save(); } else toast('Marca primero el inicio (A).'); }}, 'B ' + (y.B == null ? '' : mmss(y.B))),
@@ -3341,6 +3350,8 @@ var Yt = {
         fullAB && !matchSavedYt && !this.saveOpen ? el('button', {class:'btn sm', type:'button', onclick:function(){ self.saveOpen = true; self.paint(); }}, '+ Guardar loop') : null,
         hasAB ? el('button', {class:'btn sm ghost', type:'button', 'aria-label':'Borrar el tramo A–B', onclick:function(){ y.A = null; y.B = null; self.activeId = null; self.saveOpen = false; save(); }}, 'Limpiar A–B') : null),
       renderLoopsUI(this.song, 'yt', this.ctrlAdapter()));
+    /* Se mide con los controles ya puestos: medir el recuadro vacío movía la letra en cada vuelta del loop */
+    this.fit();
   }
 };
 
