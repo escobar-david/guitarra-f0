@@ -1005,6 +1005,9 @@ function parseSong(text){
       var rest = sm[3] || '', rt = rest ? isChordLine(rest) : null;
       if (!rest || rt) { flush(); lines.push({t:'sec', x: secLabel(sm[1], sm[2])}); st.sec++; if (rt) { lines.push(chLine(rt)); st.ch++; } return; }
     }
+    /* "Acordes: Db - Ab - Gb": la etiqueta se quita y queda la línea de acordes */
+    var am = /^(\s*(?:acordes?|chords?)\s*:\s*)(\S.*)$/i.exec(s), at = am ? isChordLine(am[2]) : null;
+    if (at) { flush(); lines.push(chLine(at.map(function(t){ return {col: t.col + am[1].length, s: t.s}; }))); st.ch++; return; }
     var bm = /^\s*\[([^\]]+)\]\s*$/.exec(s);
     if (bm && !parseSym(bm[1])) { flush(); lines.push({t:'sec', x: bm[1].trim()}); st.sec++; return; }
     if (isTab(s)) { addTab(s); return; }
