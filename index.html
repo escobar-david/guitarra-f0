@@ -329,7 +329,9 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sv-bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;align-items:stretch}
 /* Video de YouTube en la canción: queda fijo arriba mientras la letra baja */
 .yt-card{display:grid;gap:8px;padding:10px 12px}
-.yt-card.pin{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.yt-card.pin{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.14);overflow-anchor:none}
+/* overflow-anchor:none: al achicarse a franja, los botones cambian de lugar dentro del recuadro; si el navegador
+   tomaba uno de ellos como referencia, corría la página hacia arriba (en el teléfono, al bajar despacio) */
 .yt-frame{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
 .yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .yt-ctl{display:grid;gap:6px}
@@ -3246,7 +3248,8 @@ var Yt = {
     var want = false;
     if (b.isConnected && b.classList.contains('pin') && !this.more && !this.saveOpen && !this.failed && !(window.matchMedia && matchMedia('(min-width:980px)').matches)) {
       var top = parseFloat(getComputedStyle(b).top) || 0, r = b.getBoundingClientRect();
-      want = window.scrollY > 0 && r.top <= top + 1 && (b.classList.contains('mini') || r.top >= top - 1);
+      /* Se achica al pegarse arriba y vuelve a crecer solo cuando el video bajó un poco más (24 px), para que no alterne */
+      want = window.scrollY > 0 && (b.classList.contains('mini') ? r.top <= top + 24 : (r.top <= top + 1 && r.top >= top - 1));
     }
     if (want && !b.classList.contains('mini')) { this.fullH = b.offsetHeight; b.classList.add('mini'); }
     else if (!want && b.classList.contains('mini')) { b.classList.remove('mini'); b.style.marginBottom = ''; }
