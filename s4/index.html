@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d5d8f">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Prueba S4</title>
+<style>
+  :root { --bg:#11161d; --card:#18202a; --line:#2a3441; --text:#e8edf3; --muted:#9aa7b5; --acc:#6cb4ee; --ok:#5fc48a; --bad:#ef6b5f; --warn:#e8b75a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.45 system-ui, sans-serif; padding:12px 12px 40px; }
+  h1 { font-size:22px; margin:4px 0 2px; }
+  h2 { font-size:19px; margin:0 0 6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; }
+  .muted { color:var(--muted); font-size:15px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  button, select, input { font:inherit; color:var(--text); background:#223041; border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-height:46px; }
+  button.main { background:var(--acc); color:#0b1a28; font-weight:600; border:0; }
+  input { flex:1; min-width:0; }
+  label.check { display:flex; gap:8px; align-items:center; }
+  label.check input { flex:none; min-height:0; width:22px; height:22px; }
+  .log { font:14px/1.4 ui-monospace, monospace; white-space:pre-wrap; background:#0d1218; border-radius:10px; padding:10px; margin-top:8px; max-height:260px; overflow:auto; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  #yt { aspect-ratio:16/9; width:100%; background:#000; border-radius:10px; overflow:hidden; }
+  #yt iframe { width:100%; height:100%; }
+  a { color:var(--acc); }
+  ol { padding-left:22px; margin:6px 0; }
+</style>
+</head>
+<body>
+<h1>Prueba S4 · empaquetado</h1>
+<div class="muted">Abierta como: <b id="env"></b></div>
+
+<div class="card">
+  <h2>A · Video de YouTube</h2>
+  <div class="muted">Carga el video y prueba los botones. Anota si aparece un error.</div>
+  <div class="row"><input id="ytId" value="M7lc1UVf-VE" aria-label="Código del video"><button class="main" id="ytLoad">Cargar</button></div>
+  <div id="yt"></div>
+  <div class="row">
+    <button id="ytPlay">▶ / ⏸</button><button id="ytSlow">Velocidad 0,75</button><button id="ytSeek">Ir a 0:30</button>
+    <span id="ytT" class="muted"></span>
+  </div>
+  <div class="log" id="ytLog"></div>
+</div>
+
+<div class="card">
+  <h2>B · Metrónomo en segundo plano</h2>
+  <ol class="muted">
+    <li>Elige cómo cuenta y toca Empezar.</li>
+    <li>Sal de la app (o apaga la pantalla) unos 30 segundos, escuchando si el clic sigue.</li>
+    <li>Vuelve: abajo aparece cuántos clics se perdieron.</li>
+  </ol>
+  <div class="row">
+    <select id="mMode" aria-label="Cómo cuenta">
+      <option value="timer">Con temporizador (como el prototipo)</option>
+      <option value="worklet">Contando en el hilo de audio</option>
+    </select>
+  </div>
+  <label class="check"><input type="checkbox" id="mSilent"> Con audio silencioso de fondo (truco para que Android no lo corte)</label>
+  <div class="row"><button class="main" id="mStart">Empezar (100 por minuto)</button><button id="mStop">Detener</button></div>
+  <div class="log" id="mLog"></div>
+</div>
+
+<div class="card">
+  <h2>C · Iniciar sesión con Google (Drive)</h2>
+  <div class="muted">Necesita un ID de cliente de Google Cloud (ver el README). Prueba entrar, guardar y leer un archivo en la carpeta oculta de la app en tu Drive, y renovar el permiso.</div>
+  <div class="row"><input id="gId" placeholder="ID de cliente (…apps.googleusercontent.com)" aria-label="ID de cliente"></div>
+  <div class="row">
+    <button class="main" id="gIn">Entrar con Google</button>
+    <button id="gRw">Guardar y leer</button>
+    <button id="gRe">Renovar sin preguntar</button>
+  </div>
+  <div class="log" id="gLog"></div>
+</div>
+
+<div class="card">
+  <h2>D · El prototipo aquí adentro</h2>
+  <div class="muted">Abre el prototipo dentro de esta misma forma (Chrome o la app) y prueba lo de siempre: bajar con el video fijo, los loops y el metrónomo de Tocar. Tus datos de aquí son aparte de los de tu app de siempre.</div>
+  <div class="row"><a id="protoLink" href="prototipo/index.html#tocar"><button class="main">Abrir el prototipo</button></a></div>
+</div>
+
+<div class="card">
+  <h2>Resultados</h2>
+  <div class="muted">Copia todo y pégalo en el chat.</div>
+  <div class="row"><button class="main" id="copy">Copiar resultados</button><span id="copied" class="muted"></span></div>
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const isCap = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const isPwa = matchMedia('(display-mode: standalone)').matches;
+const ENV = isCap ? 'app de Capacitor' : isPwa ? 'PWA instalada' : 'pestaña del navegador';
+$('env').textContent = ENV + ' · ' + location.origin;
+const LOG = [];
+const hhmmss = () => new Date().toTimeString().slice(0, 8);
+function log(box, msg, cls) {
+  const line = hhmmss() + ' ' + msg;
+  LOG.push('[' + box.replace('Log', '') + '] ' + line);
+  const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = line;
+  $(box).append(d); $(box).scrollTop = 1e9;
+}
+// En la web publicada, la prueba D es tu app de siempre, que está un nivel más arriba
+if (/github\.io$/.test(location.hostname)) $('protoLink').href = '../index.html#tocar';
+if (!isCap && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- A · YouTube ---------- */
+const YT_ERR = { 2: 'código de video no válido', 5: 'falla del reproductor', 100: 'el video no existe o es privado',
+  101: 'el dueño no permite verlo insertado', 150: 'el dueño no permite verlo insertado',
+  152: 'el video no se puede ver aquí', 153: 'YouTube no sabe desde dónde se carga (típico dentro de apps)' };
+let yt = null, ytApi = null, ytPlayed = false, ytRate = 1;
+function ytReady() {
+  if (ytApi) return ytApi;
+  ytApi = new Promise((ok, no) => {
+    window.onYouTubeIframeAPIReady = ok;
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => no(new Error('no se pudo cargar la API de YouTube')); document.head.append(s);
+  });
+  return ytApi;
+}
+$('ytLoad').onclick = async () => {
+  const id = $('ytId').value.trim(); if (!id) return;
+  try { await ytReady(); } catch (e) { return log('ytLog', e.message, 'bad'); }
+  if (yt) { yt.destroy(); yt = null; $('yt').innerHTML = ''; }
+  const holder = document.createElement('div'); $('yt').append(holder);
+  ytPlayed = false;
+  const vars = { playsinline: 1, rel: 0 };
+  if (/^https?:/.test(location.origin)) vars.origin = location.origin;
+  log('ytLog', 'Cargando ' + id + ' (origen ' + (vars.origin || 'ninguno') + ')');
+  yt = new YT.Player(holder, {
+    videoId: id, playerVars: vars,
+    events: {
+      onReady: () => log('ytLog', 'Reproductor listo', 'ok'),
+      onStateChange: (e) => {
+        const names = { '-1': 'sin empezar', 0: 'terminó', 1: 'sonando', 2: 'en pausa', 3: 'cargando', 5: 'listo' };
+        log('ytLog', 'Estado: ' + (names[e.data] || e.data));
+        if (e.data === 1 && !ytPlayed) { ytPlayed = true; log('ytLog', 'OK: el video suena', 'ok'); }
+      },
+      onPlaybackRateChange: (e) => log('ytLog', 'Velocidad: ' + e.data),
+      onError: (e) => log('ytLog', 'ERROR ' + e.data + ': ' + (YT_ERR[e.data] || 'desconocido'), 'bad')
+    }
+  });
+};
+$('ytPlay').onclick = () => { if (!yt || !yt.getPlayerState) return; const st = yt.getPlayerState(); if (st === 1 || st === 3) yt.pauseVideo(); else yt.playVideo(); };
+$('ytSlow').onclick = () => { if (!yt || !yt.setPlaybackRate) return; ytRate = ytRate === 1 ? 0.75 : 1; yt.setPlaybackRate(ytRate); };
+$('ytSeek').onclick = () => { if (yt && yt.seekTo) { yt.seekTo(30, true); log('ytLog', 'Saltar a 0:30'); } };
+setInterval(() => { if (yt && yt.getCurrentTime) { const t = yt.getCurrentTime() || 0; $('ytT').textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); } }, 500);
+
+/* ---------- B · Metrónomo ---------- */
+const BPM = 100, BEAT = 60 / BPM;
+let ctx = null, node = null, timer = null, mode = null, silentEl = null;
+let next = 0, total = 0, late = 0, wCount = 0, away = null;
+function silentWav() {
+  // Un segundo de silencio en WAV, en bucle, para que el sistema vea "audio sonando".
+  const sr = 8000, n = sr, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+function click(t) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = 1000; g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.04);
+}
+function tick() {
+  while (next < ctx.currentTime + 0.1) {
+    if (next < ctx.currentTime - 0.02) late++; else click(next);
+    total++; next += BEAT;
+  }
+}
+function askCount() { return new Promise((ok) => { if (!node) return ok(wCount); const h = (e) => { if (e.data.type === 'count') { node.port.removeEventListener('message', h); wCount = e.data.count; ok(wCount); } }; node.port.addEventListener('message', h); node.port.start(); node.port.postMessage({ type: 'ask' }); setTimeout(() => ok(wCount), 1000); }); }
+let starting = false;
+$('mStart').onclick = async () => {
+  if (starting) return; starting = true;
+  try { await startMetro(); } finally { starting = false; }
+};
+async function startMetro() {
+  stopMetro(true);
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
+  ctx.onstatechange = () => log('mLog', 'Audio: ' + ({ running: 'andando', suspended: 'suspendido', interrupted: 'interrumpido', closed: 'cerrado' }[ctx.state] || ctx.state), ctx.state === 'running' ? '' : 'warn');
+  mode = $('mMode').value;
+  if ($('mSilent').checked) { silentEl = new Audio(silentWav()); silentEl.loop = true; silentEl.play().catch(() => log('mLog', 'No se pudo poner el audio silencioso', 'warn')); }
+  if (mode === 'timer') { next = ctx.currentTime + 0.1; total = 0; late = 0; timer = setInterval(tick, 25); }
+  else {
+    try { await ctx.audioWorklet.addModule('metro-worklet.js'); } catch (e) { /* ya cargado */ }
+    node = new AudioWorkletNode(ctx, 'clic'); node.connect(ctx.destination); wCount = 0;
+    node.port.postMessage({ type: 'start', bpm: BPM });
+  }
+  if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Metrónomo de prueba', artist: 'Prueba S4' }); } catch (e) {} }
+  log('mLog', 'Empezó: ' + (mode === 'timer' ? 'con temporizador' : 'en el hilo de audio') + (silentEl ? ', con audio silencioso' : ''));
+}
+function stopMetro(quiet) {
+  if (timer) clearInterval(timer); timer = null;
+  if (node) { node.port.postMessage({ type: 'stop' }); node.disconnect(); node = null; }
+  if (silentEl) { silentEl.pause(); silentEl = null; }
+  if (!quiet && mode) log('mLog', 'Detenido');
+  mode = null; away = null;
+}
+$('mStop').onclick = () => stopMetro(false);
+document.addEventListener('visibilitychange', async () => {
+  if (!mode || !ctx) return;
+  if (document.hidden) {
+    away = { t: performance.now(), c: ctx.currentTime, total, late, w: wCount };
+    if (mode === 'worklet') away.w = await askCount();
+    return;
+  }
+  if (!away) return;
+  const a = away; away = null;
+  const secs = (performance.now() - a.t) / 1000, audioSecs = ctx.currentTime - a.c;
+  const expected = Math.round(secs / BEAT);
+  let played;
+  if (mode === 'timer') tick();
+  if (mode === 'timer') played = (total - a.total) - (late - a.late);
+  else played = (await askCount()) - a.w;
+  const lost = Math.max(0, expected - played);
+  log('mLog', `Fuera ${secs.toFixed(0)} s: se esperaban ${expected} clics, sonaron ${played} (${lost} perdidos). ` +
+    (Math.abs(audioSecs - secs) < 1 ? 'El audio no se detuvo.' : `El audio avanzó solo ${audioSecs.toFixed(0)} s: se detuvo un rato.`),
+    lost <= 1 ? 'ok' : 'bad');
+});
+
+/* ---------- C · Google Drive ---------- */
+$('gId').value = localStorage.getItem('s4-client-id') || '';
+$('gId').onchange = () => localStorage.setItem('s4-client-id', $('gId').value.trim());
+let gsi = null, tokenClient = null, token = null, tokenAt = 0;
+function gsiReady() {
+  if (gsi) return gsi;
+  gsi = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => no(new Error('no se pudo cargar la librería de Google')); document.head.append(s); });
+  return gsi;
+}
+async function getClient() {
+  const id = $('gId').value.trim(); if (!id) { log('gLog', 'Falta el ID de cliente', 'bad'); return null; }
+  localStorage.setItem('s4-client-id', id);
+  await gsiReady();
+  if (!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: id, scope: 'https://www.googleapis.com/auth/drive.appdata',
+    callback: (r) => {
+      if (r.error) return log('gLog', 'Google respondió: ' + r.error + (r.error_description ? ' · ' + r.error_description : ''), 'bad');
+      token = r.access_token; const was = tokenAt; tokenAt = Date.now();
+      log('gLog', `OK: permiso recibido, dura ${Math.round(r.expires_in / 60)} min` + (was ? ` (el anterior tenía ${Math.round((tokenAt - was) / 60000)} min)` : ''), 'ok');
+    },
+    error_callback: (e) => log('gLog', 'Falló la ventana de Google: ' + (e && (e.type || e.message) || e), 'bad')
+  });
+  return tokenClient;
+}
+$('gIn').onclick = async () => { try { const c = await getClient(); if (c) { log('gLog', 'Pidiendo permiso…'); c.requestAccessToken(); } } catch (e) { log('gLog', e.message, 'bad'); } };
+$('gRe').onclick = async () => { try { const c = await getClient(); if (c) { log('gLog', 'Renovando sin preguntar (anota si apareció una ventana)…'); c.requestAccessToken({ prompt: '' }); } } catch (e) { log('gLog', e.message, 'bad'); } };
+$('gRw').onclick = async () => {
+  if (!token) return log('gLog', 'Primero entra con Google', 'warn');
+  const H = { Authorization: 'Bearer ' + token };
+  const body = JSON.stringify({ prueba: 'S4', cuando: new Date().toISOString(), desde: ENV });
+  try {
+    const q = encodeURIComponent("name='s4-prueba.json'");
+    const list = await (await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id)`, { headers: H })).json();
+    if (list.error) throw new Error(list.error.message);
+    let id = list.files && list.files[0] && list.files[0].id;
+    if (id) {
+      const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, { method: 'PATCH', headers: { ...H, 'Content-Type': 'application/json' }, body });
+      if (!r.ok) throw new Error('al guardar: ' + r.status);
+    } else {
+      const fd = new FormData();
+      fd.append('metadata', new Blob([JSON.stringify({ name: 's4-prueba.json', parents: ['appDataFolder'] })], { type: 'application/json' }));
+      fd.append('file', new Blob([body], { type: 'application/json' }));
+      const r = await (await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: H, body: fd })).json();
+      if (r.error) throw new Error(r.error.message); id = r.id;
+    }
+    const back = await (await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`, { headers: H })).text();
+    log('gLog', back === body ? 'OK: guardado y leído igual en Drive' : 'Se leyó algo distinto: ' + back, back === body ? 'ok' : 'bad');
+  } catch (e) { log('gLog', 'Error con Drive: ' + e.message, 'bad'); }
+};
+
+/* ---------- Resultados ---------- */
+$('copy').onclick = async () => {
+  const txt = 'Prueba S4 · ' + ENV + ' · ' + navigator.userAgent + '\n' + LOG.join('\n');
+  try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Copiado'; }
+  catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); $('copied').textContent = 'Copiado'; }
+};
+</script>
+</body>
+</html>
