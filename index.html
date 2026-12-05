@@ -916,7 +916,19 @@ function isChordLine(s){
     /* Barras de repetición pegadas al acorde: "//B", "F#//" */
     var rm = /^(\/{2,}|\|+:?)?(.*?)(\/{2,}|:?\|+)?$/.exec(t.s);
     if (rm && (rm[1] || rm[3]) && rm[2]) t = {col: t.col, s: rm[2]}; /* el acorde queda donde empiezan las barras */
-    var parts = splitChordTok(t.s); if (!parts) return null;
+    /* Guiones pegados al acorde: "-Gb", "Ab-", y acordes unidos por guiones: "Db-Ab-Gb" */
+    var dm = /^([-–—]+)?(.*?)([-–—]+)?$/.exec(t.s);
+    if (dm && (dm[1] || dm[3]) && dm[2]) t = {col: t.col + (dm[1] ? dm[1].length : 0), s: dm[2]};
+    /* Primero, guiones como separadores si todo lo que separan son acordes ("Db-Ab-Gb");
+       si no ("C-7", menor escrito con guion), el token se lee entero */
+    var parts = null;
+    if (/[-–—]/.test(t.s)) {
+      var off = 0; parts = [];
+      t.s.split(/([-–—]+)/).forEach(function(x, k){ if (parts && x && k % 2 === 0) { var q = parseSym(x) ? [{off:0, s:x}] : null; if (!q) parts = null; else q.forEach(function(p){ parts.push({off: off + p.off, s: p.s}); }); } off += x.length; });
+      if (parts && parts.length < 2) parts = null;
+    }
+    if (!parts) parts = splitChordTok(t.s);
+    if (!parts) return null;
     /* grp: acordes que venían pegados; sobre la letra van juntos en la misma sílaba porque no traen posición propia. */
     parts.forEach(function(p){ out.push({col: t.col + p.off, s: p.s, grp: parts.length > 1 ? t.col : null}); n++; });
   }
