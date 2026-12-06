@@ -1500,7 +1500,7 @@ var Tuner = {
     this.view = {note:noteEl, needle:needle, meta:meta};
     this.node.append(el('div', {class:'tool-h'}, el('h3', null, 'Afinador'), Tools.micButton()), noteEl,
       el('div', {class:'tn-bar'}, el('div', {class:'tn-zone'}), needle), meta,
-      el('p', {class:'small muted'}, 'Afinación estándar. Toca una cuerda al aire; verde es ±3 cents.'));
+      el('p', {class:'small muted'}, 'Muestra la nota más cercana; verde es ±3 cents. Para afinar, toca una cuerda al aire (afinación estándar). Para un bend, toca primero la nota de destino pisada (2 trastes más arriba para 1 tono, 1 para medio tono), y después sube la cuerda hasta que se vea esa nota en verde.'));
     Mic.listen(function(r){ self.onPitch(r); });
     return this.node;
   },
@@ -1510,10 +1510,9 @@ var Tuner = {
     var h = this.hist; if (h.length && Math.abs(hzMidi(r.freq) - hzMidi(median(h))) > 1) h.length = 0;
     h.push(r.freq); if (h.length > 5) h.shift();
     var f = median(h), m = hzMidi(f), near = Math.round(m), cents = (m - near) * 100;
-    var strings = [6,5,4,3,2,1], target = null, bestD = 99;
-    strings.forEach(function(s){ var d = Math.abs(m - OPEN_MIDI[s]); if (d < bestD) { bestD = d; target = s; } });
+    /* Muestra la nota más cercana (también sirve para ver si un bend llega). Si es la de una cuerda al aire, la nombra. */
     var label = '';
-    if (bestD <= 2.5) { cents = (m - OPEN_MIDI[target]) * 100; near = OPEN_MIDI[target]; label = 'Cuerda ' + target + ' · ' + noteName(OPEN_MIDI[target] % 12); }
+    [6,5,4,3,2,1].forEach(function(s){ if (OPEN_MIDI[s] === near) label = 'Cuerda ' + s + ' · ' + noteName(near % 12); });
     var v = this.view; v.note.textContent = noteName(near % 12); v.note.append(el('small', null, String(Math.floor(near / 12) - 1)));
     var c = Math.max(-50, Math.min(50, cents)); v.needle.style.left = (50 + c) + '%';
     v.needle.classList.toggle('ok', Math.abs(cents) <= 3);
@@ -1736,6 +1735,13 @@ var Player = {
     this.drone = {out: out, oscs: oscs, pc: pc};
   },
   droneStop: function(){ var d = this.drone; if (!d) return; this.drone = null; var t = AX.ctx.currentTime; d.out.gain.cancelScheduledValues(t); d.out.gain.setValueAtTime(Math.max(0.0001, d.out.gain.value), t); d.out.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); d.oscs.forEach(function(o){ o.stop(t + 0.35); }); },
+  /* Al terminar el paso o cambiar de pantalla, la herramienta desaparece con su botón de parar: el bordón y la grabación se apagan */
+  halt: function(){
+    if (this.node && this.node.isConnected && this.node.offsetParent) return;
+    var had = !!this.drone || (this.audio && !this.audio.paused);
+    this.droneStop(); if (this.audio && !this.audio.paused) this.audio.pause();
+    if (had && this.node) this.render();
+  },
   build: function(){
     var self = this; this.audio = new Audio(); this.audio.preservesPitch = true;
     this.node = el('div', {class:'tool', 'data-tool':'audio'});
@@ -2107,7 +2113,7 @@ var Runner = {
     if (this.ii < b.items.length - 1) this.ii++; else { this.bi++; this.ii = 0; }
     Metro.stop(); LoopTool.stop();
     if (this.done()) { clearInterval(this.iv); } else this.begin();
-    saveSession(this.s); if (e.ref && !skip) saveRoute(); renderHoy(); window.scrollTo(0, 0);
+    saveSession(this.s); if (e.ref && !skip) saveRoute(); renderHoy(); Player.halt(); window.scrollTo(0, 0);
   },
   swap: function(){
     var e = this.cur(); if (!e) return; var s = this.s;
@@ -2121,7 +2127,7 @@ var Runner = {
   keepAwake: function(){ var self = this; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ self.wake = w; }).catch(function(){}); } catch(e){} },
   teardown: function(){
     this.s = null; this.menu = false; document.body.classList.remove('running'); clearInterval(this.iv); Metro.stop(); Metro.bind(null); LoopTool.stop(); LoopTool.bind(null, null, null);
-    if (Fret.active) Fret.stop(); Fret.configure(null, null); Ear.configure(null);
+    if (Fret.active) Fret.stop(); Fret.configure(null, null); Ear.configure(null); Player.droneStop(); if (Player.audio && !Player.audio.paused) Player.audio.pause();
     if (this.wake) { try { this.wake.release(); } catch(e){} this.wake = null; }
   },
   close: function(){ this.s.finished = true; this.s.finishedAt = new Date().toISOString(); saveSession(this.s); this.teardown(); renderHoy(); },
@@ -2261,7 +2267,7 @@ function runBar(e){
     ['metro','acordes','audio','afinador','diapason','oido'].forEach(function(t){
       if (t === e.tool) return;
       var on = R.extras.indexOf(t) >= 0;
-      also.append(el('button', {class:'btn sm' + (on ? ' primary' : ''), type:'button', 'aria-pressed': on ? 'true' : 'false', onclick:function(){ if (on) R.extras = R.extras.filter(function(x){ return x !== t; }); else R.extras.push(t); R.menu = false; renderHoy(); }}, TOOLS[t]));
+      also.append(el('button', {class:'btn sm' + (on ? ' primary' : ''), type:'button', 'aria-pressed': on ? 'true' : 'false', onclick:function(){ if (on) R.extras = R.extras.filter(function(x){ return x !== t; }); else R.extras.push(t); R.menu = false; renderHoy(); Player.halt(); }}, TOOLS[t]));
     });
     bb.append(el('div', {class:'run-sheet', role:'dialog', 'aria-label':'Opciones del bloque'},
       el('div', {class:'row'},
@@ -3849,7 +3855,7 @@ function renderAll(){
 }
 function paintNotation(){ document.querySelectorAll('#notation button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.n === State.settings.notation ? 'true' : 'false'); }); }
 document.querySelectorAll('#notation button').forEach(function(b){ b.addEventListener('click', function(){ State.settings.notation = b.dataset.n; paintNotation(); saveSettings(); Chords.render(); Fret.render(); Ear.render(); renderAll(); }); });
-window.addEventListener('hashchange', function(){ ToolSheet.hide(); renderAll(); window.scrollTo(0, 0); }); /* cada pantalla nueva empieza arriba */
+window.addEventListener('hashchange', function(){ ToolSheet.hide(); renderAll(); Player.halt(); window.scrollTo(0, 0); }); /* cada pantalla nueva empieza arriba */
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
 document.addEventListener('keydown', function(e){
   var t = e.target, tag = t && t.tagName;
