@@ -1323,6 +1323,15 @@ var Metro = {
   onBpm:null,
   setBpm: function(v){ v = Math.max(20, Math.min(300, Math.round(v))); this.bpm = v; if (this.L) this.L.bpm = v; this.render(); if (this.onBpm) this.onBpm(v); },
   toggle: function(){ this.running ? this.stop() : this.start(); },
+  /* Marcar el pulso: con 4 toques o más, el tempo es el promedio de los últimos; tras 2 s sin tocar empieza de cero */
+  taps:[],
+  tap: function(){
+    var now = performance.now(), t = this.taps;
+    if (t.length && now - t[t.length - 1] > 2000) t.length = 0;
+    t.push(now); if (t.length > 8) t.shift();
+    if (t.length >= 4) this.setBpm(60000 / ((t[t.length - 1] - t[0]) / (t.length - 1)));
+    else this.render();
+  },
   start: function(){
     var ctx = AX.get(), self = this; this.running = true; this.beat = 0; this.bar = 0; this.nextTime = ctx.currentTime + 0.08;
     this.ciBars = State.settings.countIn === false ? 0 : 1; /* un compás de cuenta, con otro sonido, para entrar a tiempo */
@@ -1391,6 +1400,11 @@ var Metro = {
       for (var j = 0; j < self.beats; j++) beats.append(el('i', {class: (j === 0 || (self.beats === 6 && j === 3)) && self.accent && !self.backbeat ? 'acc' : ''}));
       var slider = el('input', {type:'range', min:'30', max:'240', value:String(self.bpm), 'aria-label':'Tempo en BPM'});
       slider.addEventListener('input', function(){ self.setBpm(+slider.value); });
+      /* En la sesión el tempo lo lleva la escalera: ahí no se marca el pulso */
+      var tapN = self.taps.length && performance.now() - self.taps[self.taps.length - 1] <= 2000 ? self.taps.length : 0;
+      var tapBtn = self.entry ? null : el('button', {class:'btn tap-btn', type:'button'}, tapN && tapN < 4 ? 'Toca el pulso · ' + tapN : 'Toca el pulso');
+      if (tapBtn) tapBtn.addEventListener('pointerdown', function(ev){ ev.preventDefault(); self.tap(); });
+      if (tapBtn) tapBtn.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); self.tap(); } });
       put(n,
         el('div', {class:'tool-h'}, el('h3', null, 'Metrónomo'), el('span', {class:'muted small'}, self.entry ? 'Tempo de este paso' : 'Práctica libre')),
         el('div', {class:'bpm-row'},
@@ -1401,6 +1415,7 @@ var Metro = {
           el('button', {class:'btn clic-btn ' + (self.running ? '' : 'primary'), type:'button', onclick:function(){ self.toggle(); }}, self.running ? '■ Parar' : '▶ Clic'),
           beats, el('span', {class:'small muted silent-lbl', hidden:true}, 'compás en silencio'), el('span', {class:'small ci-lbl', hidden:true}, 'cuenta…')),
         slider,
+        tapBtn ? el('div', {class:'row', style:'gap:8px;align-items:center'}, tapBtn, el('span', {class:'small muted'}, 'Para sacar el tempo de una canción: tócalo 4 veces o más al ritmo del pulso y el tempo se ajusta solo.')) : null,
         el('details', {class:'opts', open: self.optsOpen ? true : null, ontoggle:function(ev){ self.optsOpen = ev.target.open; }},
           el('summary', null, 'Ajustes del clic: ' + [self.beats === 6 ? '6/8' : self.beats + '/4', self.backbeat ? (self.beats === 6 ? 'clic en el 4' : 'clic en 2 y 4') : (self.accent ? (self.beats === 6 ? 'acento en el 1 y el 4' : 'acento en el 1') : 'sin acento'), self.silent ? '2 compases en silencio' : ''].filter(Boolean).join(' · ')),
           el('div', {class:'row', style:'margin-top:8px'},
