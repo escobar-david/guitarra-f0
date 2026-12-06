@@ -1,0 +1,14 @@
+{
+  "svelte": {
+    "js_kb_gzip": 24.4,
+    "css_kb_gzip": 1.6,
+    "lineas_propias": 180,
+    "archivos": 8
+  },
+  "preact": {
+    "js_kb_gzip": 12.7,
+    "css_kb_gzip": 1.7,
+    "lineas_propias": 260,
+    "archivos": 10
+  }
+}
