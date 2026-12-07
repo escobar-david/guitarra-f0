@@ -328,6 +328,8 @@ body.reading .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sv-edit textarea{font-family:var(--font-mono);min-height:64px}
 .sv-bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;align-items:stretch}
 /* Video de YouTube en la canción: queda fijo arriba mientras la letra baja */
+/* En el teléfono la letra usa casi todo el ancho: menos margen a los lados */
+@media (max-width:700px){ #v-tocar .song-card{margin-inline:-12px;padding:12px 8px;border-radius:10px} }
 .yt-card{display:grid;gap:8px;padding:10px 12px}
 .yt-card.pin{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.14);overflow-anchor:none}
 /* overflow-anchor:none: al achicarse a franja, los botones cambian de lugar dentro del recuadro; si el navegador
@@ -2704,7 +2706,7 @@ function resetAll(alsoBaseline){
 }
 
 /* ---------- Vista: Tocar ---------- */
-var SONG_SIZES = [18,20,22,24,28,32,36,40];
+var SONG_SIZES = [12,14,16,18,20,22,24,28,32,36,40];
 var SCROLL_SPEEDS = [6,9,12,16,21,28,36,46];
 var EXAMPLE_SONG = [
   'Intro:',
@@ -2742,7 +2744,13 @@ var EXAMPLE_SONG = [
   'Am7              C           D',
   'Si me equivoco, lo vuelvo a empezar.'
 ].join('\n');
-function songSizeI(){ var i = State.settings.songSizeI; return i >= 0 && i < SONG_SIZES.length ? i : 3; }
+function songSizeI(){
+  // Se guarda el tamaño en px (songPx). songSizeI es la clave antigua: un índice de [18,20,22,24,28,32,36,40]
+  var st = State.settings, i = SONG_SIZES.indexOf(st.songPx);
+  if (i < 0 && st.songSizeI >= 0 && st.songSizeI < 8) i = st.songSizeI + 3;
+  return i >= 0 ? i : SONG_SIZES.indexOf(24);
+}
+function setSongSize(d){ State.settings.songPx = SONG_SIZES[Math.max(0, Math.min(SONG_SIZES.length - 1, songSizeI() + d))]; saveSettings(); renderTocar(); }
 function findSong(id){ return (State.songs || []).find(function(s){ return s.id === id; }) || null; }
 function saveSong(s, keepDate){ if (!findSong(s.id)) return Promise.resolve(); if (!saveSong.asked && !s.example) { saveSong.asked = true; askPersist(); } if (!keepDate || !s.updatedAt) s.updatedAt = new Date().toISOString(); var c = clone(s); return serial('can-' + s.id, function(){ return Store.put('canciones', c); }); }
 var songTimer = null, songPending = null;
@@ -3796,7 +3804,7 @@ function renderSong(v, s){
     el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Cejilla'), step('Cejilla', C ? 'Traste ' + C : 'Sin cejilla', function(){ set(function(){ s.capo = Math.max(0, C - 1); }); }, function(){ set(function(){ s.capo = Math.min(9, C + 1); }); }),
       sugTxt ? el('button', {class:'btn sm', type:'button', onclick:function(){ set(function(){ s.capo = sug; }); }}, 'Usar la sugerida') : null, sugTxt ? el('span', {class:'small muted'}, sugTxt) : null),
     C ? el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}), el('span', {class:'small'}, capoTxt), el('label', {class:'check small'}, chk(s.showSounding, function(x){ set(function(){ s.showSounding = x; }); }), 'Mostrar también el acorde que suena')) : null,
-    el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Letra'), step('Tamaño de la letra', SONG_SIZES[songSizeI()] + ' px', function(){ State.settings.songSizeI = Math.max(0, songSizeI() - 1); saveSettings(); renderTocar(); }, function(){ State.settings.songSizeI = Math.min(SONG_SIZES.length - 1, songSizeI() + 1); saveSettings(); renderTocar(); })),
+    el('div', {class:'sv-row'}, el('span', {class:'sv-lbl'}, 'Letra'), step('Tamaño de la letra', SONG_SIZES[songSizeI()] + ' px', function(){ setSongSize(-1); }, function(){ setSongSize(1); })),
     auRow,
     ytRow,
     metro,
