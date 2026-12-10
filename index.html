@@ -221,14 +221,27 @@ body.running .toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 .hint.ok{background:var(--ok-soft)}
 
 /* Afinador */
+.tn-strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tn-str{display:grid;place-items:center;padding:5px 4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:var(--font-mono);font-size:.75rem;color:var(--muted);line-height:1.15;transition:background-color .12s,border-color .12s,color .12s}
+.tn-str b{font-family:var(--font-display);font-size:.9375rem;color:var(--ink)}
+.tn-str.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.tn-str.on b{color:var(--accent)}
+.tn-str.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.tn-str.ok b{color:var(--ok)}
+.tn-read{display:flex;align-items:baseline;justify-content:center;gap:12px;transition:opacity .15s}
 .tn-note{font-family:var(--font-display);font-size:4rem;font-weight:780;line-height:1;text-align:center}
 .tn-note small{font-size:1.4rem;color:var(--muted);font-weight:600}
-.tn-bar{position:relative;height:36px;border-radius:8px;background:var(--surface-2);overflow:hidden}
-.tn-bar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);transform:translateX(-1px)}
-.tn-zone{position:absolute;top:0;bottom:0;left:47%;width:6%;background:var(--ok-soft)}
-.tn-needle{position:absolute;top:4px;bottom:4px;width:6px;border-radius:3px;background:var(--muted);left:50%;transform:translateX(-3px);transition:left .08s linear}
+.tn-dir{font-family:var(--font-display);font-size:1.1875rem;font-weight:700;min-width:6em;text-align:left;color:var(--muted)}
+.tn-dir.ok{color:var(--ok)}
+.tn-dir.flat,.tn-dir.sharp{color:var(--accent)}
+.tn-bar{position:relative;height:42px;border-radius:10px;background:var(--surface-2);overflow:hidden}
+.tn-bar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);transform:translateX(-1px);z-index:2}
+.tn-zone{position:absolute;top:0;bottom:0;left:45%;width:10%;background:var(--ok-soft)}
+.tn-tick{position:absolute;top:24%;bottom:24%;width:1px;background:var(--line-strong)}
+.tn-needle{position:absolute;top:4px;bottom:4px;width:6px;border-radius:3px;background:var(--accent);left:50%;transform:translateX(-3px);z-index:3;will-change:left}
 .tn-needle.ok{background:var(--ok)}
-.tn-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:.9375rem;color:var(--muted)}
+.tn-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:.9375rem;color:var(--muted);transition:opacity .15s}
+.tn-dim .tn-read,.tn-dim .tn-needle,.tn-dim .tn-meta{opacity:.42}
 
 /* Acordes */
 .chords{display:flex;flex-wrap:wrap;gap:12px}
@@ -515,7 +528,7 @@ code,kbd{font-family:var(--font-mono);font-size:.875em;background:var(--surface-
         <p>Se usan dentro de la sesión, y también sueltas en la pestaña <strong>Herramientas</strong>, sin sesión ni objetivo.</p>
         <dl>
           <dt>Afinador</dt>
-          <dd>Necesita el micrófono, así que funciona en la versión web y en la local, no en la página de Claude. Muestra la nota más cercana; en verde está afinada (±3 cents). Para afinar, toca una cuerda al aire. Para revisar un bend, toca primero la nota de destino pisada (2 trastes más arriba para 1 tono, 1 para medio tono) y después sube la cuerda hasta que se vea esa nota en verde.</dd>
+          <dd>Necesita el micrófono, así que funciona en la versión web y en la local, no en la página de Claude. Muestra la nota más cercana y la cuerda correspondiente; el centro tiene más detalle (±10 cents) y entra en verde en ±2 cents (sale al pasar de ±3). Para afinar, toca una cuerda al aire. Para revisar un bend, toca primero la nota de destino pisada (2 trastes más arriba para 1 tono, 1 para medio tono) y después sube la cuerda hasta que se vea esa nota en verde.</dd>
           <dt>Metrónomo</dt>
           <dd>Parte con un compás de cuenta, con otro sonido, para que entres a tiempo (se apaga en los ajustes del clic). Acento en el 1. Compás de 3/4, 4/4 o 6/8; en 6/8 suenan 6 clics por compás, con acento en el 1 y el 4, y el tempo cuenta corcheas. <em>Clic en 2 y 4</em> sirve para el shuffle y el blues. Con <em>2 compases en silencio cada 4</em>, el clic se calla 2 compases y tú sigues a tempo: entrena el tiempo interno. Para sacar el tempo de una canción, pulsa <em>Toca el pulso</em> 4 veces o más al ritmo del pulso (fuera de la sesión, donde el tempo lo lleva la escalera).</dd>
           <dt>Acordes</dt>
@@ -1450,17 +1463,33 @@ var Metro = {
 function chk(v, on){ var c = el('input', {type:'checkbox'}); c.checked = !!v; c.addEventListener('change', function(){ on(c.checked); }); return c; }
 
 /* ---------- Detección de altura (YIN) ---------- */
-var YBUF = null;
+var YBUF = null, YDEC = null;
 function detectPitch(buf, sr){
-  var N = buf.length, rms = 0, i;
-  for (i = 0; i < N; i++) rms += buf[i] * buf[i];
-  rms = Math.sqrt(rms / N); if (rms < 0.008) return null;
-  var W = N >> 1, tauMin = Math.max(2, Math.floor(sr / 1200)), tauMax = Math.min(W - 2, Math.floor(sr / 65));
+  var N = buf.length, mean = 0, i;
+  for (i = 0; i < N; i++) mean += buf[i];
+  mean /= N;
+  var rms = 0;
+  for (i = 0; i < N; i++) { var v = buf[i] - mean; rms += v * v; }
+  rms = Math.sqrt(rms / N); if (rms < 0.004) return null;
+  /* Decima x2 si sr >= 40 kHz: promedia pares (pasa-bajos ligero) y reduce ~4x el cálculo */
+  var src = buf, n = N, srEff = sr;
+  if (sr >= 40000 && N >= 2048) {
+    n = N >> 1;
+    if (!YDEC || YDEC.length !== n) YDEC = new Float32Array(n);
+    for (i = 0; i < n; i++) YDEC[i] = 0.5 * (buf[i * 2] + buf[i * 2 + 1]) - mean;
+    src = YDEC; srEff = sr * 0.5;
+  } else if (mean !== 0) {
+    if (!YDEC || YDEC.length !== N) YDEC = new Float32Array(N);
+    for (i = 0; i < N; i++) YDEC[i] = buf[i] - mean;
+    src = YDEC;
+  }
+  var W = n >> 1, tauMin = Math.max(2, Math.floor(srEff / 1200)), tauMax = Math.min(W - 2, Math.floor(srEff / 60));
+  if (tauMax <= tauMin + 2) return null;
   if (!YBUF || YBUF.length !== tauMax + 2) YBUF = new Float32Array(tauMax + 2);
   var d = YBUF, run = 0; d[0] = 1;
   for (var tau = 1; tau <= tauMax + 1; tau++) {
     var s = 0;
-    for (i = 0; i < W; i++) { var x = buf[i] - buf[i + tau]; s += x * x; }
+    for (i = 0; i < W; i++) { var x = src[i] - src[i + tau]; s += x * x; }
     run += s; d[tau] = run > 0 ? s * tau / run : 1;
   }
   var best = -1;
@@ -1468,15 +1497,45 @@ function detectPitch(buf, sr){
     if (d[t] < 0.15) { while (t + 1 <= tauMax && d[t + 1] < d[t]) t++; best = t; break; }
   }
   if (best < 0) return null;
-  var x0 = d[best - 1], x1 = d[best], x2 = d[best + 1], den = x0 + x2 - 2 * x1;
-  var shift = den !== 0 ? 0.5 * (x0 - x2) / den : 0;
-  var period = best + (Math.abs(shift) < 1 ? shift : 0);
-  return {freq: sr / period, clarity: 1 - x1, rms: rms};
+  /* Anti-octava: solo si el primer valle es débil (> 0.05), revisa si en 2*tau hay una fundamental mucho más clara */
+  if (d[best] > 0.05) {
+    var t2a = Math.round(best * 1.85), t2b = Math.min(tauMax, Math.round(best * 2.15));
+    if (t2a <= tauMax && t2a > best + 2) {
+      var b2 = -1, v2 = d[best];
+      for (var k = t2a; k <= t2b; k++) {
+        if (d[k] < v2 && d[k] <= d[k - 1] && d[k] <= d[k + 1]) { v2 = d[k]; b2 = k; }
+      }
+      if (b2 > 0 && v2 < d[best] * 0.5 && v2 < 0.05) best = b2;
+    }
+  }
+  var x1 = d[best], period = best, srOut = srEff;
+  if (srEff !== sr) {
+    /* Refina en la señal original de 48 kHz alrededor de 2*best (5 lags) para mantener precisión sub-cent en agudos */
+    var W0 = N >> 1, b0 = best * 2, lo = Math.max(2, b0 - 2), hi = Math.min(W0 - 2, b0 + 2);
+    var sArr = [], bestS = Infinity, bi = -1;
+    for (var tau0 = lo - 1; tau0 <= hi + 1; tau0++) {
+      var ss = 0;
+      for (i = 0; i < W0; i++) { var xx = buf[i] - buf[i + tau0]; ss += xx * xx; }
+      sArr.push(ss);
+      if (tau0 >= lo && tau0 <= hi && ss < bestS) { bestS = ss; bi = sArr.length - 1; }
+    }
+    if (bi > 0 && bi < sArr.length - 1) {
+      var y0 = sArr[bi - 1], y1 = sArr[bi], y2 = sArr[bi + 1], den0 = y0 + y2 - 2 * y1;
+      var sh0 = den0 !== 0 ? 0.5 * (y0 - y2) / den0 : 0;
+      period = (lo - 1 + bi) + (Math.abs(sh0) < 1 ? sh0 : 0);
+      srOut = sr;
+    }
+  } else {
+    var x0 = d[best - 1], x2 = d[best + 1], den = x0 + x2 - 2 * x1;
+    var shift = den !== 0 ? 0.5 * (x0 - x2) / den : 0;
+    period = best + (Math.abs(shift) < 1 ? shift : 0);
+  }
+  return {freq: srOut / period, clarity: 1 - x1, rms: rms};
 }
 function hzMidi(f){ return 69 + 12 * Math.log(f / 440) / Math.LN2; }
 
 var Mic = {
-  on:false, stream:null, analyser:null, buf:null, t:null, listeners:[], err:null,
+  on:false, stream:null, src:null, hp:null, lp:null, analyser:null, buf:null, t:null, raf:0, listeners:[], err:null,
   start: function(){
     var self = this;
     if (!MIC_OK) { this.err = 'Este navegador no permite el micrófono en esta dirección. Usa la versión web (' + WEB_URL + ') o abrir-local.cmd.'; Tools.refreshMic(); return Promise.reject(new Error('no-mic')); }
@@ -1484,24 +1543,56 @@ var Mic = {
     var ctx = AX.get();
     return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}).then(function(stream){
       self.stream = stream; var src = ctx.createMediaStreamSource(stream);
-      self.analyser = ctx.createAnalyser(); self.analyser.fftSize = 4096; src.connect(self.analyser);
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 60; hp.Q.value = 0.7;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.7;
+      self.analyser = ctx.createAnalyser(); self.analyser.fftSize = 4096;
+      src.connect(hp); hp.connect(lp); lp.connect(self.analyser);
+      self.src = src; self.hp = hp; self.lp = lp;
       self.buf = new Float32Array(self.analyser.fftSize); self.on = true; self.err = null; self.loop(); Tools.refreshMic();
     }).catch(function(e){ self.err = 'El navegador no dio acceso al micrófono (' + (e && e.name || 'error') + '). Revisa el permiso del sitio o ábrelo con abrir-local.cmd.'; Tools.refreshMic(); throw e; });
   },
-  stop: function(){ this.on = false; clearTimeout(this.t); if (this.stream) this.stream.getTracks().forEach(function(t){ t.stop(); }); this.stream = null; Tools.refreshMic(); },
+  stop: function(){
+    this.on = false;
+    if (this.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.raf);
+    this.raf = 0; clearTimeout(this.t); this.t = null;
+    try { if (this.src) this.src.disconnect(); if (this.hp) this.hp.disconnect(); if (this.lp) this.lp.disconnect(); } catch(e){}
+    this.src = null; this.hp = null; this.lp = null; this.analyser = null;
+    if (this.stream) this.stream.getTracks().forEach(function(t){ t.stop(); }); this.stream = null;
+    if (Tuner.view) Tuner.reset();
+    Tools.refreshMic();
+  },
   loop: function(){
-    var self = this; if (!this.on) return;
+    var self = this; if (!this.on || !this.analyser) return;
     this.analyser.getFloatTimeDomainData(this.buf);
     var r = detectPitch(this.buf, AX.ctx.sampleRate);
     this.listeners.forEach(function(fn){ try { fn(r); } catch(e){ console.error(e); } });
-    this.t = setTimeout(function(){ self.loop(); }, 45);
+    if (typeof requestAnimationFrame === 'function') this.raf = requestAnimationFrame(function(){ self.loop(); });
+    else this.t = setTimeout(function(){ self.loop(); }, 16);
   },
   listen: function(fn){ this.listeners.push(fn); }
 };
 
 /* ---------- Afinador ---------- */
 var Tuner = {
-  node:null, hist:[], view:null,
+  node:null, view:null,
+  filt: {x:null, dx:0, t:0, ok:false, lastAt:0, prevRms:0, skipUntil:0},
+  mapCents: function(c){
+    var a = Math.min(50, Math.abs(c)), s = c < 0 ? -1 : 1;
+    return 50 + s * (a <= 10 ? a * 2.5 : 25 + (a - 10) * 0.625);
+  },
+  reset: function(){
+    this.filt = {x:null, dx:0, t:0, ok:false, lastAt:0, prevRms:0, skipUntil:0};
+    var v = this.view; if (!v) return;
+    this.node.classList.remove('tn-dim');
+    v.noteName.textContent = '—'; v.oct.textContent = '';
+    v.dir.textContent = ''; v.dir.className = 'tn-dir';
+    v.needle.style.left = '50%'; v.needle.classList.remove('ok');
+    v.hz.textContent = '— Hz'; v.cents.textContent = '— cents'; v.str.textContent = '';
+    [6,5,4,3,2,1].forEach(function(s){
+      v.strNames[s].textContent = noteName(OPEN_MIDI[s] % 12);
+      v.strBtns[s].className = 'tn-str';
+    });
+  },
   build: function(){
     var self = this; this.node = el('div', {class:'tool', 'data-tool':'afinador'});
     if (!MIC_OK) {
@@ -1511,29 +1602,75 @@ var Tuner = {
         el('p', {class:'small muted'}, 'En el computador también sirve prototipo\\abrir-local.cmd.'));
       return this.node;
     }
-    var noteEl = el('div', {class:'tn-note', 'aria-live':'polite'}, '—');
+    var strBtns = {}, strNames = {}, strRow = el('div', {class:'tn-strings'});
+    [6,5,4,3,2,1].forEach(function(s){
+      var nm = el('b', null, noteName(OPEN_MIDI[s] % 12));
+      var cell = el('div', {class:'tn-str'}, el('span', null, s + 'ª'), nm);
+      strBtns[s] = cell; strNames[s] = nm; strRow.append(cell);
+    });
+    var noteNameEl = document.createTextNode('—'), octEl = el('small', null, '');
+    var noteEl = el('div', {class:'tn-note', 'aria-live':'polite'}, noteNameEl, octEl);
+    var dirEl = el('div', {class:'tn-dir'}, '');
     var needle = el('div', {class:'tn-needle'});
-    var meta = el('div', {class:'tn-meta'}, el('span', null, '— Hz'), el('span', null, '— cents'), el('span', null, ''));
-    this.view = {note:noteEl, needle:needle, meta:meta};
-    this.node.append(el('div', {class:'tool-h'}, el('h3', null, 'Afinador'), Tools.micButton()), noteEl,
-      el('div', {class:'tn-bar'}, el('div', {class:'tn-zone'}), needle), meta,
-      el('p', {class:'small muted'}, 'Muestra la nota más cercana; verde es ±3 cents. Para afinar, toca una cuerda al aire (afinación estándar). Para un bend, toca primero la nota de destino pisada (2 trastes más arriba para 1 tono, 1 para medio tono), y después sube la cuerda hasta que se vea esa nota en verde.'));
+    var hzEl = el('span', null, '— Hz'), centsEl = el('span', null, '— cents'), strEl = el('span', null, '');
+    var meta = el('div', {class:'tn-meta'}, hzEl, centsEl, strEl);
+    this.view = {noteName:noteNameEl, oct:octEl, dir:dirEl, needle:needle, hz:hzEl, cents:centsEl, str:strEl, strBtns:strBtns, strNames:strNames};
+    this.node.append(el('div', {class:'tool-h'}, el('h3', null, 'Afinador'), Tools.micButton()), strRow,
+      el('div', {class:'tn-read'}, noteEl, dirEl),
+      el('div', {class:'tn-bar'}, el('div', {class:'tn-zone'}), el('div', {class:'tn-tick', style:'left:25%'}), el('div', {class:'tn-tick', style:'left:75%'}), needle), meta,
+      el('p', {class:'small muted'}, 'Centro con más detalle (±10 cents); verde en ±2 cents (sale en ±3). Para un bend, toca primero la nota de destino pisada y luego sube la cuerda hasta verla en verde.'));
     Mic.listen(function(r){ self.onPitch(r); });
     return this.node;
   },
   onPitch: function(r){
     if (!this.view || !this.node.isConnected) return;
-    if (!r || r.clarity < 0.85 || r.freq < 60 || r.freq > 1400) return;
-    var h = this.hist; if (h.length && Math.abs(hzMidi(r.freq) - hzMidi(median(h))) > 1) h.length = 0;
-    h.push(r.freq); if (h.length > 5) h.shift();
-    var f = median(h), m = hzMidi(f), near = Math.round(m), cents = (m - near) * 100;
-    /* Muestra la nota más cercana (también sirve para ver si un bend llega). Si es la de una cuerda al aire, la nombra. */
-    var label = '';
-    [6,5,4,3,2,1].forEach(function(s){ if (OPEN_MIDI[s] === near) label = 'Cuerda ' + s + ' · ' + noteName(near % 12); });
-    var v = this.view; v.note.textContent = noteName(near % 12); v.note.append(el('small', null, String(Math.floor(near / 12) - 1)));
-    var c = Math.max(-50, Math.min(50, cents)); v.needle.style.left = (50 + c) + '%';
-    v.needle.classList.toggle('ok', Math.abs(cents) <= 3);
-    v.meta.textContent = ''; v.meta.append(el('span', null, f.toFixed(1) + ' Hz'), el('span', null, (cents > 0 ? '+' : '') + cents.toFixed(0) + ' cents'), el('span', null, label));
+    var now = performance.now(), f = this.filt;
+    var rms = r ? r.rms : 0;
+    if (rms > 0.025 && f.prevRms > 0 && rms > f.prevRms * 2.6) f.skipUntil = now + 40;
+    f.prevRms = rms;
+    if (!r || r.clarity < 0.85 || r.freq < 60 || r.freq > 1400 || now < f.skipUntil) {
+      if (f.lastAt && now - f.lastAt > 180) this.node.classList.add('tn-dim');
+      if (f.lastAt && now - f.lastAt > 1400) this.reset();
+      return;
+    }
+    this.node.classList.remove('tn-dim');
+    var mc = hzMidi(r.freq) * 100;
+    if (f.x === null || (now - f.lastAt) > 250 || Math.abs(mc - f.x) > 150) {
+      f.x = mc; f.dx = 0; f.t = now;
+    } else {
+      var dt = Math.max(0.005, Math.min(0.1, (now - f.t) / 1000)); f.t = now;
+      var dx = (mc - f.x) / dt;
+      var ad = 1 / (1 + 1 / (2 * Math.PI * 1.0 * dt));
+      f.dx = ad * dx + (1 - ad) * f.dx;
+      var cutoff = 1.4 + 0.08 * Math.abs(f.dx);
+      var ax = 1 / (1 + 1 / (2 * Math.PI * cutoff * dt));
+      f.x = ax * mc + (1 - ax) * f.x;
+    }
+    f.lastAt = now;
+    var smoothM = f.x / 100, near = Math.round(smoothM), cents = (smoothM - near) * 100;
+    if (f.ok) { if (Math.abs(cents) > 3.0) f.ok = false; }
+    else { if (Math.abs(cents) <= 2.0) f.ok = true; }
+    var bestS = 0, bestD = 99, label = '';
+    [6,5,4,3,2,1].forEach(function(s){
+      var d = Math.abs(smoothM - OPEN_MIDI[s]);
+      if (d <= 1.5 && d < bestD) { bestD = d; bestS = s; }
+      if (OPEN_MIDI[s] === near) label = 'Cuerda ' + s + ' · ' + noteName(near % 12);
+    });
+    var v = this.view;
+    v.noteName.textContent = noteName(near % 12);
+    v.oct.textContent = String(Math.floor(near / 12) - 1);
+    v.dir.textContent = f.ok ? '✓ Afinado' : (cents < 0 ? '↑ Sube' : '↓ Baja');
+    v.dir.className = 'tn-dir ' + (f.ok ? 'ok' : (cents < 0 ? 'flat' : 'sharp'));
+    v.needle.style.left = this.mapCents(cents).toFixed(2) + '%';
+    v.needle.classList.toggle('ok', f.ok);
+    v.hz.textContent = (440 * Math.pow(2, (smoothM - 69) / 12)).toFixed(1) + ' Hz';
+    var cStr = Math.abs(cents) < 10 ? cents.toFixed(1) : cents.toFixed(0);
+    v.cents.textContent = (cents > 0 ? '+' : '') + cStr + ' cents';
+    v.str.textContent = label;
+    [6,5,4,3,2,1].forEach(function(s){
+      v.strNames[s].textContent = noteName(OPEN_MIDI[s] % 12);
+      v.strBtns[s].className = 'tn-str' + (s === bestS ? (f.ok && OPEN_MIDI[s] === near ? ' ok' : ' on') : '');
+    });
   }
 };
 
