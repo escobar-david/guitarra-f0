@@ -1,0 +1,17 @@
+{
+  "name": "Guitarra · Tocar y practicar",
+  "short_name": "Guitarra",
+  "description": "Tus canciones con cada acorde sobre su sílaba, en el tono y con la cejilla que quieras.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#15130F",
+  "theme_color": "#15130F",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
