@@ -1,8 +1,8 @@
 // Corre los dos afinadores sobre el mismo audio, fuera del hilo de la pantalla.
 // - Actual: el de la F0 tal cual (sus filtros, un cuadro cada 1/60 s con las últimas 3072 muestras, mediana y One-Euro).
 // - Nuevo: el motor de la S6 (motor/afinador.ts).
-import { Afinador } from './motor/afinador.js?v=mxic4vyu';
-import { crearActual } from './actual.js?v=mxic4vyu';
+import { Afinador } from './motor/afinador.js?v=mxieh64y';
+import { crearActual } from './actual.js?v=mxieh64y';
 
 const RELOJ = { ahora: 0 };
 const { detectPitch, Tuner } = crearActual(RELOJ);
