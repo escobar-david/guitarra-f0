@@ -1509,7 +1509,7 @@ function detectPitch(buf, sr){
   for (i = 0; i < fftN; i++) { re[i] = re[i] * re[i] + im[i] * im[i]; im[i] = 0; }
   fftRun(re, im, true, tbl);
 
-  var tauMin = Math.max(4, Math.floor(sr / 1200)), tauMax = Math.min(N - 20, Math.floor(sr / 60));
+  var tauMin = Math.max(4, Math.floor(sr / 1400)), tauMax = Math.min(N - 20, Math.floor(sr / 60));
   if (tauMax <= tauMin + 2) return null;
   if (!YBUF || YBUF.length < tauMax + 3) YBUF = new Float32Array(tauMax + 3);
   var nsdf = YBUF, totalE = pref[N], tau;
@@ -1518,14 +1518,15 @@ function detectPitch(buf, sr){
     nsdf[tau] = m > 0 ? (2 * re[tau]) / m : 0;
   }
 
-  var peaks = [], pos = tauMin;
+  /* El lóbulo de retardo 0 se salta desde el principio: saltarlo desde tauMin perdía el período de las notas sobre ~900 Hz (leía la octava de abajo) */
+  var peaks = [], pos = 1;
   while (pos < tauMax && nsdf[pos] > 0) pos++;
   while (pos < tauMax) {
     while (pos < tauMax && nsdf[pos] <= 0) pos++;
     if (pos >= tauMax) break;
     var maxIdx = pos;
     while (pos < tauMax && nsdf[pos] > 0) { if (nsdf[pos] > nsdf[maxIdx]) maxIdx = pos; pos++; }
-    peaks.push(maxIdx);
+    if (maxIdx >= tauMin) peaks.push(maxIdx);
   }
   if (!peaks.length) return null;
   var globalMax = -1;
