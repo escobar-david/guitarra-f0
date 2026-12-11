@@ -2,6 +2,9 @@
 // Es el mismo algoritmo de detectPitch en la F0, sin la puerta de ruido fija (la puerta ahora es adaptativa y vive afuera).
 
                                                            
+/** Una nota posible en este cuadro: v es la periodicidad (NSDF) y s el puntaje combinado con la suma de armónicos (0..1). */
+                                                                              // h: suma de armónicos, relativa a la mayor del cuadro
+                                                                                
 
 class FFT {
            cos              ;          sin              ;          rev             ;
@@ -39,6 +42,14 @@ export class DetectorGrueso {
   }
 
   detectar(buf              )                {
+    const c = this.candidatos(buf, 0.72); // como en la F0
+    if (!c) return null;
+    const g = c.lista[c.mejor];
+    return { freq: g.freq, claridad: g.v };
+  }
+
+  /** Todas las notas posibles del cuadro (picos de la NSDF de al menos la mitad del más alto), con la que elegiría el detector solo. */
+  candidatos(buf              , piso = 0.5)                    {
     const { sr, N, re, im, mag, pref, nsdf } = this, n = this.fft.n;
     let mean = 0; for (let i = 0; i < N; i++) mean += buf[i]; mean /= N;
     re.fill(0); im.fill(0); pref[0] = 0;
@@ -71,7 +82,7 @@ export class DetectorGrueso {
     const binW = sr / n, w = [1.0, 0.85, 0.75, 0.55, 0.40];
     const cands                                        = []; let maxH = 1e-12;
     for (const p of picos) {
-      if (nsdf[p] < 0.72 * gmax) continue;
+      if (nsdf[p] < piso * gmax) continue;
       const f0 = sr / p; let hs = 0, tw = 0;
       for (let h = 1; h <= 5; h++) {
         const fh = f0 * h; if (fh > 3400) break;
@@ -81,10 +92,15 @@ export class DetectorGrueso {
       const hv = tw > 0 ? hs / tw : 0; if (hv > maxH) maxH = hv;
       cands.push({ p, v: nsdf[p], h: hv });
     }
-    let gana = cands[0], mejor = -1;
-    for (const c of cands) { const sc = 0.68 * c.v + 0.32 * (c.h / maxH); if (c.v >= 0.80 * gmax && sc > mejor) { mejor = sc; gana = c; } }
-    const b = gana.p, x0 = nsdf[b - 1], x1 = nsdf[b], x2 = nsdf[b + 1], den = x0 + x2 - 2 * x1;
-    const sh = den !== 0 ? 0.5 * (x0 - x2) / den : 0;
-    return { freq: sr / (b + (Math.abs(sh) < 1 ? sh : 0)), claridad: x1 };
+    const lista              = []; let mejor = 0, mejorS = -1;
+    for (const c of cands) {
+      const b = c.p, x0 = nsdf[b - 1], x1 = nsdf[b], x2 = nsdf[b + 1], den = x0 + x2 - 2 * x1;
+      const sh = den !== 0 ? 0.5 * (x0 - x2) / den : 0;
+      const sc = 0.68 * c.v + 0.32 * (c.h / maxH);
+      // el detector solo elige entre los picos casi tan periódicos como el mejor (80 %)
+      if (c.v >= 0.80 * gmax && sc > mejorS) { mejorS = sc; mejor = lista.length; }
+      lista.push({ freq: sr / (b + (Math.abs(sh) < 1 ? sh : 0)), v: x1, s: sc, h: c.h / maxH });
+    }
+    return { gmax, lista, mejor };
   }
 }
