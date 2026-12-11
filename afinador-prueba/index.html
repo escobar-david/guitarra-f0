@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<title>Prueba del afinador: actual y nuevo</title>
+<style>
+  :root { color-scheme: dark; --fondo:#14161a; --panel:#1e2127; --linea:#3a3f48; --texto:#eceff3; --suave:#9aa3ad; --ok:#3ecf7a; --nuevo:#5fb4ff; --viejo:#f0b44c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px calc(96px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 1.15rem; margin: 4px 0 10px; }
+  .panel { background: var(--panel); border-radius: 14px; padding: 12px 14px 16px; margin-bottom: 12px; border-top: 4px solid var(--c); }
+  .cab { display: flex; justify-content: space-between; align-items: baseline; color: var(--suave); font-size: .95rem; }
+  .cab b { color: var(--c); font-weight: 600; }
+  .lectura { display: flex; align-items: baseline; justify-content: center; gap: 14px; margin: 4px 0 6px; min-height: 5.2rem; }
+  .nota { font-size: 4.6rem; font-weight: 700; line-height: 1; }
+  .nota sub { font-size: 1.6rem; font-weight: 500; color: var(--suave); }
+  .cents { font-size: 2rem; font-variant-numeric: tabular-nums; min-width: 5.5ch; text-align: right; }
+  .panel.ok .cents, .panel.ok .nota { color: var(--ok); }
+  .escala { position: relative; height: 44px; border-radius: 8px; background: #16181d; overflow: hidden; }
+  .escala .centro { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--linea); }
+  .escala .zona { position: absolute; left: calc(50% - 2%); width: 4%; top: 0; bottom: 0; background: rgba(62,207,122,.18); }
+  .escala .marca { position: absolute; top: 30px; font-size: .7rem; color: var(--suave); transform: translateX(-50%); }
+  .aguja { position: absolute; left: 50%; top: 4px; width: 6px; height: 26px; margin-left: -3px; border-radius: 3px; background: var(--c); transition: transform 60ms linear; }
+  .panel.vacio .aguja { opacity: 0; }
+  .hz { text-align: center; color: var(--suave); font-size: .9rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .estado { color: var(--suave); font-size: .9rem; margin: 2px 0 12px; }
+  .nivel { height: 6px; border-radius: 3px; background: #16181d; overflow: hidden; margin: 6px 0 2px; }
+  .nivel i { display: block; height: 100%; width: 0; background: var(--suave); }
+  details { background: var(--panel); border-radius: 14px; padding: 10px 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details li { margin: 6px 0; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fondo) 30%); }
+  .barra button { display: block; width: 100%; max-width: 640px; margin: 0 auto; min-height: 58px; border: 0; border-radius: 14px; font: 600 1.15rem system-ui, sans-serif; background: var(--nuevo); color: #081320; }
+  .barra button.parar { background: #3a3f48; color: var(--texto); }
+  .error { color: #ff8a80; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prueba del afinador: actual y nuevo</h1>
+  <p class="estado" id="estado">Toca «Empezar» y permite el micrófono. Las dos agujas escuchan el mismo sonido.</p>
+
+  <section class="panel vacio" id="p-nuevo" style="--c: var(--nuevo)">
+    <div class="cab"><b>Nuevo</b><span>motor en prueba</span></div>
+    <div class="lectura"><div class="nota">–</div><div class="cents"></div></div>
+    <div class="escala"><div class="zona"></div><div class="centro"></div><div class="aguja"></div>
+      <span class="marca" style="left:10%">−40</span><span class="marca" style="left:30%">−20</span><span class="marca" style="left:70%">+20</span><span class="marca" style="left:90%">+40</span></div>
+    <div class="hz"></div>
+  </section>
+
+  <section class="panel vacio" id="p-viejo" style="--c: var(--viejo)">
+    <div class="cab"><b>Actual</b><span>el que tiene la app hoy</span></div>
+    <div class="lectura"><div class="nota">–</div><div class="cents"></div></div>
+    <div class="escala"><div class="zona"></div><div class="centro"></div><div class="aguja"></div>
+      <span class="marca" style="left:10%">−40</span><span class="marca" style="left:30%">−20</span><span class="marca" style="left:70%">+20</span><span class="marca" style="left:90%">+40</span></div>
+    <div class="hz"></div>
+  </section>
+
+  <div class="nivel"><i id="nivel"></i></div>
+  <p class="estado" id="detalle">Señal del micrófono</p>
+
+  <details open>
+    <summary>Cómo probar</summary>
+    <ol>
+      <li>Pon el teléfono a unos 30 cm de la guitarra y toca «Empezar». La pantalla queda encendida mientras pruebas.</li>
+      <li>Pulsa una cuerda y déjala sonar. Mira las dos agujas: cuál se queda más quieta y cuál se equivoca de octava (por ejemplo, E3 cuando es E4).</li>
+      <li>Pon el afinador de pedal al lado. Cuando el pedal marque afinado, mira cuántos cents marca cada aguja.</li>
+      <li>Prueba con el teléfono a 1 m, con ruido en la sala (tele, conversación) y con notas agudas (traste 12 para arriba en la 1ª cuerda) o un bend.</li>
+      <li>Cuéntame lo que viste. Ojo: el nuevo todavía marca cerca de 1 cent alto en cuerdas reales; eso se arregla en la próxima etapa.</li>
+    </ol>
+    <p class="estado">El verde marca ±2 cents. Las notas van en letras (E = Mi, A = La, D = Re, G = Sol, B = Si) con su octava: la 6ª cuerda al aire es E2 y la 1ª es E4.</p>
+  </details>
+</main>
+<div class="barra"><button id="boton">Empezar</button></div>
+<script type="module" src="app.js?v=mxic4vyu"></script>
+</body>
+</html>
