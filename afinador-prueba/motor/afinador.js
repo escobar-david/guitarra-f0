@@ -2,8 +2,11 @@
 // y cada SALTO muestras entrega una lectura.
 // E2: filtros propios, puerta de ruido adaptativa, detector de ataque y seguimiento de la nota.
 
-import { Biquad, Cadena } from './filtros.js?v=mxic4vyu';
-import { DetectorGrueso } from './grueso.js?v=mxic4vyu';
+import { Biquad, Cadena } from './filtros.js?v=mxieh64y';
+import { DetectorGrueso,                } from './grueso.js?v=mxieh64y';
+
+/** Un estado del camino: una nota candidata del último cuadro y lo que cuesta el mejor camino que termina en ella. */
+                                                         
 
                           
                                                                
@@ -19,9 +22,16 @@ import { DetectorGrueso } from './grueso.js?v=mxic4vyu';
                                                                    
                                                             
                                                                       
+                                                                                                                                    
+                                                                                                                                 
+                                                                                                                             
+                                                                                                                
+                                                                                                    
+                                                                                                                           
+                                                                                                                                                  
  
 
-const POR_DEFECTO           = { salto: 512, ventana: 3072, sobrePiso: 10, cierre: 5, ranuras: [50, 60] };
+const POR_DEFECTO           = { salto: 512, ventana: 3072, sobrePiso: 10, cierre: 5, ranuras: [50, 60], camino: true, costoEmision: 8, costoSalto: 12, pesoArmonicos: 0.15, pisoCandidatas: 0.5, saltoAtaque: 0.3, bonoOctava: 0 };
 const midiDe = (f        ) => 69 + 12 * Math.log2(f / 440);
 const db = (x        ) => Math.pow(10, x / 20);
 
@@ -37,6 +47,8 @@ export class Afinador {
   // nota que se sigue y filtro de la aguja
   nota                = null; aceptadaEn = -1; hist           = []; cand           = [];
   x                = null; dx = 0; tx = 0; mostrado                = null;
+  // E3: caminos vivos (uno por candidata del último cuadro con nota) y cuándo fue ese cuadro
+  estados           = []; estadosEn = -1; ultimoPuntaje                                    = null;
 
   constructor(sr        , op                    = {}) {
     this.sr = sr; this.op = { ...POR_DEFECTO, ...op };
@@ -91,7 +103,17 @@ export class Afinador {
     if (ataque) { this.ultimoAtaque = ahora; this.reiniciarAguja(); }
 
     let crudo                = null;
-    if (this.abierta) {
+    if (this.abierta && op.camino) {
+      const c = this.grueso.candidatos(this.ventana, op.pisoCandidatas);
+      if (!c || c.gmax < 0.5) aprender(0.6); // puerta abierta pero sin nota: es ruido, el piso sube
+      const lista = c ? c.lista.filter((k) => k.freq >= 60 && k.freq <= 1400) : [];
+      if (c && lista.length) {
+        const e = this.avanzarCamino(lista, ataque, ahora);
+        // la periodicidad del cuadro (la mejor candidata) dice si hay nota; el camino dice cuál
+        const misma = this.nota !== null && Math.abs(e.m - this.nota) <= 1.5;
+        if (c.gmax >= (misma ? 0.6 : 0.74)) { crudo = e.m; this.aceptar(e.m, ahora); }
+      }
+    } else if (this.abierta) {
       const g = this.grueso.detectar(this.ventana);
       if (!g || g.claridad < 0.5) aprender(0.6); // puerta abierta pero sin nota: es ruido, el piso sube
       if (g && g.freq >= 60 && g.freq <= 1400) {
@@ -103,6 +125,41 @@ export class Afinador {
     }
     const visible = this.aceptadaEn >= 0 && ahora - this.aceptadaEn <= 240;
     return { t, midi: visible ? this.mostrado : null, crudo, ataque, puerta: this.abierta };
+  }
+
+  /**
+   * E3: seguimiento como pYIN, pero en vivo (sin mirar el futuro). Cada candidata del cuadro hereda el camino
+   * más barato de las del cuadro anterior: moverse poco es casi gratis, saltar una octava sin pulsar la cuerda es caro,
+   * y elegir una candidata más débil que la mejor del cuadro cuesta según la diferencia. Se muestra la candidata
+   * con el camino más barato. Así, una octava que gana un solo cuadro no alcanza a dar vuelta la nota.
+   */
+          avanzarCamino(lista             , ataque         , ahora        )         {
+    const { costoEmision, pesoArmonicos: a } = this.op;
+    let vmax = 1e-9, fmin = Infinity; for (const k of lista) { if (k.v > vmax) vmax = k.v; if (k.freq < fmin) fmin = k.freq; }
+    const b = this.op.bonoOctava;
+    // con bono, la periodicidad cuenta relativa al mejor pico del cuadro; sin bono, como en la E2 (puntaje del detector)
+    const puntaje = b > 0 ? (k           ) => (1 - a) * (k.v / vmax) + a * k.h + b * Math.log2(k.freq / fmin) : (k           ) => (1 - a) * k.v + a * k.h;
+    this.ultimoPuntaje = puntaje;
+    let smax = -1; for (const k of lista) if (puntaje(k) > smax) smax = puntaje(k);
+    const nuevo = !this.estados.length || ahora - this.estadosEn > 300 || (ataque && this.op.saltoAtaque === 0);
+    const costoSalto = this.op.costoSalto * (ataque ? this.op.saltoAtaque : 1);
+    const sig           = [];
+    for (const k of lista) {
+      const m = midiDe(k.freq);
+      let previo = 0;
+      if (!nuevo) {
+        previo = Infinity;
+        for (const p of this.estados) {
+          const d = Math.abs(m - p.m), salto = d <= 1 ? 0.4 * d : costoSalto + 0.1 * d * (ataque ? this.op.saltoAtaque : 1);
+          if (p.costo + salto < previo) previo = p.costo + salto;
+        }
+      }
+      sig.push({ m, v: k.v, costo: previo + costoEmision * (smax - puntaje(k)) });
+    }
+    let mejor = sig[0]; for (const e of sig) if (e.costo < mejor.costo) mejor = e;
+    for (const e of sig) e.costo -= mejor.costo; // solo importan las diferencias
+    this.estados = sig; this.estadosEn = ahora;
+    return mejor;
   }
 
           reiniciarAguja()       { this.hist = []; this.cand = []; this.x = null; }
