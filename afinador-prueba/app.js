@@ -1,5 +1,5 @@
 // Página de prueba: micrófono → AudioWorklet → Worker (los dos afinadores) → dos agujas.
-const V = 'mxic4vyu';
+const V = 'mxieh64y';
 const NOMBRES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const $ = (s) => document.querySelector(s);
 const boton = $('#boton'), estado = $('#estado'), detalle = $('#detalle'), nivel = $('#nivel');
