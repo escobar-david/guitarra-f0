@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separar la guitarra (prueba S8)</title>
+<script src="coi-serviceworker.js?v=mxtjkher"></script>
+<style>
+  :root { color-scheme: light dark; --acento: #3CC8B4; --fondo: #faf7f0; --texto: #1d1d1b; --suave: #ece6d8; --apagado: #6b675e; }
+  @media (prefers-color-scheme: dark) { :root { --fondo: #121417; --texto: #ecebe7; --suave: #22262b; --apagado: #9a978f; } }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.45 system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 18px 16px 60px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: 22px; margin: 0; }
+  p { margin: 0; }
+  .chico { font-size: 14px; color: var(--apagado); }
+  .caja { background: var(--suave); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px; }
+  input[type=text] { min-height: 46px; border-radius: 12px; border: 1px solid var(--apagado); background: var(--fondo); color: var(--texto); padding: 0 12px; font-size: 17px; }
+  input[type=file] { font-size: 16px; }
+  .fila { display: flex; gap: 10px; }
+  .fila > * { flex: 1; }
+  .opciones { display: flex; gap: 8px; }
+  .opciones label { flex: 1; flex-direction: row; align-items: center; gap: 8px; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--apagado); font-weight: 600; }
+  button { min-height: 52px; border-radius: 14px; border: 0; background: var(--acento); color: #08221e; font-size: 18px; font-weight: 700; cursor: pointer; }
+  button.borde { background: transparent; color: var(--texto); border: 1px solid var(--apagado); min-height: 44px; font-size: 16px; }
+  button:disabled { opacity: .5; cursor: default; }
+  progress { width: 100%; height: 14px; }
+  audio { width: 100%; }
+  .aviso { border-left: 4px solid #d98b2b; padding-left: 10px; }
+  pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; margin: 0; }
+  a { color: var(--acento); font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Separar la guitarra</h1>
+  <p class="chico">Prueba técnica S8. Separa «solo la guitarra» y «sin la guitarra» de una canción, todo en este aparato: la música no sale de aquí. La primera vez baja el modelo (285 MB); después queda guardado.</p>
+
+  <div class="caja" id="aparato"><p class="chico">Revisando el aparato…</p></div>
+  <p class="aviso" id="cortada" hidden></p>
+
+  <div class="caja">
+    <label>Canción
+      <input type="file" id="archivo" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac">
+    </label>
+    <div class="fila">
+      <label>Desde (m:ss)<input type="text" id="desde" value="0:00" inputmode="numeric" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></label>
+      <label>Hasta (m:ss)<input type="text" id="hasta" placeholder="el final" inputmode="numeric" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></label>
+    </div>
+    <p class="chico">Empieza con el solo o 1 minuto. Si anda, prueba 3 minutos, y después la canción entera (deja «Hasta» vacío). Con la pantalla encendida y el teléfono enchufado.</p>
+    <div class="opciones" role="radiogroup" aria-label="Con qué separa">
+      <label><input type="radio" name="motor" value="wasm" checked> Procesador</label>
+      <label><input type="radio" name="motor" value="webgpu"> Tarjeta gráfica (a prueba)</label>
+    </div>
+    <p class="chico" id="avisoGpu" hidden>Con la tarjeta gráfica, en un PC la separación se quedó pegada y trabó todo el equipo. En el teléfono, si se pega, cierra la pestaña.</p>
+    <button id="separar" disabled>Separar</button>
+  </div>
+
+  <div class="caja" id="avance" hidden>
+    <p id="estado">Preparando…</p>
+    <progress id="barra" max="1" value="0"></progress>
+    <p class="chico" id="detalle"></p>
+  </div>
+
+  <div class="caja" id="resultado" hidden>
+    <p><b>Solo la guitarra</b></p>
+    <audio id="aGuitarra" controls preload="none"></audio>
+    <a id="dGuitarra" download="solo-guitarra.wav">Bajar «solo la guitarra»</a>
+    <p><b>Sin la guitarra</b></p>
+    <audio id="aResto" controls preload="none"></audio>
+    <a id="dResto" download="sin-guitarra.wav">Bajar «sin la guitarra»</a>
+  </div>
+
+  <div class="caja" id="medidas" hidden>
+    <p><b>Lo medido</b> <span class="chico">(cópialo y pégalo en la conversación)</span></p>
+    <pre id="texto"></pre>
+    <button class="borde" id="copiar">Copiar lo medido</button>
+  </div>
+</main>
+<script type="module" src="separar.js?v=mxtjkher"></script>
+</body>
+</html>
