@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba: cada parte con su mezcla</title>
+<style>
+  :root { color-scheme: dark; --fondo: #121417; --sup: #1c2024; --sup2: #252a30; --texto: #eef0f2; --texto2: #a9b0b8; --acento: #3cc8b4; --acento-suave: #1f3d3a; --borde: #333a42; --p1: #3cc8b4; --p2: #e0a050; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.45 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 16px 120px; }
+  h1 { font-size: 22px; margin: 4px 0 6px; }
+  h2 { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--texto2); margin: 26px 0 8px; }
+  p { margin: 6px 0; color: var(--texto2); }
+  .caja { background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; }
+  label { display: block; margin: 10px 0 4px; font-weight: 600; }
+  input[type=file] { width: 100%; color: var(--texto2); font-size: 15px; }
+  input[type=number] { width: 84px; font-size: 17px; padding: 8px; border-radius: 10px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); }
+  select { font-size: 16px; padding: 9px; border-radius: 10px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); max-width: 100%; }
+  button { font: inherit; border-radius: 12px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); min-height: 48px; padding: 0 16px; cursor: pointer; }
+  button.principal { background: var(--acento); color: #0b1a18; border-color: var(--acento); font-weight: 700; }
+  button[aria-pressed=true] { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); font-weight: 700; }
+  button:disabled { opacity: .45; cursor: default; }
+  .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chico { font-size: 14px; }
+  .parte { border-left: 5px solid var(--p1); padding: 8px 0 8px 12px; margin: 10px 0; }
+  .parte.p2 { border-color: var(--p2); }
+  .parte .fila { margin-top: 6px; }
+  #estado { min-height: 1.4em; }
+  .barra { position: relative; height: 54px; background: var(--sup2); border-radius: 10px; margin: 12px 0 4px; overflow: hidden; touch-action: none; cursor: pointer; }
+  .barra .bp { position: absolute; top: 0; bottom: 0; opacity: .45; }
+  .barra .bp span { position: absolute; left: 6px; top: 4px; font-size: 13px; font-weight: 700; color: #000; opacity: .9; }
+  .barra .cab { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #fff; }
+  .tiempos { display: flex; justify-content: space-between; font-size: 13px; color: var(--texto2); font-variant-numeric: tabular-nums; }
+  #ahora { font-size: 20px; font-weight: 700; margin: 10px 0 4px; min-height: 1.5em; }
+  #ahora small { display: block; font-size: 14px; font-weight: 400; color: var(--texto2); }
+  .abajo { position: fixed; left: 0; right: 0; bottom: 0; background: var(--sup); border-top: 1px solid var(--borde); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .abajo .fila { max-width: 640px; margin: 0 auto; flex-wrap: nowrap; }
+  #tocar { width: 64px; height: 64px; border-radius: 50%; font-size: 26px; flex: none; }
+  #medidas { white-space: pre-wrap; font: 14px/1.5 ui-monospace, monospace; color: var(--texto2); }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prueba: cada parte con su mezcla, sin loop</h1>
+  <p>La canción suena de corrido. Al entrar en la parte 1 cambia a su mezcla, al pasar a la parte 2 cambia a la suya y al salir vuelve la grabación. Escucha si los pasos suenan limpios: sin cortes, sin chasquidos y sin eco.</p>
+
+  <h2>1 · La canción</h2>
+  <div class="caja">
+    <label for="cancion">Elige una canción de tu teléfono</label>
+    <input id="cancion" type="file" accept="audio/*" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
+    <label for="desde">Desde el segundo</label>
+    <div class="fila"><input id="desde" type="number" min="0" step="1" value="0" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"> <span class="chico">Se cargan 60 segundos desde ahí.</span></div>
+    <details style="margin-top:12px">
+      <summary>¿Tienes las pistas separadas?</summary>
+      <p class="chico">Elige el instrumento solo y el resto, del mismo largo que la canción (por ejemplo, las que dejó el separador de Python). Si no eliges, la prueba separa los graves con un filtro: no es el separador de la app, pero sirve para oír los pasos.</p>
+      <label for="solo">El instrumento solo</label>
+      <input id="solo" type="file" accept="audio/*" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
+      <label for="sin">Sin el instrumento</label>
+      <input id="sin" type="file" accept="audio/*" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
+      <label for="inst">Es</label>
+      <select id="inst"><option value="bajo">el bajo</option><option value="guitarra">la guitarra</option></select>
+    </details>
+    <div class="fila" style="margin-top:14px"><button id="cargar" class="principal" type="button" disabled>Cargar</button></div>
+    <p id="estado" role="status"></p>
+  </div>
+
+  <div id="resto" class="oculto">
+    <h2>2 · Las partes</h2>
+    <div class="caja">
+      <div class="parte p1">
+        <strong>Parte 1</strong>
+        <div class="fila"><span>del segundo</span><input id="a1" type="number" min="0" step="1" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"><span>al</span><input id="b1" type="number" min="1" step="1" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></div>
+        <div class="fila"><select id="v1" aria-label="Mezcla de la parte 1"></select></div>
+      </div>
+      <div class="parte p2">
+        <strong>Parte 2</strong>
+        <div class="fila"><span>del segundo</span><input id="a2" type="number" min="0" step="1" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"><span>al</span><input id="b2" type="number" min="1" step="1" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></div>
+        <div class="fila"><select id="v2" aria-label="Mezcla de la parte 2"></select></div>
+      </div>
+      <p class="chico">Puedes cambiar la mezcla mientras suena: debería cambiar sin cortarse.</p>
+    </div>
+
+    <h2>3 · Escuchar</h2>
+    <div class="caja">
+      <div id="ahora"></div>
+      <div class="barra" id="barra" aria-label="Posición: toca para ir ahí"></div>
+      <div class="tiempos"><span id="tIni"></span><span id="tAct"></span><span id="tFin"></span></div>
+      <div class="fila" style="margin-top:12px">
+        <button type="button" id="antes1">5 s antes de la parte 1</button>
+        <button type="button" id="antes2">5 s antes de la parte 2</button>
+      </div>
+      <label>Velocidad</label>
+      <div class="fila" id="vels"></div>
+      <label>Cómo cambia en cada paso</label>
+      <div class="fila">
+        <button type="button" id="fundido" aria-pressed="true">Fundido corto</button>
+        <button type="button" id="seco" aria-pressed="false">Corte seco</button>
+      </div>
+      <p class="chico">Para probar con la pantalla apagada: pon play unos segundos antes de la parte 1, apaga la pantalla y escucha si los pasos siguen ocurriendo.</p>
+      <div id="soloMedir" class="oculto">
+        <label><input type="checkbox" id="pruebaPaso"> Prueba de paso: «Como en la grabación» suena con las dos pistas (debe sonar igual)</label>
+      </div>
+    </div>
+
+    <h2>4 · Cuánto trabaja el teléfono</h2>
+    <div class="caja">
+      <p class="chico">Mide cuánto le cuesta al teléfono estirar las tres pistas a la vez, comparado con la grabación sola. Tarda unos segundos; mejor con la música en pausa.</p>
+      <div class="fila"><button type="button" id="medir">Medir</button></div>
+      <div id="medidas"></div>
+    </div>
+  </div>
+</main>
+<div class="abajo oculto" id="abajo"><div class="fila">
+  <button id="tocar" class="principal" type="button" aria-label="Tocar">▶</button>
+  <div style="min-width:0"><div id="ahoraCorto" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div class="chico" id="tCorto" style="color:var(--texto2)"></div></div>
+</div></div>
+<script type="module" src="prueba.js?v=mxvat6dx"></script>
+</body>
+</html>
