@@ -3,7 +3,7 @@
 // resto, en estéreo), así quedan alineadas muestra a muestra a cualquier velocidad. La mezcla es solo el volumen de cada
 // par de canales: al cruzar el borde de una parte no se rearma nada, los volúmenes cambian en el reloj del audio
 // (programados de antemano, así siguen con la pantalla apagada).
-import SignalsmithStretch from './SignalsmithStretch.mjs?v=mxvd9qdp';
+import SignalsmithStretch from './SignalsmithStretch.mjs?v=mxviciv4';
 
 const $ = (s) => document.querySelector(s);
 const PARAMS = new URLSearchParams(location.search);
