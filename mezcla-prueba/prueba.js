@@ -3,7 +3,7 @@
 // resto, en estéreo), así quedan alineadas muestra a muestra a cualquier velocidad. La mezcla es solo el volumen de cada
 // par de canales: al cruzar el borde de una parte no se rearma nada, los volúmenes cambian en el reloj del audio
 // (programados de antemano, así siguen con la pantalla apagada).
-import SignalsmithStretch from './SignalsmithStretch.mjs?v=mxvat6dx';
+import SignalsmithStretch from './SignalsmithStretch.mjs?v=mxvc55d6';
 
 const $ = (s) => document.querySelector(s);
 const PARAMS = new URLSearchParams(location.search);
@@ -42,8 +42,61 @@ const mmss = (s) => { s = Math.max(0, s); return `${Math.floor(s / 60)}:${String
 
 /* ---------- Cargar ---------- */
 function asegurarCtx() {
-  if (!ctx) { ctx = new AudioContext({ latencyHint: 'playback' }); sr = ctx.sampleRate; }
+  if (!ctx) { ctx = new AudioContext({ latencyHint: 'playback' }); sr = ctx.sampleRate; ctx.onstatechange = () => anotar('estado ' + ctx.state); }
   return ctx;
+}
+/** «3:57» o «237» → segundos. */
+function segundos(txt) {
+  const t = String(txt ?? '').trim().replace(',', '.');
+  if (!t) return NaN;
+  if (t.includes(':')) { const [m, ss] = t.split(':'); return Number(m) * 60 + Number(ss); }
+  return Number(t);
+}
+/**
+ * Un MP3 largo (Dogs dura 17 min) abierto entero ocupa cientos de MB: se recortan los bytes del tramo pedido, fragmento
+ * por fragmento (como nucleo/mp3.ts de la app: el fragmento Xing/Info no cuenta). Devuelve los bytes y desde qué segundo
+ * empiezan, o null si no es MP3.
+ */
+function tramoMp3(v, desdeS, hastaS) {
+  let o = 0;
+  if (v[0] === 0x49 && v[1] === 0x44 && v[2] === 0x33) o = 10 + (((v[6] & 0x7f) << 21) | ((v[7] & 0x7f) << 14) | ((v[8] & 0x7f) << 7) | (v[9] & 0x7f)) + (v[5] & 0x10 ? 10 : 0);
+  const BR1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], BR2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+  const SR = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+  let t = 0, ini = -1, fin = -1, tIni = 0, frames = 0, retraso = 0;
+  while (o + 4 <= v.length) {
+    if (v[o] !== 0xff || (v[o + 1] & 0xe0) !== 0xe0) { if (frames) break; o++; continue; }
+    const ver = (v[o + 1] >> 3) & 3, capa = (v[o + 1] >> 1) & 3, bri = (v[o + 2] >> 4) & 15, sri = (v[o + 2] >> 2) & 3, pad = (v[o + 2] >> 1) & 1;
+    if (ver === 1 || capa !== 1 || bri === 0 || bri === 15 || sri === 3) { if (frames) break; o++; continue; }
+    const f = SR[ver][sri], br = (ver === 3 ? BR1 : BR2)[bri] * 1000, m = ver === 3 ? 1152 : 576;
+    const largo = Math.floor(((ver === 3 ? 144 : 72) * br) / f) + pad;
+    if (largo < 24) { o++; continue; }
+    let info = false;
+    if (!frames) {
+      const cab = String.fromCharCode(...v.subarray(o + 4, Math.min(v.length, o + largo)));
+      info = /Xing|Info|VBRI/.test(cab.slice(0, 44));
+      // el retraso del codificador (cabecera LAME): el navegador lo quita al abrir la canción entera, no al abrir un trozo
+      const i = cab.indexOf('LAME');
+      if (info && i >= 0) { const j = o + 4 + i; retraso = (((v[j + 21] << 4) | (v[j + 22] >> 4)) + 529) / f; }
+    }
+    frames++;
+    if (!info) {
+      if (ini < 0 && t + m / f > desdeS) { ini = o; tIni = t; }
+      t += m / f;
+    }
+    o += largo;
+    if (t >= hastaS) { fin = o; break; }
+  }
+  if (ini < 0 || frames < 10) return null;
+  return { datos: v.slice(ini, fin < 0 ? v.length : fin), desde: tIni - retraso };
+}
+/** Abre el tramo [desdeS − 1,5 s, desdeS + 60 s] (con MP3, solo esos bytes). corr: dónde cae desdeS dentro de lo abierto. */
+async function abrirTramo(fuente, desdeS) {
+  const buf = await leer(fuente);
+  const tr = PARAMS.has('completo') ? null : tramoMp3(new Uint8Array(buf), Math.max(0, desdeS - 1.5), desdeS + VENTANA + 0.5);
+  if (tr) {
+    try { return { ab: await ctx.decodeAudioData(tr.datos.buffer), corr: desdeS - tr.desde }; } catch { /* sigue con la canción entera */ }
+  }
+  return { ab: await ctx.decodeAudioData(buf), corr: desdeS };
 }
 async function leer(f) { return f instanceof Blob ? await f.arrayBuffer() : await (await fetch(f)).arrayBuffer(); }
 function cortar(ab, desdeS, n) {
@@ -73,16 +126,17 @@ async function cargar({ cancion, solo, sin, desdeS, inst: elInst }) {
   if (sonando) pausar();
   estadoTxt('Abriendo la canción…');
   const t0 = performance.now();
-  const ab = await ctx.decodeAudioData(await leer(cancion));
-  desde = Math.max(0, Math.min(desdeS || 0, Math.max(0, ab.duration - 5)));
-  largo = Math.min(VENTANA, ab.duration - desde);
+  const pedido = Math.max(0, desdeS || 0), o = await abrirTramo(cancion, pedido);
+  const corr = Math.max(0, Math.min(o.corr, o.ab.duration - 5));
+  desde = pedido - (o.corr - corr);
+  largo = Math.min(VENTANA, o.ab.duration - corr);
   const n = Math.round(largo * sr);
-  orig = cortar(ab, desde, n);
+  orig = cortar(o.ab, corr, n);
   if (solo && sin) {
     estadoTxt('Abriendo las pistas separadas…');
-    const [a, b] = await Promise.all([leer(solo), leer(sin)]);
-    inst = cortar(await ctx.decodeAudioData(a), desde, n);
-    resto = cortar(await ctx.decodeAudioData(b), desde, n);
+    const a = await abrirTramo(solo, desde), b = await abrirTramo(sin, desde);
+    inst = cortar(a.ab, a.corr, n);
+    resto = cortar(b.ab, b.corr, n);
     sintetico = false; instrumento = elInst || 'bajo';
   } else {
     estadoTxt('Separando los graves…');
@@ -95,6 +149,11 @@ async function cargar({ cancion, solo, sin, desdeS, inst: elInst }) {
   const m = Math.max(12, Math.min(largo - 12, largo / 2));
   partes[0].a = Math.max(1, Math.round(m - 12)); partes[0].b = Math.round(m); partes[0].v = 1;
   partes[1].a = Math.round(m); partes[1].b = Math.min(Math.floor(largo) - 1, Math.round(m + 12)); partes[1].v = 0;
+  // o las del enlace (?p1=3:57-4:13&p2=4:13-4:30, en tiempo de la canción)
+  for (const [k, clave] of [[0, 'p1'], [1, 'p2']]) {
+    const [a, b] = (PARAMS.get(clave) || '').split('-').map(segundos);
+    if (isFinite(a) && isFinite(b) && b > a) { partes[k].a = Math.max(0, Math.min(largo - 1, a - desde)); partes[k].b = Math.max(partes[k].a + 1, Math.min(largo, b - desde)); }
+  }
   partes.forEach(igualar);
   pos = Math.max(0, partes[0].a - 5);
   mostrarPartes();
@@ -111,30 +170,109 @@ async function armarNodo() {
   await nodo.addBuffers([orig[0], orig[1], inst[0], inst[1], resto[0], resto[1]]);
   const sp = ctx.createChannelSplitter(6);
   nodo.connect(sp);
-  master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  master = ctx.createGain(); master.gain.value = 0;
+  salida = ctx.createGain(); master.connect(salida); fijarPuente(puenteOn);
   const par = (i) => { const m = ctx.createChannelMerger(2), g = ctx.createGain(); sp.connect(m, i, 0); sp.connect(m, i + 1, 1); m.connect(g); g.connect(master); return g; };
   gO = par(0); gI = par(2); gR = par(4);
   gO.gain.value = 1; gI.gain.value = 0; gR.gain.value = 0;
-  if (MEDIR) await armarEscucha();
+  await armarEscucha();
 }
 
-/** Con ?medir: lo que sale, bloque por bloque (volumen y el salto más grande entre dos muestras seguidas). */
+/**
+ * Lo que sale, en el hilo del audio: cada 0,25 s guarda el volumen (para ver después qué sonó con la pantalla apagada,
+ * aunque la página no despierte); con ?medir, además, bloque por bloque el volumen y el salto más grande entre muestras.
+ */
+let moduloEscucha = null;
 async function armarEscucha() {
   const codigo = `class E extends AudioWorkletProcessor {
-    constructor() { super(); this.on = false; this.p = 0; this.port.onmessage = (e) => { this.on = e.data; }; }
+    constructor() { super(); this.on = false; this.p = 0; this.s = 0; this.n = 0; this.t0 = -1; this.niv = [];
+      this.port.onmessage = (e) => { if (e.data === 'dame') this.port.postMessage({ niveles: this.niv }); else this.on = e.data; }; }
     process(ins) {
       const x = ins[0];
-      if (this.on && x && x.length) { const c = x[0]; let s = 0, d = 0, p = this.p;
+      if (x && x.length) { const c = x[0]; let s = 0, d = 0, p = this.p;
         for (let i = 0; i < c.length; i++) { const v = c[i]; s += v * v; const dd = Math.abs(v - p); if (dd > d) d = dd; p = v; }
-        this.p = p; this.port.postMessage([currentTime, Math.sqrt(s / c.length), d]); }
+        this.p = p;
+        if (this.t0 < 0) this.t0 = currentTime;
+        this.s += s; this.n += c.length;
+        if (currentTime - this.t0 >= 0.25) { this.niv.push([this.t0, Math.sqrt(this.s / this.n)]); if (this.niv.length > 4800) this.niv.shift(); this.s = 0; this.n = 0; this.t0 = currentTime; }
+        if (this.on) this.port.postMessage([currentTime, Math.sqrt(s / c.length), d]); }
       return true;
     } }
   registerProcessor('escucha', E);`;
-  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' })));
+  moduloEscucha ??= ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' })));
+  await moduloEscucha;
   escucha = new AudioWorkletNode(ctx, 'escucha');
   const mudo = ctx.createGain(); mudo.gain.value = 0;
   master.connect(escucha); escucha.connect(mudo); mudo.connect(ctx.destination);
-  escucha.port.onmessage = (e) => muestras.push(e.data);
+  escucha.port.onmessage = (e) => { if (e.data?.niveles) recibirNiveles?.(e.data.niveles); else muestras.push(e.data); };
+}
+
+/* ---------- La pantalla apagada ---------- */
+// Puente: el sonido sale por un <audio> del navegador (MediaStream) en vez de directo; así Chrome lo trata como música
+// que suena y no la detiene con la pantalla apagada (la app hoy suena por un <audio>, y por eso sigue).
+let salida = null, puenteOn = false, puenteDest = null, puenteAudio = null, recibirNiveles = null;
+function fijarPuente(on) {
+  puenteOn = on;
+  if (!salida) return;
+  salida.disconnect();
+  if (on) {
+    puenteDest ??= ctx.createMediaStreamDestination();
+    puenteAudio ??= Object.assign(new Audio(), { srcObject: puenteDest.stream });
+    salida.connect(puenteDest);
+    void puenteAudio.play().catch(() => {});
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Prueba: cada parte con su mezcla' });
+      navigator.mediaSession.setActionHandler('play', () => tocar());
+      navigator.mediaSession.setActionHandler('pause', () => pausar());
+    }
+  } else {
+    salida.connect(ctx.destination);
+    puenteAudio?.pause();
+  }
+}
+const registro = [];
+function anotar(que) {
+  registro.push({ reloj: performance.now(), audio: ctx ? ctx.currentTime : 0, estado: ctx?.state, que, pos: ctx && sonando ? posEn(ctx.currentTime) : pos, sonando });
+  if (registro.length > 2000) registro.shift();
+}
+setInterval(() => anotar('tic'), 1000);
+document.addEventListener('visibilitychange', () => { anotar(document.hidden ? 'oculta' : 'visible'); if (!document.hidden) void mostrarApagada(); });
+async function mostrarApagada() {
+  const j = registro.findLastIndex((x) => x.que === 'visible'), i = registro.findLastIndex((x, k) => k < j && x.que === 'oculta');
+  if (i < 0 || j < 0 || !escucha) return;
+  const a = registro[i], b = registro[j];
+  if (!a.sonando) return;
+  const niveles = await new Promise((ok) => { recibirNiveles = ok; escucha.port.postMessage('dame'); setTimeout(() => ok([]), 1500); });
+  const real = (b.reloj - a.reloj) / 1000, audio = b.audio - a.audio;
+  const tics = registro.filter((x, k) => k > i && k < j && x.que === 'tic').length;
+  const estados = registro.filter((x, k) => k > i && k < j && x.que.startsWith('estado')).map((x) => `a los ${Math.round((x.reloj - a.reloj) / 1000)} s quedó «${x.estado}»`);
+  const lineas = [
+    `Pantalla apagada ${Math.round(real)} s${puenteOn ? ', con el reproductor del teléfono' : ', sin el reproductor del teléfono'}.`,
+    audio < real - 2 ? `El reloj del audio avanzó solo ${Math.round(audio)} s: el sonido se detuvo.` : `El reloj del audio avanzó ${Math.round(audio)} s: el sonido siguió.`,
+    `La música iba en ${mmss(desde + a.pos)}; al volver, en ${mmss(desde + b.pos)}.`,
+    estados.length ? estados.join('; ') + '.' : 'El sonido no cambió de estado.',
+    `La página despertó ${tics} veces mientras (no hace falta: los pasos están programados en el audio).`,
+  ];
+  $('#apagadaTxt').textContent = lineas.join('\n');
+  $('#apagada').classList.remove('oculto');
+  dibujarNiveles(niveles, a.audio - 3, b.audio + 1);
+  $('#apagada').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+/** El volumen que salió (dB) entre t0 y t1, con los pasos (rayas) y cuándo se apagó y prendió la pantalla (bordes). */
+function dibujarNiveles(niv, t0, t1) {
+  const cv = $('#apagadaGraf'), dpr = devicePixelRatio || 1, W = cv.clientWidth, H = 140;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const X = (t) => ((t - t0) / Math.max(1, t1 - t0)) * W, Y = (db) => H - 14 - ((Math.max(-60, Math.min(0, db)) + 60) / 60) * (H - 24);
+  g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(X(t0 + 3), 0, X(t1 - 1) - X(t0 + 3), H);
+  g.strokeStyle = '#e0a050'; g.lineWidth = 2;
+  for (const T of pasos) if (T > t0 && T < t1) { g.beginPath(); g.moveTo(X(T), 0); g.lineTo(X(T), H); g.stroke(); }
+  g.strokeStyle = '#3cc8b4'; g.lineWidth = 1.5; g.beginPath();
+  let hay = false;
+  for (const [t, r] of niv) if (t >= t0 && t <= t1) { const x = X(t), y = Y(20 * Math.log10(Math.max(1e-6, r))); if (!hay) { g.moveTo(x, y); hay = true; } else g.lineTo(x, y); }
+  g.stroke();
+  g.fillStyle = '#a9b0b8'; g.font = '12px system-ui';
+  g.fillText(hay ? 'volumen que salió · rayas: pasos · zona clara: pantalla apagada' : 'el audio no dejó nada guardado en ese rato (estaba detenido)', 6, H - 2);
 }
 
 /* ---------- La mezcla ---------- */
@@ -204,6 +342,8 @@ function programar(desdeT, rampa = 0) {
 function tocar(desdeI = pos) {
   if (!nodo) return;
   void ctx.resume();
+  if (puenteOn) void puenteAudio?.play().catch(() => {});
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
   const now = ctx.currentTime, t0 = now + latencia + 0.05;
   pos = Math.max(0, Math.min(largo - 0.5, desdeI));
   mapa = [{ t: t0, I: pos, r: vel }];
@@ -240,7 +380,7 @@ function reprogramar() { if (sonando) programar(ctx.currentTime + 0.005, 0.04); 
 function pintarBoton() { const b = $('#tocar'); b.textContent = sonando ? '⏸' : '▶'; b.setAttribute('aria-label', sonando ? 'Pausa' : 'Tocar'); }
 function mostrarPartes() {
   partes.forEach((p, k) => {
-    $(`#a${k + 1}`).value = p.a; $(`#b${k + 1}`).value = p.b;
+    $(`#a${k + 1}`).value = mmss(desde + p.a); $(`#b${k + 1}`).value = mmss(desde + p.b);
     const s = $(`#v${k + 1}`); s.innerHTML = '';
     for (const v of MEZCLAS) { const o = document.createElement('option'); o.value = v; o.textContent = nombreMezcla(v); if (v === p.v) o.selected = true; s.append(o); }
   });
@@ -350,7 +490,7 @@ const archivo = () => $('#cancion').files[0];
 $('#cancion').addEventListener('change', () => { $('#cargar').disabled = !archivo(); });
 $('#cargar').addEventListener('click', async () => {
   $('#cargar').disabled = true;
-  try { await cargar({ cancion: archivo(), solo: $('#solo').files[0], sin: $('#sin').files[0], desdeS: Number($('#desde').value) || 0, inst: $('#inst').value }); }
+  try { await cargar({ cancion: archivo(), solo: $('#solo').files[0], sin: $('#sin').files[0], desdeS: segundos($('#desde').value) || 0, inst: $('#inst').value }); }
   catch (e) { estadoTxt('No se pudo abrir: ' + (e?.message || e)); }
   $('#cargar').disabled = !archivo();
 });
@@ -358,7 +498,7 @@ for (const k of [1, 2]) {
   const p = partes[k - 1];
   $(`#v${k}`).addEventListener('change', (e) => { p.v = Number(e.target.value); igualar(p); reprogramar(); });
   for (const lado of ['a', 'b']) $(`#${lado}${k}`).addEventListener('change', (e) => {
-    const v = Number(e.target.value); if (!isFinite(v)) return;
+    const v = segundos(e.target.value) - desde; if (!isFinite(v)) return;
     p[lado] = Math.max(0, Math.min(largo, v)); if (p.b < p.a + 1) p.b = Math.min(largo, p.a + 1);
     igualar(p); mostrarPartes(); reprogramar();
   });
@@ -375,8 +515,10 @@ $('#fundido').addEventListener('click', () => fijarSeco(false));
 $('#seco').addEventListener('click', () => fijarSeco(true));
 $('#pruebaPaso').addEventListener('change', (e) => { pruebaPaso = e.target.checked; reprogramar(); });
 $('#medir').addEventListener('click', () => void medirProcesador());
+$('#puente').addEventListener('change', (e) => fijarPuente(e.target.checked));
 $('#barra').addEventListener('pointerdown', (e) => { if (!largo) return; const r = e.currentTarget.getBoundingClientRect(); irA(((e.clientX - r.left) / r.width) * largo); });
 if (MEDIR) $('#soloMedir').classList.remove('oculto');
+if (PARAMS.get('desde')) $('#desde').value = PARAMS.get('desde');
 requestAnimationFrame(cuadro);
 
 // Para medir.mjs: ?medir&archivo=/_local/x.mp3[&solo=…&sin=…][&desde=s]
@@ -389,9 +531,11 @@ window.prueba = {
   resultados: () => ({ ...analizar(), muestras: muestras.length }),
   medirResta,
   medirProcesador,
+  fijarPuente, apagar: () => anotar('oculta'), prender: () => { anotar('visible'); return mostrarApagada(); },
+  trozo: (desdeS, n) => Array.from(orig[0].subarray(Math.round((desdeS - desde) * sr), Math.round((desdeS - desde) * sr) + n)),
   estado: () => ({ pos: ctx ? (sonando ? posEn(ctx.currentTime) : pos) : 0, sonando, largo, latencia, sr, partes: partes.map((p) => ({ ...p })) }),
 };
 if (PARAMS.get('archivo')) {
   asegurarCtx();
-  window.prueba.listo = cargar({ cancion: PARAMS.get('archivo'), solo: PARAMS.get('solo'), sin: PARAMS.get('sin'), desdeS: Number(PARAMS.get('desde')) || 0, inst: PARAMS.get('inst') || 'bajo' });
+  window.prueba.listo = cargar({ cancion: PARAMS.get('archivo'), solo: PARAMS.get('solo'), sin: PARAMS.get('sin'), desdeS: segundos(PARAMS.get('desde')) || 0, inst: PARAMS.get('inst') || 'bajo' });
 }
