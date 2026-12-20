@@ -15,7 +15,7 @@
   .caja { background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; }
   label { display: block; margin: 10px 0 4px; font-weight: 600; }
   input[type=file] { width: 100%; color: var(--texto2); font-size: 15px; }
-  input[type=number] { width: 84px; font-size: 17px; padding: 8px; border-radius: 10px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); }
+  input[type=number], input[type=text] { width: 84px; font-size: 17px; padding: 8px; border-radius: 10px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); }
   select { font-size: 16px; padding: 9px; border-radius: 10px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); max-width: 100%; }
   button { font: inherit; border-radius: 12px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); min-height: 48px; padding: 0 16px; cursor: pointer; }
   button.principal { background: var(--acento); color: #0b1a18; border-color: var(--acento); font-weight: 700; }
@@ -38,6 +38,8 @@
   .abajo .fila { max-width: 640px; margin: 0 auto; flex-wrap: nowrap; }
   #tocar { width: 64px; height: 64px; border-radius: 50%; font-size: 26px; flex: none; }
   #medidas { white-space: pre-wrap; font: 14px/1.5 ui-monospace, monospace; color: var(--texto2); }
+  .interruptor { display: flex; gap: 10px; align-items: center; font-weight: 600; margin: 14px 0 4px; }
+  .interruptor input { width: 22px; height: 22px; }
   .oculto { display: none !important; }
 </style>
 </head>
@@ -50,8 +52,8 @@
   <div class="caja">
     <label for="cancion">Elige una canción de tu teléfono</label>
     <input id="cancion" type="file" accept="audio/*" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
-    <label for="desde">Desde el segundo</label>
-    <div class="fila"><input id="desde" type="number" min="0" step="1" value="0" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"> <span class="chico">Se cargan 60 segundos desde ahí.</span></div>
+    <label for="desde">Desde (minuto:segundo)</label>
+    <div class="fila"><input id="desde" type="text" inputmode="text" value="0:00" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"> <span class="chico">Se cargan 60 segundos desde ahí.</span></div>
     <details style="margin-top:12px">
       <summary>¿Tienes las pistas separadas?</summary>
       <p class="chico">Elige el instrumento solo y el resto, del mismo largo que la canción (por ejemplo, las que dejó el separador de Python). Si no eliges, la prueba separa los graves con un filtro: no es el separador de la app, pero sirve para oír los pasos.</p>
@@ -71,12 +73,12 @@
     <div class="caja">
       <div class="parte p1">
         <strong>Parte 1</strong>
-        <div class="fila"><span>del segundo</span><input id="a1" type="number" min="0" step="1" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"><span>al</span><input id="b1" type="number" min="1" step="1" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></div>
+        <div class="fila"><span>de</span><input id="a1" type="text" inputmode="text" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"><span>al</span><input id="b1" type="text" inputmode="text" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></div>
         <div class="fila"><select id="v1" aria-label="Mezcla de la parte 1"></select></div>
       </div>
       <div class="parte p2">
         <strong>Parte 2</strong>
-        <div class="fila"><span>del segundo</span><input id="a2" type="number" min="0" step="1" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"><span>al</span><input id="b2" type="number" min="1" step="1" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></div>
+        <div class="fila"><span>de</span><input id="a2" type="text" inputmode="text" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"><span>al</span><input id="b2" type="text" inputmode="text" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></div>
         <div class="fila"><select id="v2" aria-label="Mezcla de la parte 2"></select></div>
       </div>
       <p class="chico">Puedes cambiar la mezcla mientras suena: debería cambiar sin cortarse.</p>
@@ -98,7 +100,13 @@
         <button type="button" id="fundido" aria-pressed="true">Fundido corto</button>
         <button type="button" id="seco" aria-pressed="false">Corte seco</button>
       </div>
-      <p class="chico">Para probar con la pantalla apagada: pon play unos segundos antes de la parte 1, apaga la pantalla y escucha si los pasos siguen ocurriendo.</p>
+      <label class="interruptor"><input type="checkbox" id="puente"> Sonar a través del reproductor del teléfono</label>
+      <p class="chico">Para probar con la pantalla apagada: pon play unos segundos antes de la parte 1, apaga la pantalla, escucha si los pasos siguen ocurriendo y vuelve a prenderla. Prueba una vez sin marcar «Sonar a través del reproductor del teléfono» y otra vez marcándolo.</p>
+      <div id="apagada" class="oculto" style="margin-top:12px">
+        <strong>Qué pasó con la pantalla apagada</strong>
+        <div id="apagadaTxt" class="chico" style="white-space:pre-wrap;margin:6px 0"></div>
+        <canvas id="apagadaGraf" style="width:100%;height:140px;background:var(--sup2);border-radius:10px"></canvas>
+      </div>
       <div id="soloMedir" class="oculto">
         <label><input type="checkbox" id="pruebaPaso"> Prueba de paso: «Como en la grabación» suena con las dos pistas (debe sonar igual)</label>
       </div>
@@ -116,6 +124,6 @@
   <button id="tocar" class="principal" type="button" aria-label="Tocar">▶</button>
   <div style="min-width:0"><div id="ahoraCorto" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div class="chico" id="tCorto" style="color:var(--texto2)"></div></div>
 </div></div>
-<script type="module" src="prueba.js?v=mxvat6dx"></script>
+<script type="module" src="prueba.js?v=mxvc55d6"></script>
 </body>
 </html>
