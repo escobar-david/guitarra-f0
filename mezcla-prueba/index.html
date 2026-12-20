@@ -100,6 +100,12 @@
         <button type="button" id="fundido" aria-pressed="true">Fundido corto</button>
         <button type="button" id="seco" aria-pressed="false">Corte seco</button>
       </div>
+      <label for="motor">Motor (para la pantalla apagada)</label>
+      <select id="motor">
+        <option value="seis">Estirador, como en la app</option>
+        <option value="liviano">Estirador liviano</option>
+        <option value="simple">Sin estirar (fuera del 100 % el tono cambia)</option>
+      </select>
       <label class="interruptor"><input type="checkbox" id="puente"> Sonar a través del reproductor del teléfono</label>
       <p class="chico">Para probar con la pantalla apagada: pon play unos segundos antes de la parte 1, apaga la pantalla, escucha si los pasos siguen ocurriendo y vuelve a prenderla. Prueba una vez sin marcar «Sonar a través del reproductor del teléfono» y otra vez marcándolo.</p>
       <div id="apagada" class="oculto" style="margin-top:12px">
@@ -124,6 +130,6 @@
   <button id="tocar" class="principal" type="button" aria-label="Tocar">▶</button>
   <div style="min-width:0"><div id="ahoraCorto" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div class="chico" id="tCorto" style="color:var(--texto2)"></div></div>
 </div></div>
-<script type="module" src="prueba.js?v=mxvc55d6"></script>
+<script type="module" src="prueba.js?v=mxvckg5u"></script>
 </body>
 </html>
