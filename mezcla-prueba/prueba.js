@@ -3,7 +3,7 @@
 // resto, en estéreo), así quedan alineadas muestra a muestra a cualquier velocidad. La mezcla es solo el volumen de cada
 // par de canales: al cruzar el borde de una parte no se rearma nada, los volúmenes cambian en el reloj del audio
 // (programados de antemano, así siguen con la pantalla apagada).
-import SignalsmithStretch from './SignalsmithStretch.mjs?v=mxvckg5u';
+import SignalsmithStretch from './SignalsmithStretch.mjs?v=mxvcwuin';
 
 const $ = (s) => document.querySelector(s);
 const PARAMS = new URLSearchParams(location.search);
@@ -257,6 +257,30 @@ function fijarPuente(on) {
     puenteAudio?.pause();
   }
 }
+// Despierto: un <audio> con un archivo de casi silencio (10 s, en bucle) sonando por el reproductor normal del navegador,
+// el mismo camino que usa hoy la app para la grabación (que sí sigue con la pantalla apagada).
+let despiertoOn = false, despierto = null;
+function wavCasiSilencio(seg = 10, f = 8000) {
+  const n = seg * f, b = new ArrayBuffer(44 + 2 * n), v = new DataView(b);
+  const txt = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  txt(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); txt(8, 'WAVE'); txt(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, f, true); v.setUint32(28, 2 * f, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  txt(36, 'data'); v.setUint32(40, 2 * n, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + 2 * i, (i & 1) ? 1 : -1, true); // ±1 de 32768: no se oye, pero no es cero
+  return new Blob([b], { type: 'audio/wav' });
+}
+function fijarDespierto(on) {
+  despiertoOn = on;
+  if (on) {
+    despierto ??= Object.assign(new Audio(URL.createObjectURL(wavCasiSilencio())), { loop: true });
+    if (sonando) void despierto.play().catch(() => {});
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Prueba: cada parte con su mezcla' });
+      navigator.mediaSession.setActionHandler('play', () => tocar());
+      navigator.mediaSession.setActionHandler('pause', () => pausar());
+    }
+  } else despierto?.pause();
+}
 const NOMBRE_MOTOR = { seis: 'estirador (como en la app)', liviano: 'estirador liviano', simple: 'sin estirar' };
 const registro = [];
 function anotar(que) {
@@ -277,7 +301,8 @@ async function mostrarApagada() {
   const tics = registro.filter((x, k) => k > i && k < j && x.que === 'tic').length;
   const estados = registro.filter((x, k) => k > i && k < j && x.que.startsWith('estado')).map((x) => `a los ${Math.round((x.reloj - a.reloj) / 1000)} s quedó «${x.estado}»`);
   const lineas = [
-    `Pantalla apagada ${Math.round(real)} s${puenteOn ? ', con el reproductor del teléfono' : ', sin el reproductor del teléfono'}; motor: ${NOMBRE_MOTOR[motor]}.`,
+    `Pantalla apagada ${Math.round(real)} s; motor: ${NOMBRE_MOTOR[motor]}; ${puenteOn ? 'con' : 'sin'} el reproductor del teléfono; ${despiertoOn ? 'con' : 'sin'} el audio en silencio.`,
+    `Partes: ${partes.map((p, k) => `${k + 1} «${nombreMezcla(p.v)}»`).join(', ')}.`,
     a.cortes != null && b.cortes != null ? `Chrome contó ${b.cortes - a.cortes} cortes del sonido (${((b.cortesS ?? 0) - (a.cortesS ?? 0)).toFixed(1)} s sin sonar en total).` : 'Este teléfono no dice cuántos cortes hubo.',
     audio < real - 2 ? `El reloj del audio avanzó solo ${Math.round(audio)} s: el sonido se detuvo.` : `El reloj del audio avanzó ${Math.round(audio)} s: el sonido siguió.`,
     `La música iba en ${mmss(desde + a.pos)}; al volver, en ${mmss(desde + b.pos)}.`,
@@ -374,6 +399,7 @@ function tocar(desdeI = pos) {
   if (!motorListo()) return;
   void ctx.resume();
   if (puenteOn) void puenteAudio?.play().catch(() => {});
+  if (despiertoOn) void despierto?.play().catch(() => {});
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
   const now = ctx.currentTime, t0 = now + latencia + 0.05;
   pos = Math.max(0, Math.min(largo - 0.5, desdeI));
@@ -390,6 +416,7 @@ function pausar() {
   pos = posEn(now);
   sostener(master.gain, now); master.gain.linearRampToValueAtTime(0, now + 0.02);
   motorParar(now + 0.03);
+  despierto?.pause();
   sonando = false; pintarBoton();
 }
 function irA(I) { if (sonando) tocar(I); else pos = Math.max(0, Math.min(largo - 0.5, I)); }
@@ -547,6 +574,7 @@ $('#seco').addEventListener('click', () => fijarSeco(true));
 $('#pruebaPaso').addEventListener('change', (e) => { pruebaPaso = e.target.checked; reprogramar(); });
 $('#medir').addEventListener('click', () => void medirProcesador());
 $('#puente').addEventListener('change', (e) => fijarPuente(e.target.checked));
+$('#despierto').addEventListener('change', (e) => fijarDespierto(e.target.checked));
 $('#motor').addEventListener('change', async (e) => {
   pausar(); motor = e.target.value; e.target.disabled = true;
   try { await armarNodo(); } finally { e.target.disabled = false; }
