@@ -3,7 +3,7 @@
 // resto, en estéreo), así quedan alineadas muestra a muestra a cualquier velocidad. La mezcla es solo el volumen de cada
 // par de canales: al cruzar el borde de una parte no se rearma nada, los volúmenes cambian en el reloj del audio
 // (programados de antemano, así siguen con la pantalla apagada).
-import SignalsmithStretch from './SignalsmithStretch.mjs?v=mxvcwuin';
+import SignalsmithStretch from './SignalsmithStretch.mjs?v=mxvd9qdp';
 
 const $ = (s) => document.querySelector(s);
 const PARAMS = new URLSearchParams(location.search);
@@ -164,7 +164,7 @@ async function cargar({ cancion, solo, sin, desdeS, inst: elInst }) {
 
 // El motor (para la prueba de la pantalla apagada): 'seis' = el estirador como en la app; 'liviano' = el estirador en su
 // modo más barato; 'simple' = las tres pistas sin estirar (casi sin trabajo; fuera del 100 % el tono cambia).
-let motor = 'seis', fuentes = null, bufs = null, cadena = false;
+let motor = 'preparada', fuentes = null, bufs = null, cadena = false;
 /** Lo fijo: los volúmenes de la grabación, el instrumento y el resto, el general, la salida y la escucha. */
 async function armarCadena() {
   if (cadena) return;
@@ -179,6 +179,7 @@ async function armarNodo() {
   if (sonando) pausar();
   if (nodo) { try { nodo.schedule({ active: false }); nodo.disconnect(); } catch { /* nada */ } nodo = null; }
   pararFuentes(ctx.currentTime); bufs = null;
+  if (motor === 'preparada') { latencia = 0; prepararPista(); return; }
   if (motor === 'simple') {
     bufs = [orig, inst, resto].map((p) => { const b = ctx.createBuffer(2, p[0].length, sr); b.copyToChannel(p[0], 0); b.copyToChannel(p[1], 1); return b; });
     latencia = 0;
@@ -193,17 +194,57 @@ async function armarNodo() {
   [gO, gI, gR].forEach((g, k) => { const m = ctx.createChannelMerger(2); sp.connect(m, 2 * k, 0); sp.connect(m, 2 * k + 1, 1); m.connect(g); });
 }
 function pararFuentes(t) { fuentes?.forEach((f) => { try { f.stop(t); } catch { /* nada */ } }); fuentes = null; }
+/* Mezcla preparada: el audio con la mezcla de cada parte ya puesta (y los fundidos en los bordes), en un WAV que toca un
+   <audio> normal, como la grabación en la app hoy (que sigue con la pantalla apagada). Cambiar la mezcla = prepararlo otra vez. */
+let pista = null, pistaUrl = '';
+function vols(I, bs, F) {
+  for (const B of bs) if (F > 0 && Math.abs(I - B) < F / 2) { const a = volumenes(B - 1e-4), d = volumenes(B + 1e-4), x = (I - (B - F / 2)) / F; return a.map((v, j) => v + (d[j] - v) * x); }
+  return volumenes(I);
+}
+function prepararPista() {
+  const t0 = performance.now(), n = orig[0].length, bs = bordes(), F = seco ? 0 : FUNDIDO, PASO = 32;
+  const b = new ArrayBuffer(44 + 4 * n), v = new DataView(b), m = new Int16Array(b, 44);
+  const txt = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  txt(0, 'RIFF'); v.setUint32(4, 36 + 4 * n, true); txt(8, 'WAVE'); txt(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 2, true); v.setUint32(24, sr, true); v.setUint32(28, 4 * sr, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true);
+  txt(36, 'data'); v.setUint32(40, 4 * n, true);
+  for (let i0 = 0; i0 < n; i0 += PASO) {
+    const [go, gi, gr] = vols((i0 + PASO / 2) / sr, bs, F);
+    for (let i = i0; i < Math.min(n, i0 + PASO); i++) for (let c = 0; c < 2; c++) {
+      const x = go * orig[c][i] + gi * inst[c][i] + gr * resto[c][i];
+      m[2 * i + c] = Math.max(-32768, Math.min(32767, Math.round(x * 32767)));
+    }
+  }
+  const t = pista && !pista.paused ? pista.currentTime : null;
+  if (pistaUrl) URL.revokeObjectURL(pistaUrl);
+  pistaUrl = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  if (!pista) {
+    pista = new Audio(); pista.preservesPitch = true;
+    pista.addEventListener('ended', () => { sonando = false; pos = 0; pintarBoton(); });
+  }
+  pista.src = pistaUrl; pista.defaultPlaybackRate = vel; pista.playbackRate = vel;
+  if (t != null) { pista.currentTime = t; void pista.play().catch(() => {}); }
+  ultimaPreparacion = Math.round(performance.now() - t0);
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: 'Prueba: cada parte con su mezcla' });
+    navigator.mediaSession.setActionHandler('play', () => tocar());
+    navigator.mediaSession.setActionHandler('pause', () => pausar());
+  }
+}
+let ultimaPreparacion = 0;
 function motorDesde(t0, I, r) {
+  if (motor === 'preparada') { pista.currentTime = I; pista.playbackRate = r; void pista.play().catch(() => {}); return; }
   if (motor !== 'simple') { nodo.schedule({ active: true, output: t0, input: I, rate: r }); return; }
   pararFuentes(t0);
   fuentes = bufs.map((b, k) => { const f = ctx.createBufferSource(); f.buffer = b; f.playbackRate.value = r; f.connect([gO, gI, gR][k]); f.start(t0, I); return f; });
 }
 function motorVel(t1, I1, r) {
+  if (motor === 'preparada') { pista.playbackRate = r; return; }
   if (motor !== 'simple') nodo.schedule({ active: true, output: t1, input: I1, rate: r });
   else fuentes?.forEach((f) => f.playbackRate.setValueAtTime(r, t1));
 }
-function motorParar(t) { if (motor !== 'simple') nodo?.schedule({ active: false, output: t }); else pararFuentes(t); }
-const motorListo = () => (motor === 'simple' ? !!bufs : !!nodo);
+function motorParar(t) { if (motor === 'preparada') pista?.pause(); else if (motor !== 'simple') nodo?.schedule({ active: false, output: t }); else pararFuentes(t); }
+const motorListo = () => (motor === 'preparada' ? !!pista : motor === 'simple' ? !!bufs : !!nodo);
 
 /**
  * Lo que sale, en el hilo del audio: cada 0,25 s guarda el volumen (para ver después qué sonó con la pantalla apagada,
@@ -281,7 +322,7 @@ function fijarDespierto(on) {
     }
   } else despierto?.pause();
 }
-const NOMBRE_MOTOR = { seis: 'estirador (como en la app)', liviano: 'estirador liviano', simple: 'sin estirar' };
+const NOMBRE_MOTOR = { preparada: 'mezcla preparada', seis: 'estirador (como en la app)', liviano: 'estirador liviano', simple: 'sin estirar' };
 const registro = [];
 function anotar(que) {
   const st = ctx?.playbackStats;
@@ -328,7 +369,7 @@ function dibujarNiveles(niv, t0, t1) {
   for (const [t, r] of niv) if (t >= t0 && t <= t1) { const x = X(t), y = Y(20 * Math.log10(Math.max(1e-6, r))); if (!hay) { g.moveTo(x, y); hay = true; } else g.lineTo(x, y); }
   g.stroke();
   g.fillStyle = '#a9b0b8'; g.font = '12px system-ui';
-  g.fillText(hay ? 'volumen que salió · rayas: pasos · zona clara: pantalla apagada' : 'el audio no dejó nada guardado en ese rato (estaba detenido)', 6, H - 2);
+  g.fillText(motor === 'preparada' ? 'con la mezcla preparada, este gráfico no aplica (suena por el reproductor)' : hay ? 'volumen que salió · rayas: pasos · zona clara: pantalla apagada' : 'el audio no dejó nada guardado en ese rato (estaba detenido)', 6, H - 2);
 }
 
 /* ---------- La mezcla ---------- */
@@ -356,6 +397,7 @@ const bordes = () => [...new Set(partes.flatMap((p) => [p.a, p.b]))].filter((x) 
 
 /* ---------- El reloj ---------- */
 function posEn(T) {
+  if (motor === 'preparada' && pista) return sonando ? pista.currentTime : pos;
   let m = null;
   for (const x of mapa) if (x.t <= T) m = x;
   m ??= mapa[0];
@@ -432,7 +474,10 @@ function fijarVelocidad(r) {
   document.querySelectorAll('#vels button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === r)));
 }
 /** Cambiar la mezcla, un borde o la forma del paso: desde ya, en 40 ms. */
-function reprogramar() { if (sonando) programar(ctx.currentTime + 0.005, 0.04); }
+function reprogramar() {
+  if (motor === 'preparada') { if (pista) prepararPista(); return; }
+  if (sonando) programar(ctx.currentTime + 0.005, 0.04);
+}
 
 /* ---------- La pantalla ---------- */
 function pintarBoton() { const b = $('#tocar'); b.textContent = sonando ? '⏸' : '▶'; b.setAttribute('aria-label', sonando ? 'Pausa' : 'Tocar'); }
