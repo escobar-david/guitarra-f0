@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba: la parte preparada dentro de la canción entera</title>
+<style>
+  :root { color-scheme: dark; --fondo: #121417; --sup: #1c2024; --sup2: #252a30; --texto: #eef0f2; --texto2: #a9b0b8; --acento: #3cc8b4; --acento-suave: #1f3d3a; --borde: #333a42; --p1: #3cc8b4; --p2: #e0a050; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.45 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 16px 120px; }
+  h1 { font-size: 22px; margin: 4px 0 6px; }
+  h2 { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--texto2); margin: 26px 0 8px; }
+  p { margin: 6px 0; color: var(--texto2); }
+  .caja { background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; }
+  label { display: block; margin: 10px 0 4px; font-weight: 600; }
+  input[type=file] { width: 100%; color: var(--texto2); font-size: 15px; }
+  input[type=number], input[type=text] { width: 84px; font-size: 17px; padding: 8px; border-radius: 10px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); }
+  select { font-size: 16px; padding: 9px; border-radius: 10px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); max-width: 100%; }
+  button { font: inherit; border-radius: 12px; border: 1px solid var(--borde); background: var(--sup2); color: var(--texto); min-height: 48px; padding: 0 16px; cursor: pointer; }
+  button.principal { background: var(--acento); color: #0b1a18; border-color: var(--acento); font-weight: 700; }
+  button[aria-pressed=true] { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); font-weight: 700; }
+  button:disabled { opacity: .45; cursor: default; }
+  .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chico { font-size: 14px; }
+  .parte { border-left: 5px solid var(--p1); padding: 8px 0 8px 12px; margin: 10px 0; }
+  .parte.p2 { border-color: var(--p2); }
+  .parte .fila { margin-top: 6px; }
+  #estado { min-height: 1.4em; }
+  .barra { position: relative; height: 54px; background: var(--sup2); border-radius: 10px; margin: 12px 0 4px; overflow: hidden; touch-action: none; cursor: pointer; }
+  .barra .bp { position: absolute; top: 0; bottom: 0; opacity: .45; }
+  .barra .bp span { position: absolute; left: 6px; top: 4px; font-size: 13px; font-weight: 700; color: #000; opacity: .9; }
+  .barra .cab { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #fff; }
+  .tiempos { display: flex; justify-content: space-between; font-size: 13px; color: var(--texto2); font-variant-numeric: tabular-nums; }
+  #ahora { font-size: 20px; font-weight: 700; margin: 10px 0 4px; min-height: 1.5em; }
+  #ahora small { display: block; font-size: 14px; font-weight: 400; color: var(--texto2); }
+  .abajo { position: fixed; left: 0; right: 0; bottom: 0; background: var(--sup); border-top: 1px solid var(--borde); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .abajo .fila { max-width: 640px; margin: 0 auto; flex-wrap: nowrap; }
+  #tocar { width: 64px; height: 64px; border-radius: 50%; font-size: 26px; flex: none; }
+  #medidas { white-space: pre-wrap; font: 14px/1.5 ui-monospace, monospace; color: var(--texto2); }
+  .interruptor { display: flex; gap: 10px; align-items: center; font-weight: 600; margin: 14px 0 4px; }
+  .interruptor input { width: 22px; height: 22px; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prueba: la parte preparada dentro de la canción entera</h1>
+  <p>La canción entera queda como está; solo las partes se vuelven a armar con su mezcla y se empalman en su lugar. Suena por el reproductor normal, así que debería seguir con la pantalla apagada. Escucha si los empalmes (1 s antes de la parte 1 y 1 s después de la parte 2) suenan limpios.</p>
+
+  <h2>1 · Los archivos</h2>
+  <div class="caja">
+    <label for="cancion">La canción entera (MP3)</label>
+    <input id="cancion" type="file" accept="audio/mpeg,.mp3" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
+    <label for="solo">El bajo solo (por ejemplo dogs-0350-bajo-solo.mp3)</label>
+    <input id="solo" type="file" accept="audio/*" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
+    <label for="sin">Sin el bajo (dogs-0350-sin-bajo.mp3)</label>
+    <input id="sin" type="file" accept="audio/*" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
+    <label for="desde">Las pistas separadas empiezan en (minuto:segundo de la canción)</label>
+    <input id="desde" type="text" value="3:50" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
+    <div class="fila" style="margin-top:14px"><button id="abrir" class="principal" type="button" disabled>Abrir y preparar</button></div>
+    <p id="estado" role="status"></p>
+  </div>
+
+  <div id="partes" class="oculto">
+    <h2>2 · Las partes</h2>
+    <div class="caja">
+      <div class="parte p1"><strong>Parte 1</strong>
+        <div class="fila"><span>de</span><input id="a1" type="text" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"><span>a</span><input id="b1" type="text" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></div>
+        <div class="fila"><select id="v1" aria-label="Mezcla de la parte 1"></select></div></div>
+      <div class="parte p2"><strong>Parte 2</strong>
+        <div class="fila"><span>de</span><input id="a2" type="text" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"><span>a</span><input id="b2" type="text" autocomplete="off" data-bwignore="true" data-lpignore="true" data-1p-ignore="true"></div>
+        <div class="fila"><select id="v2" aria-label="Mezcla de la parte 2"></select></div></div>
+      <p class="chico">Al cambiar algo se prepara de nuevo y sigue desde donde iba.</p>
+      <div class="fila"><button id="preparar" type="button">Preparar de nuevo</button></div>
+      <div id="informe" class="chico" style="white-space:pre-wrap;margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div id="oir" class="oculto">
+    <h2>3 · Escuchar</h2>
+    <div class="caja">
+      <div class="fila"><button type="button" id="antes1">5 s antes de la parte 1</button><button type="button" id="antes2">5 s antes de la parte 2</button></div>
+      <label>Velocidad</label><div class="fila" id="vels"></div>
+      <p class="chico">Para la pantalla apagada: «5 s antes de la parte 1», apaga la pantalla y escucha los dos pasos y la vuelta a la grabación. Al saltar, la posición puede quedar uno o dos segundos corrida (la app tiene saltos exactos).</p>
+    </div>
+  </div>
+</main>
+<div class="abajo oculto" id="abajo"><div class="fila">
+  <button id="tocar" class="principal" type="button" aria-label="Tocar o pausar">▶</button>
+  <div style="min-width:0"><div id="ahora" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div class="chico" id="t" style="color:var(--texto2)"></div></div>
+</div></div>
+<script type="module" src="empalme.js?v=mxviciv4"></script>
+</body>
+</html>
