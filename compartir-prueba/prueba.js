@@ -32,7 +32,7 @@ async function docx(buf) {
 
 /* PDF: cada trozo trae su posición; se reparte en columnas para dejar el acorde sobre su sílaba */
 async function pdf(buf) {
-  const lib = await import('./pdf.min.mjs?v=my3lemob'); lib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs?v=my3lemob';
+  const lib = await import('./pdf.min.mjs?v=my3liiu7'); lib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs?v=my3liiu7';
   const doc = await lib.getDocument({ data: buf, isEvalSupported: false }).promise, out = [];
   for (let n = 1; n <= Math.min(doc.numPages, 6); n++) {
     const it = (await (await doc.getPage(n)).getTextContent()).items.filter((x) => x.str && x.str.trim());
@@ -82,7 +82,7 @@ async function mostrar(d, abrir) {
     informe.push(linea);
   }
   if (!d.texto && !d.titulo && !d.enlace && !d.archivos.length) { caja.append(nodo('div', 'No llegó nada: ni texto ni archivos.', 'caja')); informe.push('vacío'); }
-  const copiar = nodo('button', 'Copiar resultado'); copiar.onclick = async () => { await navigator.clipboard.writeText(`Prueba Compartir my3lemob (${d.por})\n` + informe.join('\n')); copiar.textContent = 'Copiado'; };
+  const copiar = nodo('button', 'Copiar resultado'); copiar.onclick = async () => { await navigator.clipboard.writeText(`Prueba Compartir my3liiu7 (${d.por})\n` + informe.join('\n')); copiar.textContent = 'Copiado'; };
   const borrar = nodo('button', 'Borrar lo que llegó', 'otro'); borrar.onclick = async () => { await caches.delete(CAJA); history.replaceState(null, '', './'); caja.textContent = ''; };
   caja.append(copiar, borrar, nodo('p', '«Copiar resultado» no lleva la canción ni el nombre del archivo: solo tipos, tamaños y cuentas.'));
   document.body.dataset.listo = '1';
@@ -90,6 +90,11 @@ async function mostrar(d, abrir) {
 
 const inst = $('instalar'), instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 if (!instalada && /Android/i.test(navigator.userAgent)) { inst.hidden = false; inst.append(nodo('p', 'Primero instálala', 'bien'), nodo('p', 'Toca el menú ⋮ de Chrome y elige «Agregar a la pantalla principal» y después «Instalar». Espera a que aparezca el ícono.')); }
+// El prototipo viejo instalado abarca esta dirección: el enlace se abre dentro de él y ahí no se puede instalar
+if (instalada && !/[?&](app|llego)=/.test(location.search)) {
+  const b = nodo('button', 'Copiar la dirección'); b.onclick = async () => { await navigator.clipboard.writeText(location.origin + location.pathname); b.textContent = 'Copiada'; };
+  inst.hidden = false; inst.append(nodo('p', 'Esto se abrió dentro de otra app', 'bien'), nodo('p', 'Copia la dirección, abre Chrome y pégala ahí para instalarla.'), b);
+}
 let pedir = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); if (!pedir) { const b = nodo('button', 'Instalar'); b.id = 'boton-instalar'; b.onclick = () => pedir.prompt(); inst.hidden = false; inst.append(b); } pedir = e; });
 addEventListener('appinstalled', () => { inst.textContent = ''; inst.append(nodo('p', 'Instalada. Ya puedes compartirle cosas.', 'bien')); });
