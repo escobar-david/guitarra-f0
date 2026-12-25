@@ -32,7 +32,7 @@ async function docx(buf) {
 
 /* PDF: cada trozo trae su posición; se reparte en columnas para dejar el acorde sobre su sílaba */
 async function pdf(buf) {
-  const lib = await import('./pdf.min.mjs?v=my3liiu7'); lib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs?v=my3liiu7';
+  const lib = await import('./pdf.min.mjs?v=my3lmnpu'); lib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs?v=my3lmnpu';
   const doc = await lib.getDocument({ data: buf, isEvalSupported: false }).promise, out = [];
   for (let n = 1; n <= Math.min(doc.numPages, 6); n++) {
     const it = (await (await doc.getPage(n)).getTextContent()).items.filter((x) => x.str && x.str.trim());
@@ -82,7 +82,7 @@ async function mostrar(d, abrir) {
     informe.push(linea);
   }
   if (!d.texto && !d.titulo && !d.enlace && !d.archivos.length) { caja.append(nodo('div', 'No llegó nada: ni texto ni archivos.', 'caja')); informe.push('vacío'); }
-  const copiar = nodo('button', 'Copiar resultado'); copiar.onclick = async () => { await navigator.clipboard.writeText(`Prueba Compartir my3liiu7 (${d.por})\n` + informe.join('\n')); copiar.textContent = 'Copiado'; };
+  const copiar = nodo('button', 'Copiar resultado'); copiar.onclick = async () => { await navigator.clipboard.writeText(`Prueba Compartir my3lmnpu (${d.por})\n` + informe.join('\n')); copiar.textContent = 'Copiado'; };
   const borrar = nodo('button', 'Borrar lo que llegó', 'otro'); borrar.onclick = async () => { await caches.delete(CAJA); history.replaceState(null, '', './'); caja.textContent = ''; };
   caja.append(copiar, borrar, nodo('p', '«Copiar resultado» no lleva la canción ni el nombre del archivo: solo tipos, tamaños y cuentas.'));
   document.body.dataset.listo = '1';
