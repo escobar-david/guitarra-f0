@@ -9,16 +9,17 @@
 <link rel="apple-touch-icon" href="icono-192.png">
 <meta name="theme-color" content="#7a2e8e">
 <style>
-  :root { color-scheme: light dark; --a: light-dark(#7a2e8e, #dd9bee); --s: light-dark(#f4eef6, #2a2130); }
+  :root { color-scheme: light dark; --a: #7a2e8e; --s: #f4eef6; --sobre: #fff; --hoja: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --a: #dd9bee; --s: #2a2130; --sobre: #20102a; --hoja: #17111b; } }
   * { box-sizing: border-box; }
   body { margin: 0 auto; max-width: 760px; padding: 20px 16px 48px; font: 17px/1.45 system-ui, sans-serif; }
   h1 { margin: 0 0 4px; font-size: 26px; color: var(--a); }
   h2 { margin: 28px 0 8px; font-size: 20px; }
   .caja { background: var(--s); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
   .caja p { margin: 4px 0; } .bien { font-weight: 700; }
-  button { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 0; background: light-dark(#7a2e8e, #dd9bee); color: light-dark(#fff, #20102a); margin: 6px 8px 0 0; }
+  button { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 0; background: var(--a); color: var(--sobre); margin: 6px 8px 0 0; }
   button.otro { background: transparent; border: 2px solid var(--a); color: var(--a); }
-  pre { font: 14px/1.35 ui-monospace, Consolas, monospace; white-space: pre; overflow-x: auto; max-height: 420px; margin: 10px 0 0; padding: 10px; border-radius: 10px; background: light-dark(#fff, #17111b); }
+  pre { font: 14px/1.35 ui-monospace, Consolas, monospace; white-space: pre; overflow-x: auto; max-height: 420px; margin: 10px 0 0; padding: 10px; border-radius: 10px; background: var(--hoja); }
   img { max-width: 100%; max-height: 300px; border-radius: 10px; margin-top: 10px; display: block; }
   small { opacity: .8; } ol { padding-left: 22px; }
 </style>
@@ -32,7 +33,7 @@
 <p>En iPhone y en el computador, usa este botón en vez de «Compartir».</p>
 <button id="elegir">Elegir archivos</button>
 <input id="archivos" type="file" multiple hidden>
-<p><small id="version">Versión my3lemob</small></p>
-<script type="module" src="prueba.js?v=my3lemob"></script>
+<p><small id="version">Versión my3liiu7</small></p>
+<script type="module" src="prueba.js?v=my3liiu7"></script>
 </body>
 </html>
