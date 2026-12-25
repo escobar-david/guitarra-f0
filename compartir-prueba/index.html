@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prueba Compartir</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="theme-color" content="#7a2e8e">
+<style>
+  :root { color-scheme: light dark; --a: light-dark(#7a2e8e, #dd9bee); --s: light-dark(#f4eef6, #2a2130); }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 760px; padding: 20px 16px 48px; font: 17px/1.45 system-ui, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 26px; color: var(--a); }
+  h2 { margin: 28px 0 8px; font-size: 20px; }
+  .caja { background: var(--s); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+  .caja p { margin: 4px 0; } .bien { font-weight: 700; }
+  button { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 0; background: light-dark(#7a2e8e, #dd9bee); color: light-dark(#fff, #20102a); margin: 6px 8px 0 0; }
+  button.otro { background: transparent; border: 2px solid var(--a); color: var(--a); }
+  pre { font: 14px/1.35 ui-monospace, Consolas, monospace; white-space: pre; overflow-x: auto; max-height: 420px; margin: 10px 0 0; padding: 10px; border-radius: 10px; background: light-dark(#fff, #17111b); }
+  img { max-width: 100%; max-height: 300px; border-radius: 10px; margin-top: 10px; display: block; }
+  small { opacity: .8; } ol { padding-left: 22px; }
+</style>
+</head>
+<body>
+<h1>Prueba Compartir</h1>
+<p>Muestra qué llega cuando le compartes algo. Lo que llega se queda en este aparato: nadie más lo ve.</p>
+<div id="instalar" class="caja" hidden></div>
+<div id="llego"></div>
+<h2>Probar desde aquí</h2>
+<p>En iPhone y en el computador, usa este botón en vez de «Compartir».</p>
+<button id="elegir">Elegir archivos</button>
+<input id="archivos" type="file" multiple hidden>
+<p><small id="version">Versión my3lemob</small></p>
+<script type="module" src="prueba.js?v=my3lemob"></script>
+</body>
+</html>
