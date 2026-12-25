@@ -1,0 +1,30 @@
+{
+  "name": "Prueba Compartir",
+  "short_name": "Prueba Compartir",
+  "id": "/guitarra-f0/compartir-prueba/",
+  "description": "Muestra qué llega cuando le compartes algo. Lo que llega se queda en tu aparato.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#7a2e8e",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "share_target": {
+    "action": "./recibir",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "titulo",
+      "text": "texto",
+      "url": "enlace",
+      "files": [{
+        "name": "archivos",
+        "accept": ["*/*", "text/*", ".txt", "text/plain", "application/pdf", ".pdf", "image/*", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx", "application/octet-stream", ".gp", ".gpx", ".gp5"]
+      }]
+    }
+  }
+}
